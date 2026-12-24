@@ -205,7 +205,7 @@ apps straight from their release pages and checks for new versions. With Obtaini
 the badge:
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/AbhayKabdwal/LocalWallet">
-  <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="54" alt="Get it on Obtainium">
+  <img src="docs/assets/badge-obtainium.png" height="48" alt="Get it on Obtainium">
 </a>
 
 Or choose *Add App* in Obtainium and paste `https://github.com/AbhayKabdwal/LocalWallet`.
