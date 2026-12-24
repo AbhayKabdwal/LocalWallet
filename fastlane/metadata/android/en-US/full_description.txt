@@ -1,0 +1,24 @@
+LocalWallet tracks your spending without sending it anywhere. It has no account, no ads and no analytics, and it does not even ask for internet access.
+
+<b>Track your money</b>
+* Accounts in several currencies, categories, budgets, loans and savings goals
+* Planned and repeating payments, on a bill calendar
+* Split a payment, mark it refunded, or note who owes you a share
+* Rules that pick the category for you
+
+<b>See where it goes</b>
+* What is safe to spend today
+* Spending pace against last month, with a forecast
+* Daily, weekly and yearly charts, top shops and repeating payments
+* A short recap of every month
+
+<b>Less typing</b>
+* Optional: reads bank alerts from your notifications, on the phone, and offers each as a transaction to accept or skip
+* Teach it your bank's wording if it doesn't know it yet
+
+<b>Yours to keep</b>
+* Automatic backups encrypted with your password, to any folder or cloud app
+* CSV import and export, also from Money Manager, Wallet by BudgetBakers, Spendee and Monefy
+* App lock, home screen widgets and ten themes
+
+LocalWallet is free software under the GPL-3.0.

@@ -1,0 +1,7 @@
+* Mark a payment refunded, or note who owes you a share
+* Category rules you can see and edit
+* Automatic encrypted backups, with receipt photos
+* Budget alerts and rollover, split payments, bill calendar, monthly recap
+* Say you spent nothing today and keep your streak
+* Four picture themes
+* No longer asks for SMS or storage access

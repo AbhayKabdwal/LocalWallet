@@ -1,0 +1,67 @@
+wallet-res: ":wallet-resources" {
+  "Shared resources"
+  "strings and drawables"
+}
+wallet-base: ":wallet-base" {
+  "Code shared everywhere"
+}
+wallet-data: ":wallet-data" {
+  "Data Layer" {
+    style {
+      fill: blue
+      font-color: white
+    }
+  }
+  "CRUD: Repositories & DataSources"
+}
+wallet-domain: ":wallet-domain" {
+  "Domain Layer" {
+    style {
+      fill: blue
+      font-color: white
+    }
+  }
+  "Business logic & rules"
+}
+wallet-common-ui: ":wallet-common-ui" {
+  "UI components bundled with domain logic"
+}
+wallet-nav: ":wallet-navigation" {
+  "Screen destinations"
+  "Navigation logic"
+}
+wallet-design: ":wallet-design" {
+  "LocalWallet's design system"
+}
+screens: ":screen/feature" {
+  "UI Layer" {
+    style {
+      fill: blue
+      font-color: white
+    }
+  }
+  ":screen-home"
+  ":feature-google-drive"
+  ":screen-abc"
+  ":feature-xyz"
+}
+app: ":app" {
+  "App monolith shipped to the PlayStore"
+  "Wires the implementation of all screens"
+}
+
+wallet-data -> wallet-base
+wallet-domain -> wallet-data
+wallet-domain -> wallet-base
+
+wallet-design -> wallet-res
+wallet-nav -> wallet-domain
+wallet-nav -> wallet-design
+
+wallet-common-ui -> wallet-nav
+
+screens -> wallet-common-ui
+screens -> wallet-nav
+screens -> wallet-res
+
+app -> screens

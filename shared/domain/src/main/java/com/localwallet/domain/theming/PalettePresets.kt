@@ -1,0 +1,143 @@
+package com.localwallet.domain.theming
+
+/**
+ * The themes a user can pick from.
+ *
+ * Several are borrowed from well-loved open-source colour schemes. Each one is
+ * designed as a set: five accents here, plus its own light and dark page, card
+ * and text colours in [SurfaceTones].
+ *
+ * The list is short on purpose, with one theme per mood instead of several
+ * near-identical violets and oranges. Someone who already uses a retired theme
+ * keeps it, because the palette itself is what gets saved.
+ *
+ * Income stays green and expense stays red in every theme. The resolver
+ * contrast-checks each accent against the page and the cards.
+ */
+object PalettePresets {
+
+    /** The app's own default - a friendly violet. */
+    val Default = Palette.Default
+
+    /** nordtheme.com - cool, arctic blues. */
+    val Nord = Palette(
+        id = "nord",
+        name = "Nord",
+        primary = ColorHex(0xFF5E81AC),
+        secondary = ColorHex(0xFF88C0D0),
+        income = ColorHex(0xFFA3BE8C),
+        expense = ColorHex(0xFFBF616A),
+        warning = ColorHex(0xFFEBCB8B),
+    )
+
+    /** github.com/morhetz/gruvbox - warm, retro. */
+    val Gruvbox = Palette(
+        id = "gruvbox",
+        name = "Gruvbox",
+        primary = ColorHex(0xFFFE8019),
+        secondary = ColorHex(0xFF83A598),
+        income = ColorHex(0xFFB8BB26),
+        expense = ColorHex(0xFFFB4934),
+        warning = ColorHex(0xFFFABD2F),
+    )
+
+    /** draculatheme.com - vivid neon on dark. */
+    val Dracula = Palette(
+        id = "dracula",
+        name = "Dracula",
+        primary = ColorHex(0xFFBD93F9),
+        secondary = ColorHex(0xFFFF79C6),
+        income = ColorHex(0xFF50FA7B),
+        expense = ColorHex(0xFFFF5555),
+        warning = ColorHex(0xFFFFB86C),
+    )
+
+    /** ethanschoonover.com/solarized - muted, balanced. */
+    val Solarized = Palette(
+        id = "solarized",
+        name = "Solarized",
+        primary = ColorHex(0xFF268BD2),
+        secondary = ColorHex(0xFF2AA198),
+        income = ColorHex(0xFF859900),
+        expense = ColorHex(0xFFDC322F),
+        warning = ColorHex(0xFFB58900),
+    )
+
+    /** github.com/sainnhe/everforest - soft, earthy green. */
+    val Everforest = Palette(
+        id = "everforest",
+        name = "Everforest",
+        primary = ColorHex(0xFF83C092),
+        secondary = ColorHex(0xFF7FBBB3),
+        income = ColorHex(0xFFA7C080),
+        expense = ColorHex(0xFFE67E80),
+        warning = ColorHex(0xFFDBBC7F),
+    )
+
+    /* ----- Picture themes: colours taken from a photo or a print ------------- */
+
+    /** A black cat with one golden eye. Always dark. */
+    val BlackCat = Palette(
+        id = "black_cat",
+        name = "Black Cat",
+        primary = ColorHex(0xFFDDB23F),
+        secondary = ColorHex(0xFFA89878),
+        income = ColorHex(0xFF6DB38A),
+        expense = ColorHex(0xFFD9655B),
+        warning = ColorHex(0xFFE39B3B),
+    )
+
+    /** A tabby portrait: amber light and teal eyes. */
+    val Tabby = Palette(
+        id = "tabby",
+        name = "Tabby",
+        primary = ColorHex(0xFFB8702A),
+        secondary = ColorHex(0xFF2F8A9E),
+        income = ColorHex(0xFF5B9A66),
+        expense = ColorHex(0xFFC04F48),
+        warning = ColorHex(0xFFD99A2B),
+    )
+
+    /** Katsushika Oi's cherry blossoms at night: ink, lanterns, faded pink. Always dark. */
+    val NightBlossom = Palette(
+        id = "night_blossom",
+        name = "Night Blossom",
+        primary = ColorHex(0xFFE0A0A4),
+        secondary = ColorHex(0xFFD6A060),
+        income = ColorHex(0xFF7DB08C),
+        expense = ColorHex(0xFFD4574A),
+        warning = ColorHex(0xFFDDAE5E),
+    )
+
+    /** Hokusai's Great Wave: Prussian blue on old paper. */
+    val GreatWave = Palette(
+        id = "great_wave",
+        name = "Great Wave",
+        primary = ColorHex(0xFF2C5D94),
+        secondary = ColorHex(0xFF6E9FB0),
+        income = ColorHex(0xFF4E9470),
+        expense = ColorHex(0xFFC0563F),
+        warning = ColorHex(0xFFC99A3B),
+    )
+
+    /** Themes that were replaced. Someone who had one gets its successor. */
+    internal val successors: Map<String, Palette> = mapOf(
+        "neon_tokyo" to BlackCat,
+        "shiba" to Tabby,
+        "sakura" to NightBlossom,
+        "ocean" to GreatWave,
+    )
+
+    val all: List<Palette> = listOf(
+        Default,
+        Nord,
+        Gruvbox,
+        Dracula,
+        Solarized,
+        Everforest,
+        BlackCat,
+        Tabby,
+        NightBlossom,
+        GreatWave,
+    )
+}

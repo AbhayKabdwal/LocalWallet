@@ -1,0 +1,51 @@
+package com.localwallet.wallet.io.persistence.datastore
+
+import com.localwallet.base.storage.StorageNames
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.preferencesDataStore
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Deprecated("legacy - use LocalWalletDataStore instead")
+@Singleton
+class WalletDataStore @Inject constructor(
+    @ApplicationContext private val appContext: Context
+) {
+    @Deprecated("legacy")
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = StorageNames.LEGACY_DATASTORE)
+
+    @Deprecated("legacy")
+    suspend fun <T> insert(pair: Preferences.Pair<T>) {
+        appContext.dataStore.edit {
+            it.putAll(pair)
+        }
+    }
+
+    @Deprecated("legacy")
+    suspend fun <T> insert(
+        key: Preferences.Key<T>,
+        value: T
+    ) {
+        appContext.dataStore.edit {
+            it[key] = value
+        }
+    }
+
+    @Deprecated("legacy")
+    suspend fun <T> remove(key: Preferences.Key<T>) {
+        appContext.dataStore.edit {
+            it.remove(key = key)
+        }
+    }
+
+    @Deprecated("legacy")
+    suspend fun <T> get(key: Preferences.Key<T>): T? = appContext.dataStore.data.map {
+        it[key]
+    }.firstOrNull()
+}

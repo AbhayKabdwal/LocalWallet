@@ -1,0 +1,26 @@
+package com.localwallet.loans.loan.data
+
+import com.localwallet.legacy.datamodel.Loan
+import com.localwallet.legacy.utils.getDefaultFIATCurrency
+import com.localwallet.wallet.domain.data.Reorderable
+
+data class DisplayLoan(
+    val loan: Loan,
+    val loanTotalAmount: Double,
+    val amountPaid: Double,
+    val currencyCode: String? = getDefaultFIATCurrency().currencyCode,
+    val formattedDisplayText: String = "",
+    val percentPaid: Double = 0.0
+) : Reorderable {
+    override fun getItemOrderNum(): Double {
+        return loan.orderNum
+    }
+
+    override fun withNewOrderNum(newOrderNum: Double): Reorderable {
+        return this.copy(
+            loan = loan.copy(
+                orderNum = newOrderNum
+            )
+        )
+    }
+}
