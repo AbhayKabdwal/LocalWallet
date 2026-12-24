@@ -145,6 +145,12 @@ android {
     }
 }
 
+// The profile comes out in a different order from build to build. Without it, anyone can build the
+// tagged source and get the released APK, byte for byte, which is how F-Droid checks it.
+tasks.configureEach {
+    if (name.contains("ArtProfile")) enabled = false
+}
+
 dependencies {
     implementation(projects.feature.appearance)
     implementation(projects.feature.attributions)
