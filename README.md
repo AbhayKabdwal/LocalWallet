@@ -66,8 +66,8 @@ These are real, and you should weigh them before switching.
   takes [a few minutes of setup](docs/Automatic-Backups.md). It is a backup, not a sync between
   devices, and nobody can recover a lost password.
 - **Android only.** No iOS, no web, no desktop, and no plans for any.
-- **No Play Store, so no automatic updates.** You sideload the APK and check back for releases
-  yourself.
+- **Not on the Play Store.** You install the APK yourself. [Obtainium](#install) can tell you about
+  new versions; without it, you check back for releases.
 - **The message parser is not magic.** It is tuned to refuse anything ambiguous, which means it
   will sometimes miss a transaction rather than guess. Notification reading also cannot see
   anything that arrived before you switched it on.
@@ -199,6 +199,16 @@ Full detail in [PRIVACY.md](PRIVACY.md).
 
 Grab the APK from [Releases](https://github.com/AbhayKabdwal/LocalWallet/releases) and open it on
 your phone. Android will ask you to allow installs from this source.
+
+To get updates too, use [Obtainium](https://github.com/ImranR98/Obtainium), a free app that installs
+apps straight from their release pages and checks for new versions. With Obtainium on your phone, tap
+the badge:
+
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/AbhayKabdwal/LocalWallet">
+  <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="54" alt="Get it on Obtainium">
+</a>
+
+Or choose *Add App* in Obtainium and paste `https://github.com/AbhayKabdwal/LocalWallet`.
 
 There is no Play Store listing.
 
