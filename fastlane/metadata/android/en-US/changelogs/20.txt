@@ -1,0 +1,1 @@
+* Category suggestions now appear when you tap Add category, keeping the list clean
