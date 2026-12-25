@@ -137,6 +137,15 @@ object MessageClassifier {
         // Card purchase receipts ("Thank you for using your Credit Card
         // ending 4321 for Rs.1,250.00 at ...") name no movement verb at all.
         "for using your",
+        // Bank of Baroda abbreviates the movement as "Dr."/"Cr." with no
+        // "debited"/"credited" verb anywhere ("Rs.128.00 Dr. from A/C ... and
+        // Cr. to ..."), so none of the markers above fired and the message was
+        // dropped before any rule ran. Tied to from/to so the bare two letters
+        // cannot match inside an ordinary word.
+        "dr. from",
+        "dr from",
+        "cr. to",
+        "cr to",
         // US card alerts ("A $45.67 transaction was made at...", "A charge of
         // $100 was approved", "deposit of $500"). "purchase"/"spent"/"paid" are
         // already covered above.

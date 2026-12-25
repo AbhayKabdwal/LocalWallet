@@ -103,4 +103,87 @@ class MajorIndianBanksTest {
         txn.amount shouldBe BigDecimal("1000.00")
         txn.accountHint shouldBe "1234"
     }
+
+    // ---- Real message wordings the user reported as missed ----
+    //
+    // These are the exact shapes real accounts send, kept verbatim (only the
+    // account last-four left as given). They caught three gaps the invented
+    // shapes above did not: PNB debits put the amount straight after the verb
+    // with no connector word, and Bank of Baroda abbreviates the direction as
+    // "Dr."/"Cr." with the amount first and no "debited"/"credited" verb at all.
+
+    @Test
+    fun `SBI debit - real UPI wording`() {
+        val txn = parseMatched(
+            body = "Dear UPI user A/C X8085 debited by 4500.00 on date 25Dec26 trf to " +
+                "NEERAJ KABADWAL Refno 276801020609 If not u? call-1800111109 " +
+                "for other services-18001234-SBI",
+            sender = "JD-SBIUPI-S",
+        )
+        txn.direction shouldBe TxnDirection.Expense
+        txn.amount shouldBe BigDecimal("4500.00")
+        txn.accountHint shouldBe "8085"
+    }
+
+    @Test
+    fun `SBI credit - real UPI wording`() {
+        val txn = parseMatched(
+            body = "Dear SBI User, your A/c X8085-credited by Rs.1123.00 on 29Sep26 " +
+                "transfer from Blinkit Ref No 104124441148 -SBI",
+            sender = "JD-SBIINB-S",
+        )
+        txn.direction shouldBe TxnDirection.Income
+        txn.amount shouldBe BigDecimal("1123.00")
+        txn.accountHint shouldBe "8085"
+    }
+
+    @Test
+    fun `BOB debit - real Dr-from wording`() {
+        val txn = parseMatched(
+            body = "Rs.128.00 Dr. from A/C XXXXXX8413 and Cr. to q939279819@ybl. " +
+                "Ref:202201074980. AvlBal:Rs20770.96(2026:12:25 08:45:39). " +
+                "Not you? Call 18005700/5000-BOB",
+            sender = "VM-BOBSMS-S",
+        )
+        txn.direction shouldBe TxnDirection.Expense
+        txn.amount shouldBe BigDecimal("128.00")
+        txn.accountHint shouldBe "8413"
+    }
+
+    @Test
+    fun `BOB credit - real wording without account number`() {
+        val txn = parseMatched(
+            body = "Dear BOB UPI User: Your account is credited with INR 20800.00 on " +
+                "2026-12-23 04:46:01 PM by UPI Ref No 326957404107; " +
+                "AvlBal: Rs21000.96 - BOB",
+            sender = "VM-BOBSMS-S",
+        )
+        txn.direction shouldBe TxnDirection.Income
+        txn.amount shouldBe BigDecimal("20800.00")
+    }
+
+    @Test
+    fun `PNB debit - real wording with no connector word`() {
+        val txn = parseMatched(
+            body = "A/c X3348 debited INR 11.00 Dt 25-12-26 20:30:28 to abhaykabdwal-1@ " +
+                "thru UPI:635963093551.Bal INR 5207.78 Not u?Fwd this SMS to " +
+                "9264092640 to block UPI.-PNB",
+            sender = "AD-PNBSMS-S",
+        )
+        txn.direction shouldBe TxnDirection.Expense
+        txn.amount shouldBe BigDecimal("11.00")
+        txn.accountHint shouldBe "3348"
+    }
+
+    @Test
+    fun `PNB credit - real wording with 'credited for'`() {
+        val txn = parseMatched(
+            body = "A/c X3348 credited for INR 11.00 on 25-12-26 19:21:14 by ABHAY KABDWAL " +
+                "thru UPI.AvlBal INR 5218.78(UPI:289801062185).-PNB",
+            sender = "AD-PNBSMS-S",
+        )
+        txn.direction shouldBe TxnDirection.Income
+        txn.amount shouldBe BigDecimal("11.00")
+        txn.accountHint shouldBe "3348"
+    }
 }

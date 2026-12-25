@@ -1,0 +1,2 @@
+* Reads more real bank SMS formats out of the box: PNB debit alerts with no "by/for" word, Bank of Baroda "Dr./Cr." UPI messages, and BOB credit alerts
+* These now show up in the review queue to select instead of being silently dropped

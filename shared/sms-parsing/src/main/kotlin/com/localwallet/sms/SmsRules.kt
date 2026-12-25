@@ -79,15 +79,49 @@ object DefaultRules {
                 direction = "income",
                 confidence = 0.92,
             ),
+            // Bank of Baroda abbreviates the direction as "Dr."/"Cr." with the
+            // amount first: "Rs.128.00 Dr. from A/C XXXXXX8413 and Cr. to
+            // q939279819@ybl". No rule had this amount-first "Dr./Cr." shape, so
+            // every BOB UPI debit of this form was dropped. The debit rule keys
+            // on "Dr. ... from <account>" so the trailing "Cr. to <payee VPA>"
+            // in the same message is not mistaken for a credit.
+            SmsRule(
+                id = "in.amount.dr.from",
+                bodyPattern = CURRENCY + AMOUNT + """\s+Dr\.?\s+from\s+""" + ACCOUNT,
+                direction = "expense",
+                confidence = 0.9,
+            ),
+            SmsRule(
+                id = "in.amount.cr.to",
+                bodyPattern = CURRENCY + AMOUNT + """\s+Cr\.?\s+to\s+""" + ACCOUNT,
+                direction = "income",
+                confidence = 0.9,
+            ),
+            // Bank of Baroda's credit alert names no account number and words it
+            // "Your account is credited with INR 20800.00". Without this it only
+            // reached the low-confidence generic fallback, so a genuine credit
+            // looked uncertain on the review screen.
+            SmsRule(
+                id = "in.account.is.credited.with",
+                bodyPattern = """\b(?:a/c|acct|acc|account)\s+(?:is\s+)?credited\s+with\s+""" +
+                    OPTIONAL_CURRENCY + AMOUNT,
+                direction = "income",
+                confidence = 0.88,
+            ),
             // Verb-first wordings, where the account comes first and the amount
             // follows the verb: SBI ("A/C X1234 debited by 150.0", no currency
             // token at all) and ICICI ("Acct XX123 is debited with INR 500.00").
             // Between them these two banks cover a large share of the messages
             // this feature exists to read, and nothing matched them before.
+            //
+            // The connector word (by/with/for) is optional because PNB writes
+            // the amount straight after the verb with no connector at all:
+            // "A/c X3348 debited INR 11.00 Dt ...". Requiring a connector meant
+            // that whole wording was dropped as unrecognised.
             SmsRule(
                 id = "in.account.verbfirst.debit",
                 bodyPattern = ACCOUNT + """[\s-]*(?:is\s+|has\s+been\s+)?debited""" +
-                    """\s+(?:by|with|for)\s*""" + OPTIONAL_CURRENCY + AMOUNT +
+                    """\s+(?:(?:by|with|for)\s+)?""" + OPTIONAL_CURRENCY + AMOUNT +
                     """(?:.{0,40}?(?:trf\s+to|transfer\s+to|to)\s+(?<payee>[^.\n]{2,40}))?""",
                 direction = "expense",
                 confidence = 0.93,
@@ -95,7 +129,7 @@ object DefaultRules {
             SmsRule(
                 id = "in.account.verbfirst.credit",
                 bodyPattern = ACCOUNT + """[\s-]*(?:is\s+|has\s+been\s+)?credited""" +
-                    """\s+(?:by|with|for)\s*""" + OPTIONAL_CURRENCY + AMOUNT +
+                    """\s+(?:(?:by|with|for)\s+)?""" + OPTIONAL_CURRENCY + AMOUNT +
                     """(?:.{0,40}?(?:transfer\s+from|trf\s+from|from)\s+""" +
                     """(?<payee>[^.\n]{2,40}))?""",
                 direction = "income",
