@@ -163,16 +163,6 @@ private fun BoxWithConstraintsScope.UI(
                 SearchField(onSearch = { onEvent(CategoriesScreenEvent.OnSearchQueryUpdate(it)) })
             }
             Spacer(Modifier.height(16.dp))
-
-            if (state.categorySuggestions.isNotEmpty()) {
-                CategorySuggestionsSection(
-                    suggestions = state.categorySuggestions,
-                    onAddSuggestion = {
-                        onEvent(CategoriesScreenEvent.OnCreateCategory(it))
-                    }
-                )
-                Spacer(Modifier.height(16.dp))
-            }
         }
 
         items(state.categories, key = { it.category.id.value }) { categoryData ->
@@ -241,6 +231,16 @@ private fun BoxWithConstraintsScope.UI(
         onEditCategory = { },
         dismiss = {
             onEvent(CategoriesScreenEvent.OnCategoryModalVisible(null))
+        },
+        newCategoryContent = {
+            if (state.categorySuggestions.isNotEmpty()) {
+                CategorySuggestionsSection(
+                    suggestions = state.categorySuggestions,
+                    onAddSuggestion = {
+                        onEvent(CategoriesScreenEvent.OnCreateCategory(it))
+                    }
+                )
+            }
         }
     )
 

@@ -69,6 +69,13 @@ fun BoxWithConstraintsScope.CategoryModal(
     modal: CategoryModalData?,
     onCreateCategory: (CreateCategoryData) -> Unit,
     onEditCategory: (Category) -> Unit,
+    /**
+     * Shown above the form only when creating a category (never when editing).
+     * The categories screen uses it to offer the preloaded suggestions here,
+     * instead of taking up room on the list itself. Kept before [dismiss] so
+     * callers that pass `dismiss` as a trailing lambda still compile.
+     */
+    newCategoryContent: @Composable () -> Unit = {},
     dismiss: () -> Unit,
 ) {
     val initialCategory = modal?.category
@@ -132,6 +139,10 @@ fun BoxWithConstraintsScope.CategoryModal(
                 )
             }
         )
+
+        if (initialCategory == null) {
+            newCategoryContent()
+        }
 
         Spacer(Modifier.height(24.dp))
 
