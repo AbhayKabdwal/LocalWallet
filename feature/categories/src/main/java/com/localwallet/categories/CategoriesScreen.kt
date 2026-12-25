@@ -60,6 +60,7 @@ import com.localwallet.navigation.screenScopedViewModel
 import com.localwallet.ui.R
 import com.localwallet.ui.rememberScrollPositionListState
 import com.localwallet.wallet.domain.data.SortOrder
+import com.localwallet.wallet.domain.deprecated.logic.model.CreateCategoryData
 import com.localwallet.wallet.ui.theme.Gradient
 import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.Green
@@ -70,6 +71,7 @@ import com.localwallet.wallet.ui.theme.Orange
 import com.localwallet.wallet.ui.theme.White
 import com.localwallet.wallet.ui.theme.components.CircleButtonFilled
 import com.localwallet.wallet.ui.theme.components.WalletIcon
+import com.localwallet.wallet.ui.theme.components.WrapContentRow
 import com.localwallet.wallet.ui.theme.components.ReorderButton
 import com.localwallet.wallet.ui.theme.components.ReorderModalSingleType
 import com.localwallet.wallet.ui.theme.modal.WalletModal
@@ -161,6 +163,16 @@ private fun BoxWithConstraintsScope.UI(
                 SearchField(onSearch = { onEvent(CategoriesScreenEvent.OnSearchQueryUpdate(it)) })
             }
             Spacer(Modifier.height(16.dp))
+
+            if (state.categorySuggestions.isNotEmpty()) {
+                CategorySuggestionsSection(
+                    suggestions = state.categorySuggestions,
+                    onAddSuggestion = {
+                        onEvent(CategoriesScreenEvent.OnCreateCategory(it))
+                    }
+                )
+                Spacer(Modifier.height(16.dp))
+            }
         }
 
         items(state.categories, key = { it.category.id.value }) { categoryData ->
@@ -243,6 +255,74 @@ private fun BoxWithConstraintsScope.UI(
             onEvent(CategoriesScreenEvent.OnReorder(state.categories, it))
         }
     )
+}
+
+@Composable
+private fun CategorySuggestionsSection(
+    suggestions: ImmutableList<CreateCategoryData>,
+    onAddSuggestion: (CreateCategoryData) -> Unit
+) {
+    Text(
+        modifier = Modifier.padding(horizontal = 24.dp),
+        text = stringResource(R.string.suggestions),
+        style = UI.typo.b1.style(
+            color = UI.colors.pureInverse,
+            fontWeight = FontWeight.ExtraBold
+        )
+    )
+
+    Spacer(Modifier.height(16.dp))
+
+    WrapContentRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        items = suggestions,
+        horizontalMarginBetweenItems = 8.dp,
+        verticalMarginBetweenRows = 12.dp
+    ) { suggestion ->
+        CategorySuggestionChip(
+            name = suggestion.name,
+            color = suggestion.color
+        ) {
+            onAddSuggestion(suggestion)
+        }
+    }
+}
+
+@Composable
+private fun CategorySuggestionChip(
+    name: String,
+    color: Color,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .clip(UI.shapes.rFull)
+            .background(UI.colors.medium, UI.shapes.rFull)
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Spacer(Modifier.width(16.dp))
+
+        WalletIcon(
+            icon = R.drawable.ic_plus,
+            tint = color
+        )
+
+        Spacer(Modifier.width(8.dp))
+
+        Text(
+            modifier = Modifier.padding(vertical = 14.dp),
+            text = name,
+            style = UI.typo.b2.style(
+                color = UI.colors.pureInverse,
+                fontWeight = FontWeight.Bold
+            )
+        )
+
+        Spacer(Modifier.width(24.dp))
+    }
 }
 
 @Composable

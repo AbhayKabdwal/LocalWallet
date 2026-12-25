@@ -108,7 +108,7 @@ class TransactionSmsParser(
          * go through a Double.
          */
         fun parseAmount(raw: String): BigDecimal? {
-            val trimmed = raw.trim()
+            val trimmed = raw.trim().stripGroupingSpaces()
             val lastComma = trimmed.lastIndexOf(',')
             val lastDot = trimmed.lastIndexOf('.')
 
@@ -120,12 +120,27 @@ class TransactionSmsParser(
             return normalized.toBigDecimalOrNull()?.takeIf { it > BigDecimal.ZERO }
         }
 
-        fun normalizeCurrency(raw: String): String = when (raw.lowercase().trim().trimEnd('.')) {
-            "rs", "inr", "₹" -> "INR"
-            "$", "usd" -> "USD"
-            "€", "eur" -> "EUR"
-            "£", "gbp" -> "GBP"
-            else -> raw.uppercase().trim()
+        /**
+         * Removes the spaces a thousands separator can be written with.
+         *
+         * Russian banks group with a plain space or a (narrow) no-break space -
+         * `1 000,50` - so the digits have to be joined up before the string can
+         * be read as a number. `\s` would leave the no-break spaces behind.
+         */
+        private val groupingSpaces = Regex("""[\s\u00A0\u202F]""")
+
+        private fun String.stripGroupingSpaces(): String = replace(groupingSpaces, "")
+
+        fun normalizeCurrency(raw: String): String {
+            val key = raw.lowercase().trim().trimEnd('.')
+            return when {
+                key in setOf("rs", "inr", "₹") -> "INR"
+                key in setOf("$", "usd") -> "USD"
+                key in setOf("€", "eur") -> "EUR"
+                key in setOf("£", "gbp") -> "GBP"
+                key == "₽" || key == "rub" || key == "р" || key.startsWith("руб") -> "RUB"
+                else -> raw.uppercase().trim()
+            }
         }
 
         /** `A/c XX1234` / `card ending 1234` -> `1234`. */

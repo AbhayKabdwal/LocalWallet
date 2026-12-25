@@ -24,6 +24,12 @@ object MessageClassifier {
         "security code",
         "login code",
         "2fa",
+        // Russian one-time-password wording.
+        "никому не сообщайте",
+        "не сообщайте код",
+        "код подтверждения",
+        "одноразовый пароль",
+        "код для входа",
     )
 
     private val promoMarkers = listOf(
@@ -72,6 +78,11 @@ object MessageClassifier {
         "refund initiated",
         "cancelled",
         "canceled",
+        // Russian: "отклонена", "отменена", "не выполнен", "недостаточно средств".
+        "отклонен",
+        "отменен",
+        "не выполнен",
+        "недостаточно средств",
     )
 
     private val requestMarkers = listOf(
@@ -126,6 +137,23 @@ object MessageClassifier {
         // Card purchase receipts ("Thank you for using your Credit Card
         // ending 4321 for Rs.1,250.00 at ...") name no movement verb at all.
         "for using your",
+        // US card alerts ("A $45.67 transaction was made at...", "A charge of
+        // $100 was approved", "deposit of $500"). "purchase"/"spent"/"paid" are
+        // already covered above.
+        "transaction",
+        "charge",
+        "deposit of",
+        // Russian movement verbs: "Покупка"/"Оплата"/"Списание"/"Снятие"
+        // (out), "Зачисление"/"Пополнение"/"Поступление"/"Возврат" (in).
+        "покупка",
+        "оплата",
+        "списание",
+        "снятие",
+        "зачисление",
+        "пополнение",
+        "поступление",
+        "возврат",
+        "перевод",
     )
 
     /** Signs the message concerns an account or card. */
@@ -143,10 +171,25 @@ object MessageClassifier {
         "imps",
         "neft",
         "rtgs",
+        // US: "...ending in 1234".
+        "ending in",
+        // Russian: "Карта", "Счёт".
+        "карт",
+        "счет",
+        "счёт",
     )
 
     private val amountPattern = Regex(
         """(?:rs\.?|inr|₹|\$|€|£|usd|eur|gbp)\s?[\d,]+(?:\.\d{1,2})?""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * A rouble amount, where the currency trails the number (`1 000,50 руб`,
+     * `1500 RUB`, `500₽`) and the thousands can be grouped with a space.
+     */
+    private val roubleAmountPattern = Regex(
+        """\d[\d\s\u00A0\u202F.,]*\d?\s?(?:₽|руб\.?|rub|р)""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -215,7 +258,8 @@ object MessageClassifier {
         }
         if (!hasDirection) return RejectReason.NoRuleMatched
         if (!amountPattern.containsMatchIn(text) &&
-            !verbAdjacentAmountPattern.containsMatchIn(text)
+            !verbAdjacentAmountPattern.containsMatchIn(text) &&
+            !roubleAmountPattern.containsMatchIn(text)
         ) {
             return RejectReason.NoRuleMatched
         }

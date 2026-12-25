@@ -172,6 +172,78 @@ object DefaultRules {
                 direction = "expense",
                 confidence = 0.85,
             ),
+            // United States card and account alerts. The dollar sign leads the
+            // amount, the payee follows "at", and the masked number is written
+            // "card/account ending in 1234" - which MessageFacts reads as the
+            // account hint, so these rules do not need to capture it.
+            SmsRule(
+                id = "us.transaction.of",
+                bodyPattern = """\b(?:transaction|purchase|charge)\s+of\s+""" +
+                    CURRENCY_USD + AMOUNT +
+                    """(?:.{0,40}?\bat\s+(?<payee>[^.\n]{2,40}))?""",
+                direction = "expense",
+                currency = "USD",
+                confidence = 0.9,
+            ),
+            SmsRule(
+                id = "us.amount.transaction",
+                bodyPattern = CURRENCY_USD + AMOUNT +
+                    """\s+(?:transaction|purchase|charge)\b""" +
+                    """(?:.{0,40}?\bat\s+(?<payee>[^.\n]{2,40}))?""",
+                direction = "expense",
+                currency = "USD",
+                confidence = 0.9,
+            ),
+            SmsRule(
+                id = "us.spent.at",
+                bodyPattern = """\b(?:spent|paid)\s+""" + CURRENCY_USD + AMOUNT +
+                    """(?:.{0,40}?\bat\s+(?<payee>[^.\n]{2,40}))?""",
+                direction = "expense",
+                currency = "USD",
+                confidence = 0.88,
+            ),
+            SmsRule(
+                id = "us.deposit.of",
+                bodyPattern = """\b(?:direct\s+deposit|deposit|credit)\s+of\s+""" +
+                    CURRENCY_USD + AMOUNT,
+                direction = "income",
+                currency = "USD",
+                confidence = 0.88,
+            ),
+            SmsRule(
+                id = "us.amount.deposited",
+                bodyPattern = CURRENCY_USD + AMOUNT +
+                    """\s+(?:was\s+)?(?:deposited|credited)\b""",
+                direction = "income",
+                currency = "USD",
+                confidence = 0.85,
+            ),
+            // Russian bank alerts (Sberbank, Tinkoff/T-Bank, Alfa-Bank, VTB and
+            // others). The verb leads, the rouble amount can sit before or
+            // after the masked card, and thousands are grouped with a space:
+            // "Покупка 1 000,00 ₽ Карта *1234. MAGAZIN. Доступно 5 000,00 ₽".
+            // The card is read by MessageFacts, so it is not captured here.
+            // `(?u)` turns on Unicode case folding so a capitalised Cyrillic
+            // verb ("Покупка") matches its lower-case spelling; plain
+            // IGNORE_CASE only folds ASCII. A word boundary (`\b`) is left out
+            // on purpose - `\w` is ASCII here, so there is no boundary beside a
+            // Cyrillic letter and `\b` would simply never match.
+            SmsRule(
+                id = "ru.expense",
+                bodyPattern = """(?u)(?:покупка|оплата|списание|снятие|расход)""" +
+                    """.{0,40}?""" + AMOUNT_RU + """\s?""" + CURRENCY_RUB,
+                direction = "expense",
+                currency = "RUB",
+                confidence = 0.9,
+            ),
+            SmsRule(
+                id = "ru.income",
+                bodyPattern = """(?u)(?:зачисление|пополнение|поступление|возврат)""" +
+                    """.{0,40}?""" + AMOUNT_RU + """\s?""" + CURRENCY_RUB,
+                direction = "income",
+                currency = "RUB",
+                confidence = 0.9,
+            ),
             // Fall backs: no payee, lower confidence, so the review screen asks.
             SmsRule(
                 id = "generic.debit",
@@ -235,4 +307,22 @@ object DefaultRules {
     private const val OPTIONAL_CURRENCY = """(?:(?<currency>rs\.?|inr|₹|\$|€|£)\s?)?"""
 
     private const val AMOUNT = """(?<amount>[\d,]+(?:\.\d{1,2})?)"""
+
+    private const val CURRENCY_USD = """(?<currency>\$|usd)\s?"""
+
+    /**
+     * The rouble, which trails the amount. Bare `р` (Cyrillic) is accepted
+     * because Sberbank writes "1000р"; the amount pattern in front keeps it
+     * from matching a stray letter.
+     */
+    private const val CURRENCY_RUB = """(?:₽|руб\.?|rub|р)"""
+
+    /**
+     * A rouble amount. Space-grouped thousands come first so the longest
+     * reading wins (`1 000,50`), then comma-grouped, then a plain number.
+     */
+    private const val AMOUNT_RU =
+        """(?<amount>\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[.,]\d{1,2})?""" +
+            """|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?""" +
+            """|\d+(?:[.,]\d{1,2})?)"""
 }

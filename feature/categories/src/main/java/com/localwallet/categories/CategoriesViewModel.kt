@@ -24,6 +24,7 @@ import com.localwallet.wallet.domain.action.settings.BaseCurrencyAct
 import com.localwallet.wallet.domain.action.transaction.TrnsWithRangeAndAccFiltersAct
 import com.localwallet.wallet.domain.data.SortOrder
 import com.localwallet.wallet.domain.deprecated.logic.CategoryCreator
+import com.localwallet.wallet.domain.deprecated.logic.PreloadDataLogic
 import com.localwallet.wallet.domain.deprecated.logic.model.CreateCategoryData
 import com.localwallet.wallet.ui.theme.modal.edit.CategoryModalData
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,6 +43,7 @@ import javax.inject.Inject
 class CategoriesViewModel @Inject constructor(
     private val categoryCreator: CategoryCreator,
     private val categoryRepository: CategoryRepository,
+    private val preloadDataLogic: PreloadDataLogic,
     private val walletContext: com.localwallet.legacy.LocalWalletCtx,
     private val sharedPrefs: SharedPrefs,
     private val baseCurrencyAct: BaseCurrencyAct,
@@ -56,6 +58,8 @@ class CategoriesViewModel @Inject constructor(
     private val baseCurrency = mutableStateOf("")
     private val categories =
         mutableStateOf<ImmutableList<CategoryData>>(persistentListOf<CategoryData>())
+    private val allCategorySuggestions =
+        mutableStateOf<ImmutableList<CreateCategoryData>>(persistentListOf<CreateCategoryData>())
     private val searchQuery = mutableStateOf("")
     private val reorderModalVisible = mutableStateOf(false)
     private val categoryModalData = mutableStateOf<CategoryModalData?>(null)
@@ -71,6 +75,7 @@ class CategoriesViewModel @Inject constructor(
         return CategoriesScreenState(
             baseCurrency = getBaseCurrency(),
             categories = getCategories(),
+            categorySuggestions = getCategorySuggestions(),
             reorderModalVisible = getReorderModalVisible(),
             categoryModalData = getCategoryModalData(),
             sortOrder = getSortOrder(),
@@ -106,6 +111,18 @@ class CategoriesViewModel @Inject constructor(
     }
 
     @Composable
+    private fun getCategorySuggestions(): ImmutableList<CreateCategoryData> {
+        val suggestions = allCategorySuggestions.value
+        val existing = categories.value
+        return remember(suggestions, existing) {
+            val existingNames = existing.map { it.category.name.value.lowercase().trim() }.toHashSet()
+            suggestions.filter {
+                it.name.lowercase().trim() !in existingNames
+            }.toImmutableList()
+        }
+    }
+
+    @Composable
     private fun getReorderModalVisible(): Boolean {
         return reorderModalVisible.value
     }
@@ -132,6 +149,7 @@ class CategoriesViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             initialise()
             loadCategories()
+            allCategorySuggestions.value = preloadDataLogic.categorySuggestions()
         }
     }
 

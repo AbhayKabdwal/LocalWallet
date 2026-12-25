@@ -1,0 +1,4 @@
+* Add preloaded categories straight from the Categories screen
+* Reads US dollar and Russian rouble bank messages out of the box
+* Teaching a format: the screen scrolls clear of the keyboard
+* Teaching a format: a tapped marker lands where the cursor is

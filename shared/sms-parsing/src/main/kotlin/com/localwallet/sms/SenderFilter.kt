@@ -37,6 +37,12 @@ object SenderFilter {
         // Generic / international
         "PAYPAL", "WISE", "REVOLUT", "MONZO", "STARLING", "CHASE", "AMEX", "CITI",
         "BOFA", "WELLSF", "BARCLAY", "NATWEST", "LLOYDS", "HALIFAX", "SANTAN",
+        // United States
+        "WELLSFARGO", "USBANK", "CAPITALONE", "CAPITAL1", "DISCOVER", "USAA",
+        "PNCBANK", "TDBANK", "CITIZENS", "TRUIST", "ALLY", "SOFI", "VENMO",
+        // Russia (also reached via the body heuristic for numeric short codes)
+        "SBER", "SBERBANK", "TINKOFF", "TBANK", "ALFA", "ALFABANK", "VTB",
+        "GAZPROM", "RAIFF", "OTKRITIE", "ROSBANK", "POCHTA", "SOVCOM",
     )
 
     fun normalize(rawSender: String): String =

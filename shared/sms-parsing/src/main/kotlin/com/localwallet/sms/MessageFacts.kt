@@ -19,8 +19,15 @@ data class BalanceReading(
  */
 object MessageFacts {
 
-    private const val AMOUNT = """[\d,]+(?:\.\d{1,2})?"""
-    private const val CURRENCY = """(?:rs\.?|inr|₹|\$|€|£)"""
+    // Space-grouped first, then comma-grouped, then plain, so the alternation
+    // takes the longest reading - a bare `\d+` first would stop at the space in
+    // `5 000,00` and capture just `5`. The rouble groups thousands with a
+    // (narrow) no-break space and uses a comma for the decimal.
+    private const val AMOUNT =
+        """\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[.,]\d{1,2})?""" +
+            """|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?""" +
+            """|\d+(?:[.,]\d{1,2})?"""
+    private const val CURRENCY = """(?:rs\.?|inr|₹|\$|€|£|руб\.?|₽|rub)"""
 
     /**
      * Balance markers, most specific first.
@@ -43,11 +50,17 @@ object MessageFacts {
         """avl?(?:bl)?\.?\s*amt""",
         """avai?l(?:able)?\.?\s*amt""",
         """bal(?:ance)?""",
+        // Russian: "Доступно", "Остаток", "Баланс".
+        """доступно""",
+        """остаток""",
+        """баланс""",
     )
 
     private val balancePatterns: List<Regex> = balanceMarkers.map { marker ->
         Regex(
-            marker + """\s*(?:is|of|:|-|=)?\s*""" +
+            // (?u): fold case for the Cyrillic markers too - plain IGNORE_CASE
+            // only folds ASCII, so "Баланс" would not match "баланс".
+            "(?u)" + marker + """\s*(?:is|of|:|-|=)?\s*""" +
                 """(?<currency>$CURRENCY)?\s*(?<balance>$AMOUNT)""",
             setOf(RegexOption.IGNORE_CASE),
         )
@@ -62,9 +75,12 @@ object MessageFacts {
      * could never be learned for those messages.
      */
     private val accountPattern = Regex(
-        """\b(?:a/c|ac|acct|acc|account|card)\.?""" +
-            """(?:\s*(?:no\.?|number|ending(?:\s*with)?|xx))?""" +
-            """\s*[:#]?\s*((?:[x*.]\s?){0,8}\d{2,})""",
+        // (?u) folds case for Cyrillic ("Карта" -> "карт"); (?U) makes \b and
+        // \w Unicode-aware, without which \b never matches beside a Cyrillic
+        // letter and the card in a Russian message is missed.
+        """(?uU)\b(?:a/c|ac|acct|acc|account|card|карт[аыуе]?|сч[её]т[аеу]?)\.?""" +
+            """(?:\s*(?:no\.?|number|ending(?:\s*(?:in|with))?|xx|№))?""" +
+            """\s*[:#]?\s*((?:[x*.хХ]\s?){0,8}\d{2,})""",
         setOf(RegexOption.IGNORE_CASE),
     )
 
@@ -96,7 +112,7 @@ object MessageFacts {
      * would make that the one case reconciliation cannot fix.
      */
     private fun parseMoney(raw: String): BigDecimal? {
-        val trimmed = raw.trim()
+        val trimmed = raw.trim().replace(Regex("""[\s\u00A0\u202F]"""), "")
         val lastComma = trimmed.lastIndexOf(',')
         val lastDot = trimmed.lastIndexOf('.')
         val normalized = when {

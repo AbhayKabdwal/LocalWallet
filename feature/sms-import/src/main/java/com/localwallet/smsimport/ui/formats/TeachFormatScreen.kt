@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,9 +34,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.localwallet.navigation.SmsTeachFormatScreen
 import com.localwallet.navigation.navigation
@@ -94,6 +101,7 @@ private fun TeachFormatUi(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
+                .imePadding()
                 .padding(horizontal = 16.dp),
         ) {
             when {
@@ -190,6 +198,32 @@ private fun Editor(
     state: TeachFormatState,
     onEvent: (TeachFormatEvent) -> Unit,
 ) {
+    // The template field is driven by a TextFieldValue rather than a plain
+    // String so the cursor position is known: a marker tapped from the legend
+    // is inserted where the user is editing, not bolted onto the end.
+    var templateField by remember { mutableStateOf(TextFieldValue(state.template)) }
+    if (state.template != templateField.text) {
+        // The view model replaced the text itself (a message was picked, or an
+        // existing format loaded); follow it and park the cursor at the end.
+        templateField = TextFieldValue(
+            text = state.template,
+            selection = TextRange(state.template.length),
+        )
+    }
+
+    fun insertToken(token: String) {
+        val marker = "{$token}"
+        val text = templateField.text
+        val start = templateField.selection.min.coerceIn(0, text.length)
+        val end = templateField.selection.max.coerceIn(0, text.length)
+        val updated = text.substring(0, start) + marker + text.substring(end)
+        templateField = TextFieldValue(
+            text = updated,
+            selection = TextRange(start + marker.length),
+        )
+        onEvent(TeachFormatEvent.TemplateChanged(updated))
+    }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
@@ -202,15 +236,18 @@ private fun Editor(
 
         item {
             OutlinedTextField(
-                value = state.template,
-                onValueChange = { onEvent(TeachFormatEvent.TemplateChanged(it)) },
+                value = templateField,
+                onValueChange = {
+                    templateField = it
+                    onEvent(TeachFormatEvent.TemplateChanged(it.text))
+                },
                 label = { Text("Format") },
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        item { TokenLegend(onEvent = onEvent) }
+        item { TokenLegend(onInsert = ::insertToken) }
 
         item { PreviewCard(state.preview) }
 
@@ -310,17 +347,17 @@ private fun Editor(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TokenLegend(onEvent: (TeachFormatEvent) -> Unit) {
+private fun TokenLegend(onInsert: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Tap to add a marker at the end, then move it into place:",
+            text = "Tap to add a marker where the cursor is:",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TemplateToken.entries.forEach { token ->
                 AssistChip(
-                    onClick = { onEvent(TeachFormatEvent.InsertToken(token.canonical)) },
+                    onClick = { onInsert(token.canonical) },
                     label = { Text("{${token.canonical}}") },
                 )
             }
