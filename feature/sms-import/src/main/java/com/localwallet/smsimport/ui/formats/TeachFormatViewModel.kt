@@ -83,6 +83,7 @@ class TeachFormatViewModel @Inject constructor(
             is TeachFormatEvent.Start -> start(event.templateId)
             TeachFormatEvent.Refresh -> loadCandidates()
             is TeachFormatEvent.Pick -> pick(event.sourceId)
+            is TeachFormatEvent.SuggestFrom -> suggestFrom(event.body)
             TeachFormatEvent.WriteItMyself -> startBlank()
             TeachFormatEvent.BackToMessages -> editing = false
             is TeachFormatEvent.LabelChanged -> label = event.value
@@ -168,6 +169,36 @@ class TeachFormatViewModel @Inject constructor(
         currency = suggestion.currency
         example = candidate.body
         exampleSender = candidate.sender
+        editing = true
+    }
+
+    /**
+     * Same as picking a listed alert, but for a message the user pasted in.
+     *
+     * The pasted text carries no sender, so the suggestion leaves the sender
+     * fragment empty - the format then matches on wording alone, which is what
+     * a normal user wants: they pasted the one message they have, not a header.
+     */
+    private fun suggestFrom(body: String) {
+        val trimmed = body.trim()
+        if (trimmed.isBlank()) return
+        val suggestion = SmsTemplateSuggester.suggest(
+            RawMessage(
+                sourceId = "pasted",
+                sender = "",
+                body = trimmed,
+                receivedAtMillis = System.currentTimeMillis(),
+            ),
+        )
+        templateId = ""
+        createdAt = 0L
+        label = suggestion.label
+        senderFragment = suggestion.senderFragment.orEmpty()
+        direction = suggestion.direction
+        template = suggestion.template
+        currency = suggestion.currency
+        example = trimmed
+        exampleSender = ""
         editing = true
     }
 

@@ -89,7 +89,7 @@ private fun SmsFormatsUi(
                     Button(
                         onClick = { nav.navigateTo(SmsTeachFormatScreen()) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Teach a new format") }
+                    ) { Text("Add your bank") }
                 }
             }
 

@@ -57,6 +57,9 @@ sealed interface TeachFormatEvent {
 
     data object Refresh : TeachFormatEvent
     data class Pick(val sourceId: String) : TeachFormatEvent
+
+    /** A message the user pasted in; the app guesses the format from it. */
+    data class SuggestFrom(val body: String) : TeachFormatEvent
     data object WriteItMyself : TeachFormatEvent
     data object BackToMessages : TeachFormatEvent
     data class LabelChanged(val value: String) : TeachFormatEvent

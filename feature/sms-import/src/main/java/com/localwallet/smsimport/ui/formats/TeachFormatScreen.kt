@@ -77,7 +77,7 @@ private fun TeachFormatUi(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = if (state.editing) "Describe the format" else "Pick a message",
+                        text = if (state.editing) "Check the details" else "Add your bank",
                         fontWeight = FontWeight.Bold,
                     )
                 },
@@ -121,64 +121,91 @@ private fun Loading() {
 }
 
 /**
- * The messages the app could not read.
+ * The starting point: paste a bank message, or pick one the app already has.
  *
  * Starting from a real message rather than an empty text field is the whole
  * difference in effort: the draft that comes back is usually already correct,
- * and the user is reviewing rather than authoring.
+ * and the user is reviewing rather than authoring. Pasting is the main path
+ * because a message that was never read also never reaches the list below it.
  */
 @Composable
 private fun MessagePicker(
     state: TeachFormatState,
     onEvent: (TeachFormatEvent) -> Unit,
 ) {
+    var pasted by remember { mutableStateOf("") }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                text = if (state.candidates.isEmpty()) {
-                    "Every bank alert so far could be read. If one is missing, paste it here."
-                } else {
-                    "These bank alerts could not be read. Pick one that is a " +
-                        "payment or a deposit, and the app will work out the format."
-                },
+                text = "Copy one of your bank's payment texts and paste it here. " +
+                    "The app reads it and fills in the rest for you to check.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
 
-        items(state.candidates, key = { it.sourceId }) { candidate ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onEvent(TeachFormatEvent.Pick(candidate.sourceId)) },
-            ) {
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Row {
-                        Text(
-                            text = candidate.sender,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            text = candidate.received,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    OutlinedTextField(
+                        value = pasted,
+                        onValueChange = { pasted = it },
+                        label = { Text("Paste a bank message") },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Button(
+                        onClick = { onEvent(TeachFormatEvent.SuggestFrom(pasted)) },
+                        enabled = pasted.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Read this message") }
+                }
+            }
+        }
+
+        if (state.candidates.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Or pick an alert the app could not read:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+
+            items(state.candidates, key = { it.sourceId }) { candidate ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onEvent(TeachFormatEvent.Pick(candidate.sourceId)) },
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Row {
+                            Text(
+                                text = candidate.sender,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = candidate.received,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(text = candidate.body, style = MaterialTheme.typography.bodySmall)
                     }
-                    Text(text = candidate.body, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
 
         item {
             Column {
-                TextButton(
-                    onClick = { onEvent(TeachFormatEvent.WriteItMyself) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Paste a message instead") }
                 if (state.candidates.isNotEmpty()) {
                     TextButton(
                         onClick = { onEvent(TeachFormatEvent.Refresh) },
@@ -224,90 +251,58 @@ private fun Editor(
         onEvent(TeachFormatEvent.TemplateChanged(updated))
     }
 
+    var advanced by remember { mutableStateOf(false) }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                text = "Below is your bank's message with the parts that change " +
-                    "replaced by markers. Fix any that are wrong - the rest of the " +
-                    "wording is what identifies this format.",
+                text = "Here is what the app read from your message. If it looks " +
+                    "right, save it - every future message like this one is then " +
+                    "read for you automatically.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
         item {
             OutlinedTextField(
-                value = templateField,
-                onValueChange = {
-                    templateField = it
-                    onEvent(TeachFormatEvent.TemplateChanged(it.text))
-                },
-                label = { Text("Format") },
-                minLines = 4,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        item { TokenLegend(onInsert = ::insertToken) }
-
-        item { PreviewCard(state.preview) }
-
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.direction == SmsTemplate.DIRECTION_EXPENSE,
-                    onClick = {
-                        onEvent(
-                            TeachFormatEvent.DirectionChanged(SmsTemplate.DIRECTION_EXPENSE),
-                        )
-                    },
-                    label = { Text("Money out") },
-                )
-                FilterChip(
-                    selected = state.direction == SmsTemplate.DIRECTION_INCOME,
-                    onClick = {
-                        onEvent(
-                            TeachFormatEvent.DirectionChanged(SmsTemplate.DIRECTION_INCOME),
-                        )
-                    },
-                    label = { Text("Money in") },
-                )
-            }
-        }
-
-        item {
-            OutlinedTextField(
                 value = state.example,
                 onValueChange = { onEvent(TeachFormatEvent.ExampleChanged(it)) },
-                label = { Text("Example message") },
+                label = { Text("Your bank's message") },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        item {
-            OutlinedTextField(
-                value = state.senderFragment,
-                onValueChange = { onEvent(TeachFormatEvent.SenderChanged(it)) },
-                label = { Text("Sender contains") },
-                singleLine = true,
-                supportingText = {
-                    Text(
-                        "Part of the sender's name, such as BOB. Leave empty to " +
-                            "accept any sender.",
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        item { PreviewCard(state.preview) }
 
         item {
-            OutlinedTextField(
-                value = state.label,
-                onValueChange = { onEvent(TeachFormatEvent.LabelChanged(it)) },
-                label = { Text("Name this format") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Is this money going out or coming in?",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = state.direction == SmsTemplate.DIRECTION_EXPENSE,
+                        onClick = {
+                            onEvent(
+                                TeachFormatEvent.DirectionChanged(SmsTemplate.DIRECTION_EXPENSE),
+                            )
+                        },
+                        label = { Text("Money out") },
+                    )
+                    FilterChip(
+                        selected = state.direction == SmsTemplate.DIRECTION_INCOME,
+                        onClick = {
+                            onEvent(
+                                TeachFormatEvent.DirectionChanged(SmsTemplate.DIRECTION_INCOME),
+                            )
+                        },
+                        label = { Text("Money in") },
+                    )
+                }
+            }
         }
 
         item {
@@ -316,12 +311,13 @@ private fun Editor(
                     onClick = { onEvent(TeachFormatEvent.Save) },
                     enabled = state.saveable,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Save format") }
+                ) { Text("Save") }
 
                 if (!state.saveable) {
                     Text(
-                        text = "The format has to read the example before it can " +
-                            "be saved.",
+                        text = "The app could not read a payment from this message " +
+                            "yet. Open the advanced settings below to adjust it, or " +
+                            "try another message.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -330,7 +326,7 @@ private fun Editor(
                 OutlinedButton(
                     onClick = { onEvent(TeachFormatEvent.BackToMessages) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Pick another message") }
+                ) { Text("Use a different message") }
 
                 state.error?.let {
                     Text(
@@ -339,9 +335,70 @@ private fun Editor(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                Spacer(Modifier.height(32.dp))
             }
         }
+
+        item {
+            TextButton(onClick = { advanced = !advanced }) {
+                Text(if (advanced) "Hide advanced settings" else "Advanced settings")
+            }
+        }
+
+        if (advanced) {
+            item {
+                Text(
+                    text = "The message below has the parts that change (the amount, " +
+                        "the account) replaced by markers. The rest of the wording is " +
+                        "what tells this format apart. Most people never need to touch " +
+                        "this.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            item {
+                OutlinedTextField(
+                    value = templateField,
+                    onValueChange = {
+                        templateField = it
+                        onEvent(TeachFormatEvent.TemplateChanged(it.text))
+                    },
+                    label = { Text("Format") },
+                    minLines = 4,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            item { TokenLegend(onInsert = ::insertToken) }
+
+            item {
+                OutlinedTextField(
+                    value = state.senderFragment,
+                    onValueChange = { onEvent(TeachFormatEvent.SenderChanged(it)) },
+                    label = { Text("Sender contains") },
+                    singleLine = true,
+                    supportingText = {
+                        Text(
+                            "Part of the sender's name, such as BOB. Leave empty to " +
+                                "accept any sender.",
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            item {
+                OutlinedTextField(
+                    value = state.label,
+                    onValueChange = { onEvent(TeachFormatEvent.LabelChanged(it)) },
+                    label = { Text("Name this format") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        item { Spacer(Modifier.height(32.dp)) }
     }
 }
 

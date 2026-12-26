@@ -1,0 +1,3 @@
+* Fixes bank SMS shown by Google Messages (and other apps) not being picked up at all - the message text now gets read even when the notification carries it as a MessagingStyle or multi-line alert
+* Catches two separate payments that each arrive as their own notification
+* Revamped "Add your bank": paste a message and the app reads the amount, direction and account for you - the markers and pattern are tucked under Advanced
