@@ -46,7 +46,11 @@ class BankNotificationListener : NotificationListenerService() {
             if (!settings.enabled()) return@launch
             try {
                 ingest.ingest(messages, keepUnread = !sbn.isChat())
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Catch Throwable, not Exception: a pattern the device's regex
+                // engine rejects surfaces as an ExceptionInInitializerError
+                // (an Error), and letting it escape here crashes the whole app
+                // on every alert. One unreadable alert must never do that.
                 // Never log the text itself - only that the read failed.
                 Timber.e(e, "Could not read a notification")
             }

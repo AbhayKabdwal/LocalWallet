@@ -75,10 +75,12 @@ object MessageFacts {
      * could never be learned for those messages.
      */
     private val accountPattern = Regex(
-        // (?u) folds case for Cyrillic ("Карта" -> "карт"); (?U) makes \b and
-        // \w Unicode-aware, without which \b never matches beside a Cyrillic
-        // letter and the card in a Russian message is missed.
-        """(?uU)\b(?:a/c|ac|acct|acc|account|card|карт[аыуе]?|сч[её]т[аеу]?)\.?""" +
+        // (?u) folds case for Cyrillic ("Карта" -> "карт"). The leading boundary
+        // is a lookbehind on a Unicode letter rather than \b with the (?U) flag:
+        // Android's regex engine rejects (?U) outright (PatternSyntaxException at
+        // class-init, which crashed every parse on-device), while \p{L} is
+        // honoured on both the JVM and Android and keeps the Cyrillic boundary.
+        """(?u)(?<![\p{L}\d])(?:a/c|ac|acct|acc|account|card|карт[аыуе]?|сч[её]т[аеу]?)\.?""" +
             """(?:\s*(?:no\.?|number|ending(?:\s*(?:in|with))?|xx|№))?""" +
             """\s*[:#]?\s*((?:[x*.хХ]\s?){0,8}\d{2,})""",
         setOf(RegexOption.IGNORE_CASE),

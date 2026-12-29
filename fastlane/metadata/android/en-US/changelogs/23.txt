@@ -1,0 +1,2 @@
+* Fixes the big one: bank SMS were never being read on the phone because a pattern used a regex flag that Android rejects, which crashed the reader before any message could be saved. Your payments now show up to add.
+* The reader no longer crashes on a message it cannot parse - it just skips it.
