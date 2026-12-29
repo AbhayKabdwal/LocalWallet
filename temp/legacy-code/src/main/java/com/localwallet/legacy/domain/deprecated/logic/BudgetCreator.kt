@@ -1,5 +1,6 @@
 package com.localwallet.legacy.domain.deprecated.logic
 
+import com.localwallet.data.undo.UndoDelete
 import com.localwallet.data.db.dao.read.BudgetDao
 import com.localwallet.data.db.dao.write.WriteBudgetDao
 import com.localwallet.legacy.datamodel.Budget
@@ -11,6 +12,7 @@ import javax.inject.Inject
 class BudgetCreator @Inject constructor(
     private val budgetDao: BudgetDao,
     private val budgetWriter: WriteBudgetDao,
+    private val undoDelete: UndoDelete,
 ) {
     suspend fun createBudget(
         data: CreateBudgetData,
@@ -71,7 +73,7 @@ class BudgetCreator @Inject constructor(
         onRefreshUI: suspend () -> Unit
     ) {
         try {
-            ioThread {
+            undoDelete.track {
                 budgetWriter.deleteById(budget.id)
             }
 

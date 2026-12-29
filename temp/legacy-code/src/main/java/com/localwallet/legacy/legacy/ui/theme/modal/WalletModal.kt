@@ -225,7 +225,7 @@ fun AddModalBackHandling(
             val lastModalBackHandlingId = nav.lastModalBackHandlerId()
 
             if (modalId != null && modalId != lastModalBackHandlingId) {
-                nav.modalBackHandling.add(
+                nav.modalBackHandling.push(
                     Navigation.ModalBackHandler(
                         id = modalId,
                         onBackPressed = {

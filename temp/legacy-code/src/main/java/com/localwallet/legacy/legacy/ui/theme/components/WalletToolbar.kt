@@ -11,15 +11,9 @@ import com.localwallet.design.l0_system.UI
 import com.localwallet.wallet.ui.theme.gradientCutBackgroundBottom
 
 @Deprecated("Old design system. Use `:wallet-design` and Material3")
-enum class BackButtonType {
-    BACK, CLOSE
-}
-
-@Deprecated("Old design system. Use `:wallet-design` and Material3")
 @Composable
 fun WalletToolbar(
     onBack: () -> Unit,
-    backButtonType: BackButtonType = BackButtonType.BACK,
     paddingTop: Dp = 16.dp,
     paddingBottom: Dp = 16.dp,
     Content: @Composable RowScope.() -> Unit = { }
@@ -33,23 +27,7 @@ fun WalletToolbar(
     ) {
         Spacer(Modifier.width(20.dp))
 
-        when (backButtonType) {
-            BackButtonType.BACK -> {
-                BackButton(
-                    modifier = Modifier.testTag("toolbar_back")
-                ) {
-                    onBack()
-                }
-            }
-
-            BackButtonType.CLOSE -> {
-                CloseButton(
-                    modifier = Modifier.testTag("toolbar_close")
-                ) {
-                    onBack()
-                }
-            }
-        }
+        BackButton(modifier = Modifier.testTag("toolbar_back"), onClick = onBack)
 
         Content()
     }

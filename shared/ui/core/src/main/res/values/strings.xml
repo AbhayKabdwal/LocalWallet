@@ -914,4 +914,31 @@
     <string name="tags_label">Tags:</string>
     <string name="payment_due_today">Payment due today</string>
     <string name="search_rates">Search currency</string>
+    <string name="close">Close</string>
+    <string name="choose_date">Choose a date</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="refresh_rate">Refresh the exchange rate</string>
+    <string name="clear_search">Clear the search</string>
+    <string name="previous_option">Previous option</string>
+    <string name="next_option">Next option</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="open_menu">Open the menu</string>
+    <string name="add_loan">Add loan</string>
+    <string name="loans_pending">Pending</string>
+    <string name="loans_completed">Completed</string>
+    <string name="undo_deleted">Deleted</string>
+    <string name="undo_skipped">Skipped</string>
+    <string name="search_settings">Search settings</string>
+    <string name="no_settings_found">No setting matches “%1$s”.</string>
+    <string name="settings_general">General</string>
+    <string name="settings_bank_alerts">Bank alerts</string>
+    <string name="settings_backup">Backup and export</string>
+    <string name="settings_look">Look and layout</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_help">Help and about</string>
+    <plurals name="bank_alerts_found">
+        <item quantity="one">%1$d transaction found in your bank alerts</item>
+        <item quantity="other">%1$d transactions found in your bank alerts</item>
+    </plurals>
 </resources>

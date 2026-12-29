@@ -55,6 +55,9 @@ fun LazyListScope.transactions(
 
     dateDividerMarginTop: Dp? = null,
     lastItemSpacer: Dp? = null,
+    /** False when the caller shows the overdue header itself, right above this list. */
+    showOverdueHeader: Boolean = true,
+    emptyStateActions: (@Composable () -> Unit)? = null,
     shouldShowAccountSpecificColorInTransactions: Boolean,
     onPayOrGet: (Transaction) -> Unit,
     setUpcomingExpanded: (Boolean) -> Unit,
@@ -62,6 +65,20 @@ fun LazyListScope.transactions(
     onSkipTransaction: (Transaction) -> Unit = {},
     onSkipAllTransactions: (List<Transaction>) -> Unit = {}
 ) {
+    val overdueItems = {
+        overdueSection(
+            baseData = baseData,
+            overdue = overdue,
+            showHeader = showOverdueHeader,
+
+            onPayOrGet = onPayOrGet,
+            onSkipTransaction = onSkipTransaction,
+            onSkipAllTransactions = onSkipAllTransactions,
+            shouldShowAccountSpecificColorInTransactions = shouldShowAccountSpecificColorInTransactions,
+            setExpanded = setOverdueExpanded
+        )
+    }
+    if (!showOverdueHeader) overdueItems()
     upcomingSection(
         baseData = baseData,
         upcoming = upcoming,
@@ -70,17 +87,7 @@ fun LazyListScope.transactions(
         onSkipTransaction = onSkipTransaction,
         setExpanded = setUpcomingExpanded
     )
-
-    overdueSection(
-        baseData = baseData,
-        overdue = overdue,
-
-        onPayOrGet = onPayOrGet,
-        onSkipTransaction = onSkipTransaction,
-        onSkipAllTransactions = onSkipAllTransactions,
-        shouldShowAccountSpecificColorInTransactions = shouldShowAccountSpecificColorInTransactions,
-        setExpanded = setOverdueExpanded
-    )
+    if (showOverdueHeader) overdueItems()
 
     historySection(
         baseData = baseData,
@@ -99,7 +106,8 @@ fun LazyListScope.transactions(
         item {
             NoTransactionsEmptyState(
                 emptyStateTitle = emptyStateTitle,
-                emptyStateText = emptyStateText
+                emptyStateText = emptyStateText,
+                actions = emptyStateActions,
             )
         }
     }
@@ -155,6 +163,7 @@ private fun LazyListScope.overdueSection(
     baseData: AppBaseData,
 
     overdue: LegacyDueSection?,
+    showHeader: Boolean,
     shouldShowAccountSpecificColorInTransactions: Boolean,
     onPayOrGet: (Transaction) -> Unit,
     onSkipTransaction: (Transaction) -> Unit,
@@ -164,18 +173,20 @@ private fun LazyListScope.overdueSection(
     if (overdue == null) return
 
     if (overdue.trns.isNotEmpty()) {
-        item(
-            key = "overdue_section"
-        ) {
-            SectionDivider(
-                expanded = overdue.expanded,
-                setExpanded = setExpanded,
-                title = stringRes(R.string.overdue),
-                accent = Red,
-                baseCurrency = baseData.baseCurrency,
-                income = overdue.stats.income.toDouble(),
-                expenses = overdue.stats.expense.abs().toDouble()
-            )
+        if (showHeader) {
+            item(
+                key = "overdue_section"
+            ) {
+                SectionDivider(
+                    expanded = overdue.expanded,
+                    setExpanded = setExpanded,
+                    title = stringRes(R.string.overdue),
+                    accent = Red,
+                    baseCurrency = baseData.baseCurrency,
+                    income = overdue.stats.income.toDouble(),
+                    expenses = overdue.stats.expense.abs().toDouble()
+                )
+            }
         }
 
         if (overdue.expanded) {
@@ -312,6 +323,7 @@ private fun onTransactionClick(
 private fun LazyItemScope.NoTransactionsEmptyState(
     emptyStateTitle: String,
     emptyStateText: String,
+    actions: (@Composable () -> Unit)?,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -355,6 +367,11 @@ private fun LazyItemScope.NoTransactionsEmptyState(
                 textAlign = TextAlign.Center
             )
         )
+
+        if (actions != null) {
+            Spacer(Modifier.height(24.dp))
+            actions()
+        }
 
         Spacer(Modifier.height(96.dp))
     }

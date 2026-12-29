@@ -1,5 +1,7 @@
 package com.localwallet.wallet.ui.theme.components
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,7 +31,7 @@ fun CloseButton(
     CircleButton(
         modifier = modifier,
         icon = R.drawable.ic_dismiss,
-        contentDescription = "close",
+        contentDescription = stringResource(R.string.close),
         onClick = onClick,
     )
 }
@@ -39,7 +41,7 @@ fun CloseButton(
 fun CircleButton(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int,
-    contentDescription: String = "icon",
+    contentDescription: String?,
     backgroundColor: Color = UI.colors.pure,
     borderColor: Color = UI.colors.medium,
     tint: Color? = UI.colors.pureInverse,
@@ -63,7 +65,7 @@ fun CircleButton(
 fun CircleButtonFilled(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int,
-    contentDescription: String = "icon",
+    contentDescription: String?,
     backgroundColor: Color = UI.colors.medium,
     tint: Color? = UI.colors.pureInverse,
     clickAreaPadding: Dp = 8.dp,
@@ -86,7 +88,7 @@ fun CircleButtonFilled(
 fun CircleButtonFilledGradient(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int,
-    contentDescription: String = "icon",
+    contentDescription: String?,
     iconPadding: Dp = 8.dp,
     backgroundGradient: Gradient = Gradient.solid(UI.colors.medium),
     tint: Color? = UI.colors.pureInverse,
@@ -113,8 +115,19 @@ fun BackButton(
     CircleButton(
         modifier = modifier,
         icon = R.drawable.ic_back,
-        contentDescription = "back",
+        contentDescription = stringResource(R.string.back),
         onClick = onClick,
+    )
+}
+
+/** The way out of a screen: always the first thing at the top, always on the same side. */
+@Composable
+fun ScreenBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    BackButton(
+        modifier = modifier
+            .padding(start = 20.dp, top = 16.dp)
+            .testTag("toolbar_back"),
+        onClick = onBack,
     )
 }
 
@@ -142,6 +155,7 @@ private fun PreviewCircleButtonFilled() {
     LocalWalletComponentPreview {
         CircleButtonFilled(
             icon = R.drawable.ic_sort_by_alpha_24,
+            contentDescription = null,
             onClick = {},
             clickAreaPadding = 12.dp,
         )
@@ -154,6 +168,7 @@ private fun PreviewCircleButtonFilledGradient() {
     LocalWalletComponentPreview {
         CircleButtonFilledGradient(
             icon = R.drawable.ic_sort_by_alpha_24,
+            contentDescription = null,
             onClick = {},
             iconPadding = 12.dp,
         )

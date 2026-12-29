@@ -1,5 +1,7 @@
 package com.localwallet.wallet.ui.theme.modal.edit
 
+import com.localwallet.legacy.ui.component.isShortScreen
+import androidx.compose.foundation.layout.Column
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,6 +109,7 @@ fun BoxWithConstraintsScope.AmountModal(
                     .testTag("btn_calculator")
                     .padding(all = 4.dp),
                 icon = R.drawable.ic_custom_calculator_m,
+                contentDescription = stringResource(R.string.calculator),
                 tint = UI.colors.pureInverse
             )
 
@@ -151,26 +154,35 @@ fun BoxWithConstraintsScope.AmountModal(
     ) {
         Header?.invoke()
 
-        Spacer(Modifier.height(amountSpacerTop))
+        Spacer(Modifier.height(if (isShortScreen()) 8.dp else amountSpacerTop))
 
         val rootView = LocalView.current
         onScreenStart {
             hideKeyboard(rootView)
         }
 
-        AmountCurrency(
-            amount = amount,
-            currency = currency
-        )
-
-        Spacer(Modifier.height(10.dp))
-
-        AmountInput(
-            currency = currency,
-            decimalCountMax = decimalCountMax,
-            amount = amount
-        ) {
-            amount = it
+        val keypad = @Composable {
+            AmountInput(
+                currency = currency,
+                decimalCountMax = decimalCountMax,
+                amount = amount
+            ) {
+                amount = it
+            }
+        }
+        if (isShortScreen()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    AmountCurrency(amount = amount, currency = currency)
+                }
+                Column(Modifier.weight(ShortKeypadWeight)) {
+                    keypad()
+                }
+            }
+        } else {
+            AmountCurrency(amount = amount, currency = currency)
+            Spacer(Modifier.height(10.dp))
+            keypad()
         }
 
         Spacer(Modifier.height(24.dp))
@@ -351,6 +363,11 @@ fun AmountKeyboard(
         )
     }
 
+    if (!forCalculator && isShortScreen()) {
+        ShortKeyboard(countButtonValues, onNumberPressed, onDecimalPoint, onBackspace)
+        return
+    }
+
     if (ZeroRow != null) {
         Row(
             modifier = Modifier
@@ -399,32 +416,73 @@ fun AmountKeyboard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        KeypadCircleButton(
-            text = localDecimalSeparator(),
-            testTag = if (forCalculator) {
-                "calc_key_decimal_separator"
-            } else {
-                "key_decimal_separator"
-            }
-        ) {
-            onDecimalPoint()
-        }
-
-        CircleNumberButton(
-            forCalculator = forCalculator,
-            value = "0",
-            onNumberPressed = onNumberPressed
-        )
-
-        WalletIcon(
-            modifier = circleButtonModifier(onClick = onBackspace)
-                .padding(all = 24.dp)
-                .testTag("key_del"),
-            icon = R.drawable.ic_backspace,
-            tint = Red
-        )
+        LastKeys(forCalculator, onNumberPressed, onDecimalPoint, onBackspace)
 
         FourthRowExtra?.invoke(this)
+    }
+}
+
+@Composable
+private fun LastKeys(
+    forCalculator: Boolean,
+    onNumberPressed: (String) -> Unit,
+    onDecimalPoint: () -> Unit,
+    onBackspace: () -> Unit,
+    btnSize: Dp = 80.dp,
+) {
+    KeypadCircleButton(
+        text = localDecimalSeparator(),
+        testTag = if (forCalculator) {
+            "calc_key_decimal_separator"
+        } else {
+            "key_decimal_separator"
+        },
+        btnSize = btnSize,
+    ) {
+        onDecimalPoint()
+    }
+
+    CircleNumberButton(
+        forCalculator = forCalculator,
+        value = "0",
+        btnSize = btnSize,
+        onNumberPressed = onNumberPressed
+    )
+
+    WalletIcon(
+        modifier = circleButtonModifier(size = btnSize, onClick = onBackspace)
+            .padding(all = btnSize * 0.3f)
+            .testTag("key_del"),
+        icon = R.drawable.ic_backspace,
+        contentDescription = stringResource(R.string.delete),
+        tint = Red
+    )
+}
+
+private const val ShortKeypadWeight = 1.8f
+
+/** Two rows of keys instead of four, to fit above the buttons of a phone held sideways. */
+@Composable
+private fun ShortKeyboard(
+    numbers: List<List<String>>,
+    onNumberPressed: (String) -> Unit,
+    onDecimalPoint: () -> Unit,
+    onBackspace: () -> Unit,
+) {
+    val btnSize = 56.dp
+    val (first, second, third) = numbers
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf(first + second, third).forEach { row ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                row.forEach { CircleNumberButton(false, it, btnSize, onNumberPressed) }
+                if (row === third) LastKeys(false, onNumberPressed, onDecimalPoint, onBackspace, btnSize)
+            }
+        }
     }
 }
 
@@ -433,6 +491,7 @@ fun AmountKeyboard(
 fun CircleNumberButton(
     forCalculator: Boolean,
     value: String,
+    btnSize: Dp = 80.dp,
     onNumberPressed: (String) -> Unit,
 ) {
     KeypadCircleButton(
@@ -442,6 +501,7 @@ fun CircleNumberButton(
         } else {
             "key_$value"
         },
+        btnSize = btnSize,
         onClick = {
             onNumberPressed(value)
         }

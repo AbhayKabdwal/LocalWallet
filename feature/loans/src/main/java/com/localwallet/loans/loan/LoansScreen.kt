@@ -1,5 +1,6 @@
 package com.localwallet.loans.loan
 
+import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import com.localwallet.legacy.ui.component.ItemBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,7 +52,6 @@ import com.localwallet.ui.rememberScrollPositionListState
 import com.localwallet.wallet.ui.theme.Blue
 import com.localwallet.wallet.ui.theme.Gray
 import com.localwallet.wallet.ui.theme.components.BalanceRow
-import com.localwallet.wallet.ui.theme.components.CircleButtonFilled
 import com.localwallet.wallet.ui.theme.components.WalletIcon
 import com.localwallet.wallet.ui.theme.components.ProgressBar
 import com.localwallet.wallet.ui.theme.components.ReorderButton
@@ -93,10 +93,10 @@ private fun BoxWithConstraintsScope.UI(
                 }
             )
     ) {
-        Spacer(Modifier.height(32.dp))
+        ScreenBackButton(onBack = { nav.back() })
+        Spacer(Modifier.height(16.dp))
 
         Toolbar(
-            onDismiss = { nav.back() },
             setReorderModalVisible = { onEventHandler.invoke(LoanScreenEvent.OnReOrderModalShow(show = it)) },
             state.totalOweAmount,
             state.totalOwedAmount
@@ -210,7 +210,6 @@ private fun BoxWithConstraintsScope.UI(
 
 @Composable
 private fun Toolbar(
-    onDismiss: () -> Unit,
     setReorderModalVisible: (Boolean) -> Unit,
     totalOweAmount: String,
     totalOwedAmount: String
@@ -248,14 +247,6 @@ private fun Toolbar(
                 )
             }
         }
-
-        CircleButtonFilled(
-            modifier = Modifier,
-            icon = R.drawable.ic_dismiss,
-            onClick = onDismiss
-        )
-
-        Spacer(Modifier.width(8.dp))
 
         ReorderButton {
             setReorderModalVisible(true)
@@ -310,8 +301,7 @@ private fun LoanItem(
             currency = displayLoan.currencyCode ?: getDefaultFIATCurrency().currencyCode,
             balance = displayLoan.loanTotalAmount - displayLoan.amountPaid,
             balanceFontSize = 28.sp,
-            currencyFontSize = 28.sp,
-            currencyUpfront = false
+            currencyFontSize = 28.sp
         )
 
         Spacer(Modifier.height(12.dp))
@@ -420,8 +410,8 @@ private fun Preview(theme: Theme = Theme.LIGHT) {
             ),
         ),
         accounts = persistentListOf(),
-        totalOweAmount = "1000.00 INR",
-        totalOwedAmount = "1500.0 INR",
+        totalOweAmount = "1,000.00 INR",
+        totalOwedAmount = "1,500.00 INR",
         loanModalData = null,
         reorderModalVisible = false,
         selectedAccount = null,

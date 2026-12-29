@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.edit.core
 
+import com.localwallet.legacy.ui.component.isShortScreen
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -125,9 +126,11 @@ fun BoxWithConstraintsScope.EditBottomSheet(
         }
     }
 
+    // Above the keyboard of a sideways phone the sheet would hide what is being typed.
+    val aboveKeyboard = keyboardShown && !isShortScreen()
     val keyboardShownInsetDp by animateDpAsState(
         targetValue = densityScope {
-            if (keyboardShown) keyboardOnlyWindowInsets().bottom.toDp() else 0.dp
+            if (aboveKeyboard) keyboardOnlyWindowInsets().bottom.toDp() else 0.dp
         },
         animationSpec = tween(DURATION_MODAL_ANIM)
     )
@@ -140,7 +143,8 @@ fun BoxWithConstraintsScope.EditBottomSheet(
 
     var bottomBarHeight by remember { mutableIntStateOf(0) }
 
-    var internalExpanded by remember { mutableStateOf(true) }
+    val startsExpanded = !isShortScreen()
+    var internalExpanded by remember { mutableStateOf(startsExpanded) }
     val expanded = internalExpanded && !keyboardShown
 
     val percentExpanded by animateFloatAsState(
@@ -360,6 +364,7 @@ private fun BottomBar(
         CircleButton(
             modifier = Modifier.rotate(expandRotation),
             icon = R.drawable.ic_expand_more,
+            contentDescription = stringResource(if (expanded) R.string.show_less else R.string.show_more),
         ) {
             setInternalExpanded(!internalExpanded || keyboardShown)
             hideKeyboard(rootView)
@@ -710,12 +715,9 @@ private fun Amount(
                 currency = currency,
                 balance = amount,
 
-                spacerCurrency = 8.dp,
 
                 balanceFontSize = balanceFontSize.sp,
-                currencyFontSize = currencyFontSize.sp,
-
-                currencyUpfront = false
+                currencyFontSize = currencyFontSize.sp
             )
             if (showConvertedAmountText != null) {
                 Text(

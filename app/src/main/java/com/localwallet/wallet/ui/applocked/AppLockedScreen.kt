@@ -72,7 +72,7 @@ fun BoxWithConstraintsScope.AppLockedScreen(
             painter = painterResource(id = R.drawable.ic_fingerprint),
             colorFilter = ColorFilter.tint(UI.colors.medium),
             contentScale = ContentScale.FillBounds,
-            contentDescription = "unlock icon"
+            contentDescription = null
         )
 
         Spacer(Modifier.weight(1f))

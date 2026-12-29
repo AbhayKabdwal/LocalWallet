@@ -31,12 +31,13 @@ fun ItemStatisticToolbar(
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(Modifier.width(24.dp))
+        Spacer(Modifier.width(20.dp))
 
         val nav = navigation()
         CircleButton(
-            modifier = Modifier.testTag("toolbar_close"),
-            icon = R.drawable.ic_dismiss,
+            modifier = Modifier.testTag("toolbar_back"),
+            icon = R.drawable.ic_back,
+            contentDescription = stringRes(R.string.back),
             borderColor = contrastColor,
             tint = contrastColor,
             backgroundColor = Transparent

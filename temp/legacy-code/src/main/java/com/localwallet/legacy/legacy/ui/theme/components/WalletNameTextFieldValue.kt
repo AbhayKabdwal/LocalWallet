@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +77,7 @@ fun WalletNameTextField(
 
             val view = LocalView.current
             BasicTextField(
-                modifier = Modifier
+                modifier = Modifier.readHint(hint, isEmpty)
                     .testTag("base_input")
                     .focusRequester(focusRequester),
                 value = value,

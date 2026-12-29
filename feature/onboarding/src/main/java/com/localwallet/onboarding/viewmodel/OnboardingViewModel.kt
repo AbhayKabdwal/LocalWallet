@@ -1,5 +1,8 @@
 package com.localwallet.onboarding.viewmodel
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.localwallet.domain.features.Features
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -60,6 +63,8 @@ class OnboardingViewModel @Inject constructor(
     transactionReminderLogic: TransactionReminderLogic,
     preloadDataLogic: PreloadDataLogic,
     logoutLogic: LogoutLogic,
+    @ApplicationContext private val appContext: Context,
+    private val features: Features,
 ) : ComposeViewModel<OnboardingDetailState, OnboardingEvent>() {
 
     private val _state = mutableStateOf(OnboardingState.SPLASH)
@@ -123,6 +128,10 @@ class OnboardingViewModel @Inject constructor(
 
         ioThread {
             if (settingsDao.findAll().isEmpty()) {
+                // Only for a new install: people used to the roomy lists keep them.
+                features.compactAccountsMode.set(appContext, true)
+                features.compactCategoriesMode.set(appContext, true)
+
                 settingsWriter.save(
                     Settings(
                         theme = if (isSystemDarkMode) Theme.DARK else Theme.LIGHT,

@@ -24,6 +24,11 @@ class AccountRepository @Inject constructor(
         getDateWriteDeleteEvent = DataWriteEvent::DeleteAccounts
     )
 
+    /** For when something else wrote to the table. */
+    fun forget() {
+        memo.forget()
+    }
+
     suspend fun findById(id: AccountId): Account? = memo.findById(
         id = id,
         findByIdOperation = {

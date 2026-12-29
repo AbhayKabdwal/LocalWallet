@@ -224,7 +224,8 @@ fun BoxWithConstraintsScope.MoreMenu(
             }
             .testTag("home_more_menu_arrow"),
         backgroundColor = colorLerp(UI.colors.medium, UI.colors.pure, percentExpanded),
-        icon = R.drawable.ic_expandarrow
+        icon = R.drawable.ic_expandarrow,
+        contentDescription = stringResource(if (expanded) R.string.close else R.string.open_menu)
     ) {
         setExpanded(!expanded)
     }
@@ -523,6 +524,7 @@ private fun MoreMenuButton(
     ) {
         CircleButtonFilled(
             icon = icon,
+            contentDescription = label,
             backgroundColor = backgroundColor,
             tint = tint,
             clickAreaPadding = expandPadding,

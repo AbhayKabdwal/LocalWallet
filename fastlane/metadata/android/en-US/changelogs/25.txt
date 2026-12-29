@@ -1,0 +1,7 @@
+- Undo after deleting: "Deleted · Undo" for a few seconds
+- Calmer Home: safe to spend and overdue payments in one card
+- Settings in groups, with a search box
+- Works in landscape and on tablets
+- Back button always at the top left, with a preview when you swipe back
+- Better names for screen readers
+- Fixed: changing display size sent you back to Home

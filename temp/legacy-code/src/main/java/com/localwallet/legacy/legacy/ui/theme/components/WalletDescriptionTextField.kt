@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -67,7 +68,7 @@ fun WalletDescriptionTextField(
 
         val view = LocalView.current
         BasicTextField(
-            modifier = textModifier.testTag(testTag),
+            modifier = textModifier.readHint(hint, isEmpty).testTag(testTag),
             value = value,
             onValueChange = onValueChanged,
             textStyle = UI.typo.nB2.style(

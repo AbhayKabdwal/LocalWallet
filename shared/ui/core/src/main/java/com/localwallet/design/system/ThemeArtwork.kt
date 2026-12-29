@@ -75,6 +75,7 @@ private const val FADE_END = 0.12f
 private const val SCROLL_FADE = 0.3f
 
 private val HeaderSpace = 104.dp
+private val RightFade = 72.dp
 
 private val NightDim = Color(0xFF8A8F9E)
 
@@ -172,6 +173,16 @@ private fun DrawScope.drawArtwork(
             endX = maxOf(focus.x, edge + 1f),
         ),
     )
+    if (size.width > unit) {
+        // The content of a wide screen ends before the screen does, so this edge would show.
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(page.copy(alpha = 0f), page),
+                startX = size.width - RightFade.toPx(),
+                endX = size.width,
+            ),
+        )
+    }
     drawRect(
         brush = Brush.verticalGradient(
             colors = listOf(page.copy(alpha = 0f), page),

@@ -1,5 +1,15 @@
 package com.localwallet.home
 
+import kotlinx.collections.immutable.toImmutableList
+import java.util.UUID
+import com.localwallet.domain.theming.ThemeMode
+import com.localwallet.wallet.ui.theme.components.WalletOutlinedButton
+import com.localwallet.wallet.ui.theme.components.WalletButton
+import com.localwallet.navigation.SmsReviewScreen
+import com.localwallet.navigation.ImportScreen
+import com.localwallet.navigation.EditTransactionScreen
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
 import com.localwallet.legacy.money.SafeToSpend
 import com.localwallet.navigation.navigation
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +70,6 @@ import com.localwallet.legacy.data.model.MainTab
 import com.localwallet.legacy.data.model.Month
 import com.localwallet.legacy.data.model.TimePeriod
 import com.localwallet.legacy.localWalletCtx
-import com.localwallet.legacy.ui.component.transaction.TransactionsDividerLine
 import com.localwallet.legacy.ui.component.transaction.transactions
 import com.localwallet.legacy.utils.horizontalSwipeListener
 import com.localwallet.legacy.utils.rememberSwipeListenerState
@@ -363,23 +372,23 @@ fun HomeLazyColumn(
             )
         }
         item {
-            Spacer(Modifier.height(16.dp))
-
-            TransactionsDividerLine()
+            SmsImportBanner()
         }
 
         if (safeToSpend != null) {
             item {
                 Spacer(Modifier.height(16.dp))
-                SafeToSpendCard(safeToSpend, currency = baseData.baseCurrency)
+                SafeToSpendCard(
+                    safe = safeToSpend,
+                    currency = baseData.baseCurrency,
+                    overdue = overdue,
+                    setOverdueExpanded = setOverdueExpanded,
+                )
             }
         }
 
-        item {
-            SmsImportBanner()
-        }
-
-        if (tip != null) {
+        // Late payments matter more than advice, so a tip waits until they are dealt with.
+        if (tip != null && (overdue.trns.isEmpty() || !tip.closable)) {
             item {
                 val nav = navigation()
                 val rootScreen = LocalContext.current as? RootScreen
@@ -416,8 +425,41 @@ fun HomeLazyColumn(
             ),
             shouldShowAccountSpecificColorInTransactions = shouldShowAccountSpecificColorInTransactions,
             onSkipTransaction = onSkipTransaction,
-            onSkipAllTransactions = onSkipAllTransactions
+            onSkipAllTransactions = onSkipAllTransactions,
+            showOverdueHeader = safeToSpend == null,
+            // Nothing was ever added: also offer the ways to start with more than one.
+            emptyStateActions = { HomeEmptyStateActions(firstUse = tip == Tip.StartingBalance) },
         )
+    }
+}
+
+@Composable
+private fun HomeEmptyStateActions(firstUse: Boolean) {
+    val nav = navigation()
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        WalletButton(
+            text = stringResource(R.string.add_transaction),
+            iconStart = R.drawable.ic_plus,
+        ) {
+            nav.navigateTo(EditTransactionScreen(initialTransactionId = null, type = TransactionType.EXPENSE))
+        }
+        if (firstUse) {
+            WalletOutlinedButton(
+                text = stringResource(R.string.import_data),
+                iconStart = R.drawable.ic_export_csv,
+            ) {
+                nav.navigateTo(ImportScreen(launchedFromOnboarding = false))
+            }
+            WalletOutlinedButton(
+                text = stringResource(R.string.tip_messages_title),
+                iconStart = R.drawable.ic_vue_messages_msgs,
+            ) {
+                nav.navigateTo(SmsReviewScreen)
+            }
+        }
     }
 }
 
@@ -492,6 +534,22 @@ private fun sampleHomeStateWithData(): HomeState {
     )
 }
 
+/** Everything Home can show at once: a shortfall, late payments and a tip waiting its turn. */
+private fun sampleBusyHomeState(): HomeState = sampleHomeStateWithData().let { state ->
+    val late = state.history.filterIsInstance<Transaction>().map {
+        it.copy(id = UUID(0, 1), dateTime = null, dueDate = Instant.parse("2023-01-02T10:00:00Z"))
+    }
+    state.copy(
+        safeToSpend = SafeToSpend(today = 0.0, leftThisMonth = -2668.0, bills = 3168.0, daysLeft = 3),
+        tip = Tip.Messages,
+        overdue = LegacyDueSection(
+            trns = late.take(1).toImmutableList(),
+            stats = IncomeExpensePair(income = 72000.toBigDecimal(), expense = 3168.toBigDecimal()),
+            expanded = false,
+        ),
+    )
+}
+
 @ExperimentalAnimationApi
 @ExperimentalFoundationApi
 @Preview
@@ -534,6 +592,28 @@ fun HomeUiTestThemed(theme: AppTheme) {
     LocalWalletPreview(appTheme = theme) {
         HomeUi(
             uiState = sampleHomeStateWithData(),
+            onEvent = {},
+        )
+    }
+}
+
+/** For screenshot testing Home with [busy] everything on it, or as a new user sees it. */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalAnimationApi::class)
+@Composable
+fun HomeUiTestContent(busy: Boolean) {
+    LocalWalletPreview(appTheme = AppTheme.Default.copy(mode = ThemeMode.Light)) {
+        HomeUi(
+            uiState = if (busy) {
+                sampleBusyHomeState()
+            } else {
+                sampleHomeStateWithData().copy(
+                    history = persistentListOf(),
+                    balance = BigDecimal.ZERO,
+                    stats = IncomeExpensePair.zero(),
+                    safeToSpend = null,
+                    tip = Tip.StartingBalance,
+                )
+            },
             onEvent = {},
         )
     }

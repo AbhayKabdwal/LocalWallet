@@ -1,5 +1,6 @@
 package com.localwallet.planned.list
 
+import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
@@ -67,7 +68,9 @@ private fun BoxWithConstraintsScope.UI(
 ) {
     PlannedPaymentsLazyColumn(
         Header = {
-            Spacer(Modifier.height(32.dp))
+            val nav = navigation()
+            ScreenBackButton(onBack = { nav.back() })
+            Spacer(Modifier.height(16.dp))
 
             Text(
                 modifier = Modifier.padding(start = 24.dp),
@@ -89,7 +92,6 @@ private fun BoxWithConstraintsScope.UI(
             }
 
             Spacer(Modifier.height(16.dp))
-            val nav = navigation()
             Row(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -139,9 +141,6 @@ private fun BoxWithConstraintsScope.UI(
 
     val nav = navigation()
     PlannedPaymentsBottomBar(
-        onClose = {
-            nav.back()
-        },
         onAdd = {
             nav.navigateTo(
                 EditPlannedScreen(

@@ -33,6 +33,11 @@ class TagRepository @Inject constructor(
         getDateWriteDeleteEvent = DataWriteEvent::DeleteTags,
     )
 
+    /** For when something else wrote to the table. */
+    fun forget() {
+        memo.forget()
+    }
+
     suspend fun findById(id: TagId): Tag? = memo.findById(
         id = id,
         findByIdOperation = ::findByIdOperation

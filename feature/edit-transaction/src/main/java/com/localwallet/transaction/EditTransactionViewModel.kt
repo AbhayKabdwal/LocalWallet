@@ -1,5 +1,6 @@
 package com.localwallet.transaction
 
+import com.localwallet.data.undo.UndoDelete
 import com.localwallet.data.model.Expense
 import com.localwallet.data.repository.CategoryRuleRepository
 import com.localwallet.domain.usecase.owed.MoneyOwedUseCase
@@ -118,6 +119,7 @@ class EditTransactionViewModel @Inject constructor(
     private val timeConverter: TimeConverter,
     private val timeProvider: TimeProvider,
     private val dateTimePicker: DateTimePicker,
+    private val undoDelete: UndoDelete,
 ) : ComposeViewModel<EditTransactionViewState, EditTransactionViewEvent>() {
 
     private var transactionType by mutableStateOf(TransactionType.EXPENSE)
@@ -668,7 +670,7 @@ class EditTransactionViewModel @Inject constructor(
         viewModelScope.launch {
             ioThread {
                 loadedTransaction?.let {
-                    transactionRepo.deleteById(TransactionId(it.id))
+                    undoDelete.track { transactionRepo.deleteById(TransactionId(it.id)) }
                 }
                 closeScreen()
             }
@@ -1095,7 +1097,7 @@ class EditTransactionViewModel @Inject constructor(
 
     private fun deleteTag(selectedTag: Tag) {
         viewModelScope.launch(Dispatchers.IO) {
-            tagRepository.deleteById(selectedTag.id)
+            undoDelete.track { tagRepository.deleteById(selectedTag.id) }
             tags = tagRepository.findAll().toImmutableList()
         }
     }

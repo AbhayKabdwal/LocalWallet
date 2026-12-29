@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.wallet
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,8 @@ fun PeriodSelector(
                     }
                     .padding(all = 8.dp)
                     .rotate(-180f),
-                icon = R.drawable.ic_arrow_right
+                icon = R.drawable.ic_arrow_right,
+                contentDescription = stringResource(R.string.previous_month)
             )
         }
 
@@ -109,7 +111,8 @@ fun PeriodSelector(
                         onNextMonth()
                     }
                     .padding(all = 8.dp),
-                icon = R.drawable.ic_arrow_right
+                icon = R.drawable.ic_arrow_right,
+                contentDescription = stringResource(R.string.next_month)
             )
         }
 

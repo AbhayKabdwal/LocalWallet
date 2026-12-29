@@ -122,6 +122,7 @@ fun <T : Reorderable> BoxScope.ReorderModal(
                     .testTag("reorder_done"),
                 backgroundGradient = GradientGreen,
                 icon = R.drawable.ic_check,
+                contentDescription = stringResource(R.string.save),
             ) {
                 orderNumUpdates.forEach { (item, newOrderNum) ->
                     onUpdateItemOrderNum(items, item, newOrderNum)
@@ -255,7 +256,7 @@ private class Adapter<T : Reorderable>(
                                 .testTag("reorder_drag_handle"),
                             icon = R.drawable.ic_drag_handle,
                             tint = UI.colors.gray,
-                            contentDescription = "reorder_$position"
+                            contentDescription = stringResource(R.string.reorder)
                         )
 
                         Spacer(Modifier.width(4.dp))
@@ -355,6 +356,7 @@ fun ReorderButton(
         modifier = modifier
             .testTag("reorder_button"),
         icon = R.drawable.ic_reorder,
+        contentDescription = stringResource(R.string.reorder),
         onClick = onClick
     )
 }

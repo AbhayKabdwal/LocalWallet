@@ -1,5 +1,6 @@
 package com.localwallet.wallet
 
+import com.localwallet.data.undo.UndoDelete
 import com.localwallet.autobackup.AutoBackupScheduler
 import com.localwallet.wallet.domain.deprecated.logic.notification.MoneyNotificationsScheduler
 import com.localwallet.navigation.RecapScreen
@@ -60,6 +61,7 @@ class RootViewModel @Inject constructor(
     private val topUpRecurringPayments: TopUpRecurringPaymentsUseCase,
     private val legalRepo: LegalRepository,
     themeRepository: ThemeRepository,
+    private val undoDelete: UndoDelete,
 ) : ViewModel() {
 
     /**
@@ -77,7 +79,19 @@ class RootViewModel @Inject constructor(
         const val USER_INACTIVITY_TIME_LIMIT = 60 // Time in seconds
     }
 
+    val undoOffer = undoDelete.offer
+    val restoredCount = undoDelete.restoredCount
+
+    fun undo(offer: UndoDelete.Offer) {
+        viewModelScope.launch { undoDelete.undo(offer) }
+    }
+
+    fun dismissUndo(offer: UndoDelete.Offer) {
+        undoDelete.dismiss(offer)
+    }
+
     private var appLockEnabled = false
+    private var started = false
 
     private val _appLocked = MutableStateFlow<Boolean?>(null)
     val appLocked = _appLocked.readOnly()
@@ -96,6 +110,11 @@ class RootViewModel @Inject constructor(
 
             TestIdlingResource.decrement()
         }
+
+        // Android restarts the screen when the language, font or display size changes.
+        // The user stays where they are then.
+        if (started) return
+        started = true
 
         viewModelScope.launch {
             TestIdlingResource.increment()
@@ -126,6 +145,8 @@ class RootViewModel @Inject constructor(
 
     private fun navigateOnboardedUser(intent: Intent) {
         if (!handleSpecialStart(intent)) {
+            // Screens can be left from before the app was closed: nothing goes behind Home.
+            nav.resetBackStack()
             nav.navigateTo(MainScreen)
             transactionReminderLogic.scheduleReminder()
             plannedPaymentReminderLogic.scheduleReminder()

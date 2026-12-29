@@ -1,5 +1,6 @@
 package com.localwallet.wallet.domain.deprecated.logic
 
+import com.localwallet.data.undo.UndoDelete
 import com.localwallet.legacy.isOver
 import com.localwallet.base.legacy.Transaction
 import com.localwallet.base.model.TransactionType
@@ -34,6 +35,7 @@ class PlannedPaymentsLogic @Inject constructor(
     private val plannedPaymentRuleWriter: WritePlannedPaymentRuleDao,
     private val transactionRepository: TransactionRepository,
     private val timeProvider: TimeProvider,
+    private val undoDelete: UndoDelete,
 ) {
     companion object {
         private const val AVG_DAYS_IN_MONTH = 30.436875
@@ -183,7 +185,7 @@ class PlannedPaymentsLogic @Inject constructor(
             }
         }
 
-        ioThread {
+        undoDelete.track(kind = UndoDelete.Kind.Skipped, enabled = skipTransaction) {
             if (skipTransaction) {
                 transactionRepository.deleteById(TransactionId(paidTransaction.id))
             } else {
@@ -217,7 +219,7 @@ class PlannedPaymentsLogic @Inject constructor(
             }
         }
 
-        ioThread {
+        undoDelete.track(kind = UndoDelete.Kind.Skipped, enabled = skipTransaction) {
             if (skipTransaction) {
                 transactionRepository.deleteById(paidTransaction.id)
             } else {
@@ -253,7 +255,7 @@ class PlannedPaymentsLogic @Inject constructor(
             }
         }
 
-        ioThread {
+        undoDelete.track(kind = UndoDelete.Kind.Skipped, enabled = skipTransaction) {
             if (skipTransaction) {
                 paidTransactions.forEach { paidTransaction ->
                     transactionRepository.deleteById(paidTransaction.id)
@@ -303,7 +305,7 @@ class PlannedPaymentsLogic @Inject constructor(
             }
         }
 
-        ioThread {
+        undoDelete.track(kind = UndoDelete.Kind.Skipped, enabled = skipTransaction) {
             if (skipTransaction) {
                 paidTransactions.forEach { paidTransaction ->
                     transactionRepository.deleteById(TransactionId(paidTransaction.id))

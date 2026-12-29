@@ -1,5 +1,6 @@
 package com.localwallet.loans.loandetails
 
+import com.localwallet.data.undo.UndoDelete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -69,6 +70,7 @@ class LoanDetailsViewModel @Inject constructor(
     private val timeConverter: TimeConverter,
     private val timeProvider: TimeProvider,
     private val dateTimePicker: DateTimePicker,
+    private val undoDelete: UndoDelete,
 ) : ComposeViewModel<LoanDetailsScreenState, LoanDetailsScreenEvent>() {
 
     private val baseCurrency = mutableStateOf("")
@@ -385,11 +387,12 @@ class LoanDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             TestIdlingResource.increment()
 
-            loanTransactionsLogic.Loan.deleteAssociatedLoanTransactions(loan.id)
-
-            loanCreator.delete(loan) {
-                // close screen
-                nav.back()
+            undoDelete.track {
+                loanTransactionsLogic.Loan.deleteAssociatedLoanTransactions(loan.id)
+                loanCreator.delete(loan) {
+                    // close screen
+                    nav.back()
+                }
             }
 
             TestIdlingResource.decrement()
@@ -467,11 +470,11 @@ class LoanDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             TestIdlingResource.increment()
 
-            loanRecordCreator.delete(loanRecord) {
-                load(loanId = loanId)
+            undoDelete.track {
+                loanRecordCreator.delete(loanRecord) {}
+                loanTransactionsLogic.LoanRecord.deleteAssociatedLoanRecordTransaction(loanRecordId = loanRecord.id)
             }
-
-            loanTransactionsLogic.LoanRecord.deleteAssociatedLoanRecordTransaction(loanRecordId = loanRecord.id)
+            load(loanId = loanId)
 
             TestIdlingResource.decrement()
         }

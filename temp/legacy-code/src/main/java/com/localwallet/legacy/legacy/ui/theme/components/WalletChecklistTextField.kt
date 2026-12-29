@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -88,7 +89,7 @@ fun WalletChecklistTextField(
 
         val view = LocalView.current
         BasicTextField(
-            modifier = textModifier
+            modifier = textModifier.readHint(hint, isEmpty)
                 .focusRequester(inputFieldFocus)
                 .clickableNoIndication(rememberInteractionSource()) {
                     inputFieldFocus.requestFocus()

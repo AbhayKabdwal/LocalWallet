@@ -1,5 +1,7 @@
 package com.localwallet.search
 
+import com.localwallet.navigation.navigation
+import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -57,7 +59,9 @@ private fun SearchUi(
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        Spacer(Modifier.height(24.dp))
+        val nav = navigation()
+        ScreenBackButton(onBack = { nav.back() })
+        Spacer(Modifier.height(16.dp))
 
         val listState = rememberLazyListState()
 

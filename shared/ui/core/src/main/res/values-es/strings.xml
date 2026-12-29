@@ -926,4 +926,32 @@
     <string name="tags_label">Etiquetas:</string>
     <string name="payment_due_today">Pago que vence hoy</string>
     <string name="search_rates">Buscar moneda</string>
+    <string name="close">Cerrar</string>
+    <string name="choose_date">Elegir una fecha</string>
+    <string name="show_more">Mostrar más</string>
+    <string name="show_less">Mostrar menos</string>
+    <string name="refresh_rate">Actualizar el tipo de cambio</string>
+    <string name="clear_search">Borrar la búsqueda</string>
+    <string name="previous_option">Opción anterior</string>
+    <string name="next_option">Opción siguiente</string>
+    <string name="duplicate">Duplicar</string>
+    <string name="open_menu">Abrir el menú</string>
+    <string name="add_loan">Añadir préstamo</string>
+    <string name="loans_pending">Pendientes</string>
+    <string name="loans_completed">Completados</string>
+    <string name="undo_deleted">Eliminado</string>
+    <string name="undo_skipped">Omitido</string>
+    <string name="search_settings">Buscar en ajustes</string>
+    <string name="no_settings_found">Ningún ajuste coincide con «%1$s».</string>
+    <string name="settings_general">General</string>
+    <string name="settings_bank_alerts">Avisos del banco</string>
+    <string name="settings_backup">Copia de seguridad y exportación</string>
+    <string name="settings_look">Aspecto y diseño</string>
+    <string name="settings_privacy">Privacidad</string>
+    <string name="settings_help">Ayuda e información</string>
+    <plurals name="bank_alerts_found">
+        <item quantity="one">%1$d movimiento encontrado en los avisos de tu banco</item>
+        <item quantity="many">%1$d de movimientos encontrados en los avisos de tu banco</item>
+        <item quantity="other">%1$d movimientos encontrados en los avisos de tu banco</item>
+    </plurals>
 </resources>

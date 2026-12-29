@@ -1,5 +1,6 @@
 package com.localwallet.loans.loan
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,7 +64,7 @@ internal fun BoxWithConstraintsScope.LoanBottomBar(
     ) {
         Tab(
             icon = R.drawable.ic_custom_loan_s,
-            name = "Pending",
+            name = stringResource(R.string.loans_pending),
             selected = tab == LoanTab.PENDING,
             selectedColor = Purple
         ) {
@@ -74,7 +75,7 @@ internal fun BoxWithConstraintsScope.LoanBottomBar(
 
         Tab(
             icon = R.drawable.ic_custom_loan_s,
-            name = "Completed",
+            name = stringResource(R.string.loans_completed),
             selected = tab == LoanTab.COMPLETED,
             selectedColor = Green
         ) {
@@ -102,6 +103,7 @@ internal fun BoxWithConstraintsScope.LoanBottomBar(
             .zIndex(ZINDEX),
         backgroundPadding = 8.dp,
         icon = R.drawable.ic_add,
+        contentDescription = stringResource(R.string.add_loan),
         backgroundGradient = GradientPurple,
         hasShadow = true,
         tint = White
@@ -130,6 +132,7 @@ private fun RowScope.Tab(
     ) {
         WalletIcon(
             icon = icon,
+            contentDescription = if (selected) null else name, // else the text below says it
             tint = if (selected) selectedColor else UI.colors.pureInverse
         )
 

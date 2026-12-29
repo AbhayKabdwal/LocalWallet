@@ -1,5 +1,6 @@
 package com.localwallet.home
 
+import com.localwallet.ui.testing.PaparazziTheme
 import com.localwallet.domain.theming.AppTheme
 import com.localwallet.domain.theming.Emphasis
 import com.localwallet.domain.theming.PalettePresets
@@ -103,4 +104,14 @@ class HomeThemePaparazziTest : PaparazziScreenshotTest() {
     fun `great wave dark`() = render(
         AppTheme.Default.copy(mode = ThemeMode.Dark, palette = PalettePresets.GreatWave),
     )
+
+    @Test
+    fun `late payments and a shortfall`() {
+        snapshot(PaparazziTheme.Light) { HomeUiTestContent(busy = true) }
+    }
+
+    @Test
+    fun `nothing added yet`() {
+        snapshot(PaparazziTheme.Light) { HomeUiTestContent(busy = false) }
+    }
 }

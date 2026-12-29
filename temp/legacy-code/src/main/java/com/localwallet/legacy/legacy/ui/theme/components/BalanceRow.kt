@@ -3,8 +3,6 @@ package com.localwallet.wallet.ui.theme.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,9 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.localwallet.design.l0_system.UI
 import com.localwallet.design.l0_system.style
@@ -31,7 +27,6 @@ fun BalanceRowMedium(
     modifier: Modifier = Modifier,
     textColor: Color = UI.colors.pureInverse,
     balanceAmountPrefix: String? = null,
-    currencyUpfront: Boolean = true,
     shortenBigNumbers: Boolean = false,
     hiddenMode: Boolean = false,
 ) {
@@ -42,12 +37,10 @@ fun BalanceRowMedium(
         currency = currency,
         balance = balance,
         hiddenMode = hiddenMode,
-        spacerCurrency = 12.dp,
         currencyFontSize = 24.sp,
         balanceFontSize = 26.sp,
 
         balanceAmountPrefix = balanceAmountPrefix,
-        currencyUpfront = currencyUpfront,
         shortenBigNumbers = shortenBigNumbers
     )
 }
@@ -59,7 +52,6 @@ fun BalanceRowMini(
     modifier: Modifier = Modifier,
     textColor: Color = UI.colors.pureInverse,
     balanceAmountPrefix: String? = null,
-    currencyUpfront: Boolean = true,
     shortenBigNumbers: Boolean = false,
     hiddenMode: Boolean = false,
     doubleRowDisplay: Boolean = false,
@@ -71,12 +63,10 @@ fun BalanceRowMini(
         currency = currency,
         balance = balance,
         hiddenMode = hiddenMode,
-        spacerCurrency = 8.dp,
         currencyFontSize = 20.sp,
         balanceFontSize = 22.sp,
 
         balanceAmountPrefix = balanceAmountPrefix,
-        currencyUpfront = currencyUpfront,
         shortenBigNumbers = shortenBigNumbers,
         doubleRowDisplay = doubleRowDisplay
     )
@@ -89,10 +79,8 @@ fun BalanceRow(
     modifier: Modifier = Modifier,
     textColor: Color = UI.colors.pureInverse,
     hiddenMode: Boolean = false,
-    spacerCurrency: Dp = 12.dp,
     currencyFontSize: TextUnit? = null,
     balanceFontSize: TextUnit? = null,
-    currencyUpfront: Boolean = true,
     balanceAmountPrefix: String? = null,
     shortenBigNumbers: Boolean = false,
     doubleRowDisplay: Boolean = false,
@@ -112,15 +100,6 @@ fun BalanceRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            if (doubleRowDisplay) {
-                Currency(
-                    currency = currency,
-                    textColor = textColor,
-                    currencyFontSize = currencyFontSize
-                )
-                Spacer(Modifier.width(spacerCurrency))
-            }
-
             if (!doubleRowDisplay) {
                 val balanceText = when {
                     hiddenMode -> "****"
@@ -128,11 +107,7 @@ fun BalanceRow(
                     else -> integerPartFormatted
                 }
 
-                val balanceCurrencyText = if (currencyUpfront) {
-                    "$currency $balanceText"
-                } else {
-                    "$balanceText $currency"
-                }
+                val balanceCurrencyText = "$balanceText $currency"
 
                 Text(
                     text = balanceCurrencyText,
@@ -175,6 +150,11 @@ fun BalanceRow(
                     }
                 )
             }
+            Currency(
+                currency = currency,
+                textColor = textColor,
+                currencyFontSize = currencyFontSize
+            )
         }
     }
 }

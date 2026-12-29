@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -130,7 +131,7 @@ private fun RowScope.IntervalTypeSelector(
                 .padding(all = 8.dp)
                 .rotate(-180f),
             icon = R.drawable.ic_arrow_right,
-            contentDescription = "interval_type_arrow_left"
+            contentDescription = stringResource(R.string.previous_option)
         )
 
         Spacer(Modifier.weight(1f))
@@ -161,7 +162,7 @@ private fun RowScope.IntervalTypeSelector(
                 }
                 .padding(all = 8.dp),
             icon = R.drawable.ic_arrow_right,
-            contentDescription = "interval_type_arrow_right"
+            contentDescription = stringResource(R.string.next_option)
         )
 
         Spacer(Modifier.width(20.dp))

@@ -1,5 +1,7 @@
 package com.localwallet.wallet.ui.theme.modal
 
+import com.localwallet.legacy.ui.component.withFeedback
+import com.localwallet.legacy.ui.component.TapFeedback
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -158,7 +160,7 @@ fun ModalNegativeButton(
         text = text,
         backgroundGradient = GradientRed,
         iconStart = iconStart,
-        onClick = onClick,
+        onClick = withFeedback(TapFeedback.Delete, onClick),
         enabled = enabled
     )
 }
@@ -177,7 +179,7 @@ fun ModalPositiveButton(
         text = text,
         backgroundGradient = GradientGreen,
         iconStart = iconStart,
-        onClick = onClick,
+        onClick = withFeedback(TapFeedback.Confirm, onClick),
         enabled = enabled
     )
 }
@@ -194,6 +196,7 @@ fun ModalDelete(
             .size(40.dp)
             .testTag(testTag),
         icon = R.drawable.ic_delete,
+        contentDescription = stringResource(R.string.delete),
         backgroundGradient = GradientRed,
         enabled = enabled,
         onClick = onClick

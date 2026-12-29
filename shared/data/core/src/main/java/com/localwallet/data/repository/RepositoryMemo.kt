@@ -111,6 +111,12 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         }
     }
 
+    /** Drops the copies, so the next read comes from the database. */
+    fun forget() {
+        _memo.clear()
+        findAllMemoized = false
+    }
+
     private fun memoize(items: List<T>) {
         items.forEach(::memoize)
     }

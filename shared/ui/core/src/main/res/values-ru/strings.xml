@@ -940,4 +940,33 @@
     <string name="tags_label">Теги:</string>
     <string name="payment_due_today">Платёж сегодня</string>
     <string name="search_rates">Поиск валюты</string>
+    <string name="close">Закрыть</string>
+    <string name="choose_date">Выбрать дату</string>
+    <string name="show_more">Показать больше</string>
+    <string name="show_less">Показать меньше</string>
+    <string name="refresh_rate">Обновить курс</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="previous_option">Предыдущий вариант</string>
+    <string name="next_option">Следующий вариант</string>
+    <string name="duplicate">Дублировать</string>
+    <string name="open_menu">Открыть меню</string>
+    <string name="add_loan">Добавить долг</string>
+    <string name="loans_pending">Активные</string>
+    <string name="loans_completed">Погашенные</string>
+    <string name="undo_deleted">Удалено</string>
+    <string name="undo_skipped">Пропущено</string>
+    <string name="search_settings">Поиск в настройках</string>
+    <string name="no_settings_found">Нет настроек по запросу «%1$s».</string>
+    <string name="settings_general">Общие</string>
+    <string name="settings_bank_alerts">Уведомления банка</string>
+    <string name="settings_backup">Резервные копии и экспорт</string>
+    <string name="settings_look">Внешний вид</string>
+    <string name="settings_privacy">Конфиденциальность</string>
+    <string name="settings_help">Помощь и о приложении</string>
+    <plurals name="bank_alerts_found">
+        <item quantity="one">В уведомлениях банка найдена %1$d операция</item>
+        <item quantity="few">В уведомлениях банка найдены %1$d операции</item>
+        <item quantity="many">В уведомлениях банка найдено %1$d операций</item>
+        <item quantity="other">В уведомлениях банка найдено %1$d операции</item>
+    </plurals>
 </resources>

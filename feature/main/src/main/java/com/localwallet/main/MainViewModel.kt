@@ -42,6 +42,8 @@ class MainViewModel @Inject constructor(
             }
         }
 
+        nav.leavesAppOnBack[screen] = { walletContext.mainTab == MainTab.HOME }
+
         viewModelScope.launch {
             TestIdlingResource.increment()
 

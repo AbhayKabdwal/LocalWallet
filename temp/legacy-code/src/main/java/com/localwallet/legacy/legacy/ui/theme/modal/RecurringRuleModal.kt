@@ -425,6 +425,7 @@ private fun DateRow(
                 .testTag("recurring_modal_pick_date"),
             backgroundPadding = 4.dp,
             icon = R.drawable.ic_calendar,
+            contentDescription = stringResource(R.string.choose_date),
             backgroundGradient = Gradient.solid(UI.colors.pureInverse),
             tint = UI.colors.pure
         ) {

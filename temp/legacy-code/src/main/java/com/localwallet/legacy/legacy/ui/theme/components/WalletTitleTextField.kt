@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,7 +75,7 @@ fun ColumnScope.WalletTitleTextField(
 
         val view = LocalView.current
         BasicTextField(
-            modifier = Modifier
+            modifier = Modifier.readHint(hint, isEmpty)
                 .fillMaxWidth()
                 .testTag("input_field"),
             value = value,

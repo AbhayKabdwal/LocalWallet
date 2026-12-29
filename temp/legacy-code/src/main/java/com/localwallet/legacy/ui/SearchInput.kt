@@ -1,5 +1,6 @@
 package com.localwallet.legacy.ui
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,7 +70,8 @@ fun SearchInput(
                     .clickable {
                         onSetSearchQueryTextField(selectEndTextFieldValue(""))
                     },
-                icon = R.drawable.ic_outline_clear_24
+                icon = R.drawable.ic_outline_clear_24,
+                contentDescription = stringResource(R.string.clear_search)
             )
         }
     }

@@ -73,7 +73,7 @@ import com.localwallet.wallet.ui.theme.White
 import com.localwallet.wallet.ui.theme.components.BalanceRow
 import com.localwallet.wallet.ui.theme.components.BalanceRowMini
 import com.localwallet.wallet.ui.theme.components.CircleButtonFilledGradient
-import com.localwallet.wallet.ui.theme.components.CloseButton
+import com.localwallet.wallet.ui.theme.components.BackButton
 import com.localwallet.wallet.ui.theme.components.ItemIconM
 import com.localwallet.wallet.ui.theme.components.ItemIconMDefaultIcon
 import com.localwallet.wallet.ui.theme.components.WalletOutlinedButton
@@ -182,7 +182,6 @@ private fun BoxWithConstraintsScope.UI(
                     .alpha(percentExpanded),
                 currency = state.baseCurrency,
                 balance = state.totalAmount,
-                currencyUpfront = false,
                 currencyFontSize = 30.sp
             )
         }
@@ -270,7 +269,7 @@ private fun Header(
     ) {
         Spacer(Modifier.width(20.dp))
 
-        CloseButton {
+        BackButton {
             onClose()
         }
 
@@ -329,6 +328,9 @@ private fun Header(
                         .size(com.localwallet.legacy.utils.lerp(1, 40, percentExpanded).dp),
                     iconPadding = 4.dp,
                     icon = R.drawable.ic_plus,
+                    contentDescription = stringResource(
+                        if (transactionType == TransactionType.INCOME) R.string.add_income else R.string.add_expense
+                    ),
                     backgroundGradient = backgroundGradient,
                     tint = if (transactionType == TransactionType.EXPENSE) {
                         UI.colors.pure

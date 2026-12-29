@@ -1,5 +1,27 @@
 package com.localwallet.wallet
 
+import com.localwallet.navigation.Screen
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
+import kotlinx.coroutines.flow.combine
+import com.localwallet.wallet.ui.UndoBar
+import com.localwallet.navigation.EditTransactionScreen
+import com.localwallet.navigation.EditPlannedScreen
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.activity.BackEventCompat
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import com.localwallet.wallet.domain.deprecated.logic.notification.MoneyNotifications
@@ -105,6 +127,8 @@ class RootActivity : AppCompatActivity(), RootScreen {
 
     private val viewModel: RootViewModel by viewModels()
 
+    private var backProgress by mutableFloatStateOf(0f)
+
     @OptIn(ExperimentalFoundationApi::class, ExperimentalAnimationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -159,7 +183,7 @@ class RootActivity : AppCompatActivity(), RootScreen {
                             timeProvider = timeProvider,
                             timeFormatter = timeFormatter,
                         ) {
-                            WalletNavGraph(screen)
+                            ScreenWithUndo(screen, viewModel)
                         }
                     }
                 }
@@ -168,6 +192,32 @@ class RootActivity : AppCompatActivity(), RootScreen {
             WalletMaterial3Theme(theme = appTheme) {
                 dateTimePicker.Content()
             }
+        }
+    }
+
+    @Composable
+    @OptIn(ExperimentalFoundationApi::class, ExperimentalAnimationApi::class)
+    private fun BoxWithConstraintsScope.ScreenWithUndo(screen: Screen?, viewModel: RootViewModel) {
+        val restoredCount by viewModel.restoredCount.collectAsState()
+        // Shows what came back. A form keeps what was typed into it.
+        val isForm = screen is EditTransactionScreen || screen is EditPlannedScreen
+        Box(Modifier.fillMaxSize().previewBack(backProgress)) {
+            key(if (isForm) 0 else restoredCount) {
+                this@ScreenWithUndo.WalletNavGraph(screen)
+            }
+        }
+        val undoOffer by viewModel.undoOffer.collectAsState()
+        undoOffer?.let { offer ->
+            UndoBar(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 96.dp)
+                    .zIndex(UNDO_Z_INDEX),
+                offer = offer,
+                onUndo = { viewModel.undo(offer) },
+                onTimeout = { viewModel.dismissUndo(offer) },
+            )
         }
     }
 
@@ -222,10 +272,18 @@ class RootActivity : AppCompatActivity(), RootScreen {
     // Since targetSdk 36 the system no longer calls Activity.onBackPressed(),
     // so back must go through the OnBackPressedDispatcher.
     private fun setupBackNavigation() {
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
+        val callback = object : OnBackPressedCallback(true) {
+                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                    // A dialog closes on its own, the screen under it stays.
+                    if (navigation.modalBackHandling.isEmpty()) backProgress = backEvent.progress
+                }
+
+                override fun handleOnBackCancelled() {
+                    backProgress = 0f
+                }
+
                 override fun handleOnBackPressed() {
+                    backProgress = 0f
                     val handledInApp = !viewModel.isAppLocked() && navigation.onBackPressed()
                     if (!handledInApp) {
                         delegateBackToSystem()
@@ -237,11 +295,33 @@ class RootActivity : AppCompatActivity(), RootScreen {
                     onBackPressedDispatcher.onBackPressed()
                     isEnabled = true
                 }
-            }
-        )
+        }
+        onBackPressedDispatcher.addCallback(this, callback)
+
+        // Off when "back" would leave the app: only then Android shows the home screen behind it.
+        lifecycleScope.launch {
+            combine(snapshotFlow { navigation.handlesBack() }, viewModel.appLocked) { handles, locked ->
+                handles && locked == false
+            }.collect { callback.isEnabled = it }
+        }
+    }
+
+    /** The screen shrinks a little under the finger, to show that letting go closes it. */
+    private fun Modifier.previewBack(progress: Float): Modifier = if (progress == 0f) {
+        this
+    } else {
+        graphicsLayer {
+            val scale = 1f - BACK_PREVIEW_SHRINK * progress
+            scaleX = scale
+            scaleY = scale
+            shape = RoundedCornerShape(32.dp)
+            clip = true
+        }
     }
 
     private companion object {
+        private const val UNDO_Z_INDEX = 1000f
+        private const val BACK_PREVIEW_SHRINK = 0.1f
         private const val MILLISECONDS_IN_DAY = 24 * 60 * 60 * 1000
     }
 

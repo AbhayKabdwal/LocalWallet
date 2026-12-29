@@ -1,5 +1,6 @@
 package com.localwallet.balance
 
+import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -21,13 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.localwallet.base.legacy.Theme
 import com.localwallet.design.l0_system.UI
@@ -39,11 +37,9 @@ import com.localwallet.legacy.utils.format
 import com.localwallet.navigation.BalanceScreen
 import com.localwallet.navigation.navigation
 import com.localwallet.ui.R
-import com.localwallet.wallet.ui.theme.Gradient
 import com.localwallet.wallet.ui.theme.Gray
 import com.localwallet.wallet.ui.theme.Orange
 import com.localwallet.wallet.ui.theme.components.BalanceRow
-import com.localwallet.wallet.ui.theme.components.WalletCircleButton
 import com.localwallet.wallet.ui.theme.components.WalletDividerLine
 import com.localwallet.wallet.ui.theme.modal.ChoosePeriodModal
 import com.localwallet.wallet.ui.theme.modal.ChoosePeriodModalData
@@ -75,7 +71,9 @@ private fun BoxWithConstraintsScope.UI(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        Spacer(Modifier.height(20.dp))
+        val nav = navigation()
+        ScreenBackButton(onBack = { nav.back() })
+        Spacer(Modifier.height(16.dp))
 
         PeriodSelector(
             period = state.period,
@@ -111,11 +109,6 @@ private fun BoxWithConstraintsScope.UI(
             balanceAfterPlannedPayments = state.balanceAfterPlannedPayments
         )
 
-        Spacer(Modifier.weight(1f))
-
-        CloseButton()
-
-        Spacer(Modifier.height(48.dp))
     }
 
     ChoosePeriodModal(
@@ -182,9 +175,7 @@ private fun ColumnScope.BalanceAfterPlannedPayments(
             balance = balanceAfterPlannedPayments,
 
             balanceFontSize = 30.sp,
-            currencyFontSize = 18.sp,
-
-            currencyUpfront = false
+            currencyFontSize = 18.sp
         )
 
         Spacer(Modifier.weight(1f))
@@ -195,7 +186,7 @@ private fun ColumnScope.BalanceAfterPlannedPayments(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = "${currentBalance.format(2)} $currency",
+                text = "${currentBalance.format(currency)} $currency",
                 style = UI.typo.nC.style(
                     color = UI.colors.pureInverse,
                     fontWeight = FontWeight.Normal
@@ -206,7 +197,7 @@ private fun ColumnScope.BalanceAfterPlannedPayments(
 
             val plusSign = if (plannedPaymentsAmount >= 0) "+" else ""
             Text(
-                text = "${plusSign}${plannedPaymentsAmount.format(2)} $currency",
+                text = "${plusSign}${plannedPaymentsAmount.format(currency)} $currency",
                 style = UI.typo.nC.style(
                     color = UI.colors.pureInverse,
                     fontWeight = FontWeight.ExtraBold
@@ -215,24 +206,6 @@ private fun ColumnScope.BalanceAfterPlannedPayments(
         }
 
         Spacer(Modifier.width(32.dp))
-    }
-}
-
-@Composable
-private fun ColumnScope.CloseButton() {
-    val nav = navigation()
-    WalletCircleButton(
-        modifier = Modifier
-            .align(Alignment.CenterHorizontally)
-            .size(FAB_BUTTON_SIZE)
-            .rotate(45f)
-            .zIndex(200f),
-        backgroundPadding = 8.dp,
-        icon = R.drawable.ic_add,
-        backgroundGradient = Gradient.solid(Gray),
-        hasShadow = false,
-    ) {
-        nav.back()
     }
 }
 

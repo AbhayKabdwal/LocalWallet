@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -65,7 +66,7 @@ fun WalletBasicTextField(
 
         val view = LocalView.current
         BasicTextField(
-            modifier = Modifier
+            modifier = Modifier.readHint(hint, isEmpty)
                 .testTag("base_input"),
             value = value,
             onValueChange = onValueChanged,

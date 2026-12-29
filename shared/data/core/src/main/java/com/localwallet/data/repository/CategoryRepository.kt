@@ -33,6 +33,11 @@ class CategoryRepository @Inject constructor(
         sortMemo = { sortedBy(Category::orderNum) }
     )
 
+    /** For when something else wrote to the table. */
+    fun forget() {
+        memo.forget()
+    }
+
     suspend fun findById(id: CategoryId): Category? = memo.findById(
         id = id,
         findByIdOperation = {

@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ fun DeleteButton(
             .testTag("delete_button"),
         backgroundPadding = 6.dp,
         icon = R.drawable.ic_delete,
+        contentDescription = stringResource(R.string.delete),
         backgroundGradient = Gradient.solid(UI.colors.medium),
         enabled = true,
         hasShadow = false,

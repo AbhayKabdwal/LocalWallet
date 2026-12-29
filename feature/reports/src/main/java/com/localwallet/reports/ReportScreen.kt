@@ -58,7 +58,6 @@ import com.localwallet.wallet.ui.theme.BrandDark
 import com.localwallet.wallet.ui.theme.Orange
 import com.localwallet.wallet.ui.theme.Purple1Dark
 import com.localwallet.wallet.ui.theme.Red3Light
-import com.localwallet.wallet.ui.theme.components.BackButtonType
 import com.localwallet.wallet.ui.theme.components.BalanceRow
 import com.localwallet.wallet.ui.theme.components.CircleButtonFilled
 import com.localwallet.wallet.ui.theme.components.WalletButton
@@ -333,7 +332,6 @@ private fun Toolbar(
 ) {
     val nav = navigation()
     WalletToolbar(
-        backButtonType = BackButtonType.CLOSE,
         onBack = {
             nav.back()
         }
@@ -356,7 +354,8 @@ private fun Toolbar(
 
         // Filter
         CircleButtonFilled(
-            icon = R.drawable.ic_filter_xs
+            icon = R.drawable.ic_filter_xs,
+            contentDescription = stringResource(R.string.filter)
         ) {
             onFilter()
         }

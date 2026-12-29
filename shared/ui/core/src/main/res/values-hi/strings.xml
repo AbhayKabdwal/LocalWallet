@@ -912,4 +912,31 @@
     <string name="tags_label">टैग:</string>
     <string name="payment_due_today">भुगतान आज देय है</string>
     <string name="search_rates">मुद्रा खोजें</string>
+    <string name="close">बंद करें</string>
+    <string name="choose_date">तारीख चुनें</string>
+    <string name="show_more">और दिखाएं</string>
+    <string name="show_less">कम दिखाएं</string>
+    <string name="refresh_rate">विनिमय दर रीफ़्रेश करें</string>
+    <string name="clear_search">खोज साफ़ करें</string>
+    <string name="previous_option">पिछला विकल्प</string>
+    <string name="next_option">अगला विकल्प</string>
+    <string name="duplicate">डुप्लिकेट बनाएं</string>
+    <string name="open_menu">मेन्यू खोलें</string>
+    <string name="add_loan">लोन जोड़ें</string>
+    <string name="loans_pending">बाकी</string>
+    <string name="loans_completed">पूरे हुए</string>
+    <string name="undo_deleted">हटा दिया गया</string>
+    <string name="undo_skipped">छोड़ दिया गया</string>
+    <string name="search_settings">सेटिंग खोजें</string>
+    <string name="no_settings_found">“%1$s” से कोई सेटिंग नहीं मिली।</string>
+    <string name="settings_general">सामान्य</string>
+    <string name="settings_bank_alerts">बैंक अलर्ट</string>
+    <string name="settings_backup">बैकअप और एक्सपोर्ट</string>
+    <string name="settings_look">रूप और लेआउट</string>
+    <string name="settings_privacy">निजता</string>
+    <string name="settings_help">मदद और जानकारी</string>
+    <plurals name="bank_alerts_found">
+        <item quantity="one">आपके बैंक अलर्ट में %1$d लेन-देन मिला</item>
+        <item quantity="other">आपके बैंक अलर्ट में %1$d लेन-देन मिले</item>
+    </plurals>
 </resources>

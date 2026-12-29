@@ -1,10 +1,10 @@
 package com.localwallet.navigation
 
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import java.util.Stack
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,12 +16,15 @@ class Navigation @Inject constructor() {
     private set
 
   @Deprecated("Legacy code. Don't use it, please.")
-  val modalBackHandling: Stack<ModalBackHandler> = Stack()
+  val modalBackHandling: ObservableStack<ModalBackHandler> = ObservableStack()
 
   @Deprecated("Legacy code. Use Compose `BackHandler {}` instead.")
-  val onBackPressed: MutableMap<Screen, () -> Boolean> = mutableMapOf()
+  val onBackPressed: MutableMap<Screen, () -> Boolean> = mutableStateMapOf()
 
-  private val backStack: Stack<Screen> = Stack()
+  /** Screens with a handler above that can still be the last one before leaving the app. */
+  val leavesAppOnBack: MutableMap<Screen, () -> Boolean> = mutableStateMapOf()
+
+  private val backStack = ObservableStack<Screen>()
   var lastScreen: Screen? = null
     private set
 
@@ -41,13 +44,11 @@ class Navigation @Inject constructor() {
   }
 
   fun navigateTo(screen: Screen) {
-    if (lastScreen != null) {
-      backStack.push(lastScreen)
-    }
+    lastScreen?.let(backStack::push)
     switchScreen(screen)
   }
 
-  fun backStackEmpty() = backStack.empty()
+  fun backStackEmpty() = backStack.isEmpty()
 
   private fun popBackStack() {
     backStack.pop()
@@ -62,8 +63,15 @@ class Navigation @Inject constructor() {
     return specialHandling || back()
   }
 
+  /** Whether "back" does something in the app. If not, Android can preview leaving it. */
+  fun handlesBack(): Boolean {
+    val screen = currentScreen
+    return modalBackHandling.isNotEmpty() || backStack.isNotEmpty() ||
+      (screen in onBackPressed && leavesAppOnBack[screen]?.invoke() != true)
+  }
+
   fun back(): Boolean {
-    if (!backStack.empty()) {
+    if (backStack.isNotEmpty()) {
       switchScreen(backStack.pop())
       return true
     }

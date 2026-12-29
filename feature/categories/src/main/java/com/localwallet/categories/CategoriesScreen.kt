@@ -1,5 +1,6 @@
 package com.localwallet.categories
 
+import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import com.localwallet.data.model.fullNameIn
 import kotlin.math.absoluteValue
 import com.localwallet.wallet.ui.theme.Red
@@ -124,7 +125,8 @@ private fun BoxWithConstraintsScope.UI(
         state = listState
     ) {
         item {
-            Spacer(Modifier.height(32.dp))
+            ScreenBackButton(onBack = { nav.back() })
+            Spacer(Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -144,6 +146,7 @@ private fun BoxWithConstraintsScope.UI(
 
                 CircleButtonFilled(
                     icon = R.drawable.ic_sort_by_alpha_24,
+                    contentDescription = stringResource(R.string.sort_by),
                     onClick = {
                         onEvent(CategoriesScreenEvent.OnSortOrderModalVisible(visible = true))
                     },
@@ -195,10 +198,7 @@ private fun BoxWithConstraintsScope.UI(
                     CategoryModalData(category = null)
                 )
             )
-        },
-        onClose = {
-            nav.back()
-        },
+        }
     )
 
     ReorderModalSingleType(

@@ -57,7 +57,7 @@ fun ItemIconMDefaultIcon(
                 modifier = modifier,
                 painter = painterResource(id = defaultIcon),
                 colorFilter = ColorFilter.tint(tint),
-                contentDescription = "item icon"
+                contentDescription = null
             )
         }
     )
@@ -100,7 +100,7 @@ fun ItemIconSDefaultIcon(
                 modifier = modifier,
                 painter = painterResource(id = defaultIcon),
                 colorFilter = ColorFilter.tint(tint),
-                contentDescription = "item icon"
+                contentDescription = null
             )
         }
     )
@@ -174,7 +174,8 @@ private fun ItemIcon(
             } else {
                 ContentScale.None
             },
-            contentDescription = iconName ?: "item icon"
+            // The name of the item is always next to it.
+            contentDescription = null
         )
     } else {
         Default?.invoke()

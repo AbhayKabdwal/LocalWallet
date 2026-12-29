@@ -912,4 +912,31 @@
     <string name="tags_label">Tags:</string>
     <string name="payment_due_today">Zahlung heute fällig</string>
     <string name="search_rates">Währung suchen</string>
+    <string name="close">Schließen</string>
+    <string name="choose_date">Datum wählen</string>
+    <string name="show_more">Mehr anzeigen</string>
+    <string name="show_less">Weniger anzeigen</string>
+    <string name="refresh_rate">Wechselkurs aktualisieren</string>
+    <string name="clear_search">Suche löschen</string>
+    <string name="previous_option">Vorherige Option</string>
+    <string name="next_option">Nächste Option</string>
+    <string name="duplicate">Duplizieren</string>
+    <string name="open_menu">Menü öffnen</string>
+    <string name="add_loan">Kredit hinzufügen</string>
+    <string name="loans_pending">Offen</string>
+    <string name="loans_completed">Abgeschlossen</string>
+    <string name="undo_deleted">Gelöscht</string>
+    <string name="undo_skipped">Übersprungen</string>
+    <string name="search_settings">Einstellungen durchsuchen</string>
+    <string name="no_settings_found">Keine Einstellung passt zu „%1$s“.</string>
+    <string name="settings_general">Allgemein</string>
+    <string name="settings_bank_alerts">Bankbenachrichtigungen</string>
+    <string name="settings_backup">Sicherung und Export</string>
+    <string name="settings_look">Aussehen und Layout</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_help">Hilfe und Info</string>
+    <plurals name="bank_alerts_found">
+        <item quantity="one">%1$d Buchung in deinen Bankbenachrichtigungen gefunden</item>
+        <item quantity="other">%1$d Buchungen in deinen Bankbenachrichtigungen gefunden</item>
+    </plurals>
 </resources>

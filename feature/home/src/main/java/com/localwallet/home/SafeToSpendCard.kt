@@ -1,5 +1,15 @@
 package com.localwallet.home
 
+import com.localwallet.wallet.ui.theme.components.WalletIcon
+import com.localwallet.legacy.ui.component.transaction.SectionDividerIncomeExpenseRow
+import com.localwallet.legacy.data.LegacyDueSection
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,15 +30,62 @@ import com.localwallet.ui.R
 import kotlin.math.abs
 
 @Composable
-internal fun SafeToSpendCard(safe: SafeToSpend, currency: String, modifier: Modifier = Modifier) {
+internal fun SafeToSpendCard(
+    safe: SafeToSpend,
+    currency: String,
+    overdue: LegacyDueSection,
+    setOverdueExpanded: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
             .clip(UI.shapes.r4)
-            .background(UI.colors.medium)
-            .padding(16.dp),
+            .background(UI.colors.medium),
     ) {
+        Column(Modifier.padding(16.dp)) {
+            Amount(safe, currency)
+        }
+        if (overdue.trns.isNotEmpty()) {
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = UI.colors.pure)
+            OverdueRow(overdue, currency, setOverdueExpanded)
+        }
+    }
+}
+
+@Composable
+private fun OverdueRow(overdue: LegacyDueSection, currency: String, setExpanded: (Boolean) -> Unit) {
+    val arrowRotation by animateFloatAsState(if (overdue.expanded) -180f else 0f, label = "overdue arrow")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { setExpanded(!overdue.expanded) }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.overdue),
+                style = UI.typo.b2.style(color = UI.colors.red, fontWeight = FontWeight.Bold),
+            )
+            SectionDividerIncomeExpenseRow(
+                income = overdue.stats.income.toDouble(),
+                expenses = overdue.stats.expense.abs().toDouble(),
+                baseCurrency = currency,
+            )
+        }
+        WalletIcon(
+            modifier = Modifier.rotate(arrowRotation),
+            icon = R.drawable.ic_expandarrow,
+            contentDescription = stringResource(if (overdue.expanded) R.string.show_less else R.string.show_more),
+        )
+    }
+}
+
+@Composable
+private fun Amount(safe: SafeToSpend, currency: String) {
+    Column {
         Text(
             text = stringResource(R.string.safe_to_spend_today),
             style = UI.typo.b2.style(color = UI.colors.pureInverse, fontWeight = FontWeight.Bold),

@@ -11,15 +11,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.localwallet.legacy.LocalWalletPreview
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Blue
-import com.localwallet.wallet.ui.theme.components.BackBottomBar
+import com.localwallet.wallet.ui.theme.components.ActionBottomBar
 import com.localwallet.wallet.ui.theme.components.WalletButton
 
 @Composable
 internal fun BoxWithConstraintsScope.CategoriesBottomBar(
-    onClose: () -> Unit,
     onAddCategory: () -> Unit
 ) {
-    BackBottomBar(onBack = onClose) {
+    ActionBottomBar {
         WalletButton(
             text = stringResource(R.string.add_category),
             iconStart = R.drawable.ic_plus
@@ -41,8 +40,7 @@ private fun PreviewBottomBar() {
         }
 
         CategoriesBottomBar(
-            onAddCategory = {},
-            onClose = {}
+            onAddCategory = {}
         )
     }
 }

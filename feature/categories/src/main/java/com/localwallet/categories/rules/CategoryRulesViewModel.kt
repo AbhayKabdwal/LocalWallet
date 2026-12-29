@@ -1,5 +1,6 @@
 package com.localwallet.categories.rules
 
+import com.localwallet.data.undo.UndoDelete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +57,7 @@ class CategoryRulesViewModel @Inject constructor(
     private val ruleRepository: CategoryRuleRepository,
     private val categoryRepository: CategoryRepository,
     private val transactionRepository: TransactionRepository,
+    private val undoDelete: UndoDelete,
 ) : ComposeViewModel<CategoryRulesState?, CategoryRulesEvent>() {
     private var state by mutableStateOf<CategoryRulesState?>(null)
 
@@ -70,7 +72,7 @@ class CategoryRulesViewModel @Inject constructor(
             when (event) {
                 is CategoryRulesEvent.Save -> save(event)
                 is CategoryRulesEvent.Delete -> {
-                    ruleRepository.delete(event.id)
+                    undoDelete.track { ruleRepository.delete(event.id) }
                     load()
                 }
 

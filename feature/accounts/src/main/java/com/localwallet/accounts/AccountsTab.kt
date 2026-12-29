@@ -351,8 +351,7 @@ private fun AccountHeader(
         currency = currency,
         balance = accountData.balance,
         balanceFontSize = 28.sp,
-        currencyFontSize = 28.sp,
-        currencyUpfront = false
+        currencyFontSize = 28.sp
     )
 
     val inBaseCurrency = accountData.balanceBaseCurrency
@@ -365,8 +364,7 @@ private fun AccountHeader(
                 .testTag("baseCurrencyEquivalent"),
             textColor = UI.colors.gray,
             currency = baseCurrency,
-            balance = inBaseCurrency,
-            currencyUpfront = false
+            balance = inBaseCurrency
         )
     }
 }

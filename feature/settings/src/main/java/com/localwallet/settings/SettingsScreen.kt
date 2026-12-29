@@ -1,5 +1,10 @@
 package com.localwallet.settings
 
+import com.localwallet.domain.RootScreen
+import androidx.compose.ui.platform.LocalContext
+import com.localwallet.legacy.ui.SearchInput
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.res.pluralStringResource
 import com.localwallet.navigation.AutoBackupScreen
 import androidx.annotation.DrawableRes
@@ -64,7 +69,6 @@ import com.localwallet.navigation.screenScopedViewModel
 import com.localwallet.ui.R
 import com.localwallet.wallet.domain.data.WalletCurrency
 import com.localwallet.wallet.ui.theme.Gradient
-import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.Gray
 import com.localwallet.wallet.ui.theme.Red
 import com.localwallet.wallet.ui.theme.White
@@ -213,6 +217,207 @@ private fun BoxWithConstraintsScope.UI(
     var deleteAllDataModalFinalVisible by remember { mutableStateOf(false) }
     val nav = navigation()
 
+    val themeIcon = when (theme) {
+        Theme.LIGHT -> R.drawable.home_more_menu_light_mode
+        Theme.DARK -> R.drawable.home_more_menu_dark_mode
+        Theme.AMOLED_DARK -> R.drawable.home_more_menu_amoled_dark_mode
+        Theme.AUTO -> R.drawable.home_more_menu_auto_mode
+    }
+    val themeLabel = when (theme) {
+        Theme.LIGHT -> stringResource(R.string.light_mode)
+        Theme.DARK -> stringResource(R.string.dark_mode)
+        Theme.AMOLED_DARK -> stringResource(R.string.amoled_mode)
+        Theme.AUTO -> stringResource(R.string.auto_mode)
+    }
+    var searchQuery by remember { mutableStateOf(TextFieldValue("")) }
+    val groups = listOf(
+        SettingsGroup(
+            title = stringResource(R.string.settings_general),
+            items = listOfNotNull(
+                SettingsItem(stringResource(R.string.set_currency)) {
+                    CurrencyButton(currency = currencyCode) { currencyModalVisible = true }
+                },
+                SettingsItem(stringResource(R.string.account_uppercase)) {
+                    AccountCard(nameLocalAccount = nameLocalAccount) { nameModalVisible = true }
+                },
+                SettingsItem(stringResource(R.string.start_date_of_month)) {
+                    StartDateOfMonth(startDateOfMonth) { chooseStartDateOfMonthVisible = true }
+                },
+                SettingsItem(stringResource(R.string.exchange_rates)) {
+                    SettingsDefaultButton(
+                        icon = R.drawable.ic_currency,
+                        text = stringResource(R.string.exchange_rates),
+                    ) { nav.navigateTo(ExchangeRatesScreen) }
+                },
+                SettingsItem(stringResource(R.string.category_rules)) {
+                    CategoryRules()
+                },
+                SettingsItem(
+                    title = stringResource(R.string.transfers_as_income_expense),
+                    description = stringResource(R.string.transfers_as_income_expense_description),
+                ) {
+                    AppSwitch(
+                        lockApp = treatTransfersAsIncomeExpense,
+                        onSetLockApp = onSetTreatTransfersAsIncExp,
+                        text = stringResource(R.string.transfers_as_income_expense),
+                        description = stringResource(R.string.transfers_as_income_expense_description),
+                        icon = R.drawable.ic_custom_transfer_m,
+                    )
+                },
+                SettingsItem(stringResource(R.string.show_notifications)) {
+                    AppSwitch(
+                        lockApp = showNotifications,
+                        onSetLockApp = onSetShowNotifications,
+                        text = stringResource(R.string.show_notifications),
+                        icon = R.drawable.ic_notification_m,
+                    )
+                },
+                if (languageOptionVisible) {
+                    SettingsItem(stringResource(R.string.language), Locale.getDefault().displayName) {
+                        SettingsDefaultButton(
+                            icon = R.drawable.ic_vue_location_global,
+                            text = stringResource(R.string.language),
+                            iconPadding = 6.dp,
+                            description = Locale.getDefault().displayName,
+                        ) { onSwitchLanguage() }
+                    }
+                } else {
+                    null
+                },
+            ),
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.settings_bank_alerts),
+            items = listOfNotNull(
+                SettingsItem(stringResource(R.string.import_from_messages)) {
+                    MessageImport()
+                },
+                SettingsItem(stringResource(R.string.message_formats)) {
+                    MessageFormats()
+                },
+            ),
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.settings_backup),
+            items = listOfNotNull(
+                SettingsItem(stringResource(R.string.backup_data)) {
+                    SettingsDefaultButton(
+                        icon = R.drawable.ic_vue_security_shield,
+                        text = stringResource(R.string.backup_data),
+                        iconPadding = 8.dp,
+                    ) { onBackupData() }
+                },
+                SettingsItem(stringResource(R.string.auto_backup), autoBackup.text()) {
+                    SettingsDefaultButton(
+                        icon = R.drawable.ic_vue_files_folder_cloud,
+                        text = stringResource(R.string.auto_backup),
+                        iconPadding = 8.dp,
+                        description = autoBackup.text(),
+                    ) { nav.navigateTo(AutoBackupScreen) }
+                },
+                SettingsItem(stringResource(R.string.import_data)) {
+                    SettingsDefaultButton(
+                        icon = R.drawable.ic_export_csv,
+                        text = stringResource(R.string.import_data),
+                    ) { nav.navigateTo(ImportScreen(launchedFromOnboarding = false)) }
+                },
+                SettingsItem(stringResource(R.string.export_to_csv)) {
+                    ExportCSV { onExportToCSV() }
+                },
+                SettingsItem(
+                    title = stringResource(R.string.open_protected_file),
+                    description = stringResource(R.string.open_protected_file_description),
+                ) {
+                    SettingsDefaultButton(
+                        icon = R.drawable.ic_vue_security_lock,
+                        text = stringResource(R.string.open_protected_file),
+                        iconPadding = 8.dp,
+                        description = stringResource(R.string.open_protected_file_description),
+                    ) { onOpenProtectedFile() }
+                },
+            ),
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.settings_look),
+            items = listOfNotNull(
+                SettingsItem(themeLabel, stringResource(R.string.tap_to_switch_theme)) {
+                    AppThemeButton(icon = themeIcon, label = themeLabel, onClick = onSwitchTheme)
+                },
+                SettingsItem(stringResource(R.string.appearance)) {
+                    Appearance()
+                },
+                SettingsItem(stringResource(R.string.advanced_features)) {
+                    CustomFeatures(onClick = { nav.navigateTo(FeaturesScreen) })
+                },
+            ),
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.settings_privacy),
+            items = listOfNotNull(
+                SettingsItem(stringResource(R.string.lock_app)) {
+                    AppSwitch(
+                        lockApp = lockApp,
+                        onSetLockApp = onSetLockApp,
+                        text = stringResource(R.string.lock_app),
+                        icon = R.drawable.ic_custom_fingerprint_m,
+                    )
+                },
+                SettingsItem(
+                    title = stringResource(R.string.hide_balance),
+                    description = stringResource(R.string.hide_balance_description),
+                ) {
+                    AppSwitch(
+                        lockApp = hideCurrentBalance,
+                        onSetLockApp = onSetHideCurrentBalance,
+                        text = stringResource(R.string.hide_balance),
+                        description = stringResource(R.string.hide_balance_description),
+                        icon = R.drawable.ic_hide_m,
+                    )
+                },
+                SettingsItem(
+                    title = stringResource(R.string.hide_income),
+                    description = stringResource(R.string.hide_income_description),
+                ) {
+                    AppSwitch(
+                        lockApp = hideIncome,
+                        onSetLockApp = onSetHideIncome,
+                        text = stringResource(R.string.hide_income),
+                        description = stringResource(R.string.hide_income_description),
+                        icon = R.drawable.ic_hide_m,
+                    )
+                },
+            ),
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.settings_help),
+            items = listOfNotNull(
+                SettingsItem(stringResource(R.string.report_bug)) {
+                    ReportBug()
+                },
+                SettingsItem(stringResource(R.string.credits)) {
+                    Credits()
+                },
+                SettingsItem(stringResource(R.string.privacy_policy)) {
+                    TCAndPrivacyPolicy()
+                },
+            ),
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.danger_zone),
+            dangerous = true,
+            items = listOfNotNull(
+                SettingsItem(stringResource(R.string.delete_all_user_data)) {
+                    SettingsPrimaryButton(
+                        icon = R.drawable.ic_delete,
+                        text = stringResource(R.string.delete_all_user_data),
+                        backgroundGradient = Gradient.solid(Red),
+                    ) { deleteAllDataModalVisible = true }
+                },
+            ),
+        ),
+    )
+    val found = groups.matching(searchQuery.text)
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -226,9 +431,10 @@ private fun BoxWithConstraintsScope.UI(
             ) {
                 Spacer(Modifier.weight(1f))
 
-                val rootScreen = rootScreen()
+                // Previews have no activity to ask for the version.
+                val rootScreen = LocalContext.current as? RootScreen
                 Text(
-                    text = "${rootScreen.buildVersionName} (${rootScreen.buildVersionCode})",
+                    text = rootScreen?.run { "$buildVersionName ($buildVersionCode)" }.orEmpty(),
                     style = UI.typo.nC.style(
                         color = UI.colors.gray,
                         fontWeight = FontWeight.Bold
@@ -251,231 +457,36 @@ private fun BoxWithConstraintsScope.UI(
                 )
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
-            CurrencyButton(currency = currencyCode) {
-                currencyModalVisible = true
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            AccountCard(
-                nameLocalAccount = nameLocalAccount,
-            ) {
-                nameModalVisible = true
-            }
-
-//            Spacer(Modifier.height(20.dp))
-//            Premium()
+            SearchInput(
+                searchQueryTextFieldValue = searchQuery,
+                hint = stringResource(R.string.search_settings),
+                focus = false,
+                showClearIcon = searchQuery.text.isNotEmpty(),
+                onSetSearchQueryTextField = { searchQuery = it },
+            )
         }
 
-        item {
-            SettingsSectionDivider(text = stringResource(R.string.import_export))
-
-            Spacer(Modifier.height(16.dp))
-
-            val nav = navigation()
-            ExportCSV {
-                onExportToCSV()
+        found.forEach { group ->
+            // No keys: in some languages a group and a setting share a name, and keys must differ.
+            item {
+                SettingsSectionDivider(text = group.title, color = if (group.dangerous) Red else Gray)
+                Spacer(Modifier.height(4.dp))
             }
-
-            Spacer(Modifier.height(12.dp))
-
-            SettingsDefaultButton(
-                icon = R.drawable.ic_vue_security_shield,
-                text = stringResource(R.string.backup_data),
-                iconPadding = 8.dp
-            ) {
-                onBackupData()
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            SettingsDefaultButton(
-                icon = R.drawable.ic_vue_files_folder_cloud,
-                text = stringResource(R.string.auto_backup),
-                iconPadding = 8.dp,
-                description = autoBackup.text()
-            ) {
-                nav.navigateTo(AutoBackupScreen)
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            SettingsPrimaryButton(
-                icon = R.drawable.ic_export_csv,
-                text = stringResource(R.string.import_data),
-                backgroundGradient = GradientGreen
-            ) {
-                nav.navigateTo(
-                    ImportScreen(
-                        launchedFromOnboarding = false
-                    )
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            SettingsDefaultButton(
-                icon = R.drawable.ic_vue_security_lock,
-                text = stringResource(R.string.open_protected_file),
-                iconPadding = 8.dp,
-                description = stringResource(R.string.open_protected_file_description)
-            ) {
-                onOpenProtectedFile()
-            }
-        }
-
-        item {
-            SettingsSectionDivider(text = stringResource(R.string.app_settings))
-
-            Spacer(Modifier.height(16.dp))
-
-            CategoryRules()
-
-            Spacer(Modifier.height(16.dp))
-
-            AppThemeButton(
-                icon = when (theme) {
-                    Theme.LIGHT -> R.drawable.home_more_menu_light_mode
-                    Theme.DARK -> R.drawable.home_more_menu_dark_mode
-                    Theme.AMOLED_DARK -> R.drawable.home_more_menu_amoled_dark_mode
-                    Theme.AUTO -> R.drawable.home_more_menu_auto_mode
-                },
-                label = when (theme) {
-                    Theme.LIGHT -> stringResource(R.string.light_mode)
-                    Theme.DARK -> stringResource(R.string.dark_mode)
-                    Theme.AMOLED_DARK -> stringResource(R.string.amoled_mode)
-                    Theme.AUTO -> stringResource(R.string.auto_mode)
-                }
-            ) {
-                onSwitchTheme()
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            val nav = navigation()
-            if (languageOptionVisible) {
-                SettingsDefaultButton(
-                    icon = R.drawable.ic_vue_location_global,
-                    iconPadding = 6.dp,
-                    text = stringResource(R.string.language),
-                    description = Locale.getDefault().displayName
-                ) {
-                    onSwitchLanguage()
-                }
-
+            items(group.items) { item ->
                 Spacer(Modifier.height(12.dp))
+                item.content()
             }
-
-            SettingsDefaultButton(
-                icon = R.drawable.ic_currency,
-                text = stringResource(R.string.exchange_rates),
-            ) {
-                nav.navigateTo(ExchangeRatesScreen)
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            AppSwitch(
-                lockApp = lockApp,
-                onSetLockApp = onSetLockApp,
-                text = stringResource(R.string.lock_app),
-                icon = R.drawable.ic_custom_fingerprint_m
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            AppSwitch(
-                lockApp = showNotifications,
-                onSetLockApp = onSetShowNotifications,
-                text = stringResource(R.string.show_notifications),
-                icon = R.drawable.ic_notification_m
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            AppSwitch(
-                lockApp = hideCurrentBalance,
-                onSetLockApp = onSetHideCurrentBalance,
-                text = stringResource(R.string.hide_balance),
-                description = stringResource(R.string.hide_balance_description),
-                icon = R.drawable.ic_hide_m
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            AppSwitch(
-                lockApp = hideIncome,
-                onSetLockApp = onSetHideIncome,
-                text = stringResource(R.string.hide_income),
-                description = stringResource(R.string.hide_income_description),
-                icon = R.drawable.ic_hide_m
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            AppSwitch(
-                lockApp = treatTransfersAsIncomeExpense,
-                onSetLockApp = onSetTreatTransfersAsIncExp,
-                text = stringResource(R.string.transfers_as_income_expense),
-                description = stringResource(R.string.transfers_as_income_expense_description),
-                icon = R.drawable.ic_custom_transfer_m
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            StartDateOfMonth(
-                startDateOfMonth = startDateOfMonth
-            ) {
-                chooseStartDateOfMonthVisible = true
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            CustomFeatures(
-                onClick = { nav.navigateTo(FeaturesScreen) }
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            Appearance()
-
-            Spacer(Modifier.height(12.dp))
-
-            MessageImport()
-
-            Spacer(Modifier.height(12.dp))
-
-            MessageFormats()
-
-            Spacer(Modifier.height(12.dp))
-
-            ReportBug()
-
-            Spacer(Modifier.height(12.dp))
-
-            Credits()
-
-            Spacer(Modifier.height(12.dp))
-
-            TCAndPrivacyPolicy()
         }
 
-        item {
-            SettingsSectionDivider(
-                text = stringResource(R.string.danger_zone),
-                color = Red
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            SettingsPrimaryButton(
-                icon = R.drawable.ic_delete,
-                text = stringResource(R.string.delete_all_user_data),
-                backgroundGradient = Gradient.solid(Red)
-            ) {
-                deleteAllDataModalVisible = true
+        if (found.isEmpty()) {
+            item {
+                Text(
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 32.dp),
+                    text = stringResource(R.string.no_settings_found, searchQuery.text.trim()),
+                    style = UI.typo.b2.style(color = Gray, fontWeight = FontWeight.Medium),
+                )
             }
         }
 
@@ -563,7 +574,9 @@ private fun StartDateOfMonth(
         Spacer(Modifier.width(8.dp))
 
         Text(
-            modifier = Modifier.padding(vertical = 20.dp),
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 20.dp),
             text = stringResource(R.string.start_date_of_month),
             style = UI.typo.b2.style(
                 color = UI.colors.pureInverse,
@@ -571,7 +584,7 @@ private fun StartDateOfMonth(
             )
         )
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
 
         Text(
             text = startDateOfMonth.toString(),

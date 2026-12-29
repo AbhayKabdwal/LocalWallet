@@ -113,6 +113,7 @@ fun CustomExchangeRateCard(
         }
         WalletIcon(
             icon = R.drawable.ic_refresh,
+            contentDescription = stringResource(R.string.refresh_rate),
             modifier = Modifier
                 .padding(end = 16.dp)
                 .clickable {

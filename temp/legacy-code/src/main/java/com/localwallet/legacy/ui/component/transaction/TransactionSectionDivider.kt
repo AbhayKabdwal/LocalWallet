@@ -1,5 +1,8 @@
 package com.localwallet.legacy.ui.component.transaction
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,7 +35,6 @@ import com.localwallet.legacy.utils.springBounce
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Orange
 import com.localwallet.wallet.ui.theme.Red
-import com.localwallet.wallet.ui.theme.components.WalletDividerDot
 import com.localwallet.wallet.ui.theme.components.WalletIcon
 
 @Deprecated("Old design system. Use `:wallet-design` and Material3")
@@ -105,60 +107,52 @@ fun SectionDivider(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SectionDividerIncomeExpenseRow(
+fun SectionDividerIncomeExpenseRow(
     income: Double,
     expenses: Double,
     baseCurrency: String
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    // Each amount keeps its label: what does not fit moves down as a whole.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (expenses > 0) {
-            Text(
+            LabeledAmount(
                 modifier = Modifier.testTag("upcoming_expense"),
-                text = "${expenses.format(baseCurrency)} $baseCurrency",
-                style = UI.typo.nC.style(
-                    fontWeight = FontWeight.ExtraBold,
-                    color = UI.colors.pureInverse
-                )
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = stringResource(R.string.expenses_lowercase),
-                style = UI.typo.c.style(
-                    fontWeight = FontWeight.Normal,
-                    color = UI.colors.pureInverse
-                )
+                amount = "${expenses.format(baseCurrency)} $baseCurrency",
+                label = stringResource(R.string.expenses_lowercase),
+                color = UI.colors.pureInverse,
             )
         }
-
-        if (income > 0 && expenses > 0) {
-            Spacer(Modifier.width(8.dp))
-
-            WalletDividerDot()
-
-            Spacer(Modifier.width(8.dp))
-        }
-
         if (income > 0) {
-            Text(
+            LabeledAmount(
                 modifier = Modifier.testTag("upcoming_income"),
-                text = "${income.format(baseCurrency)} $baseCurrency",
-                style = UI.typo.nC.style(
-                    fontWeight = FontWeight.ExtraBold,
-                    color = UI.colors.green
-                )
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = stringResource(R.string.income_lowercase),
-                style = UI.typo.c.style(
-                    fontWeight = FontWeight.Normal,
-                    color = UI.colors.pureInverse
-                )
+                amount = "${income.format(baseCurrency)} $baseCurrency",
+                label = stringResource(R.string.income_lowercase),
+                color = UI.colors.green,
             )
         }
+    }
+}
+
+@Composable
+private fun LabeledAmount(
+    amount: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            modifier = modifier,
+            text = amount,
+            style = UI.typo.nC.style(fontWeight = FontWeight.ExtraBold, color = color),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = label,
+            style = UI.typo.c.style(fontWeight = FontWeight.Normal, color = UI.colors.pureInverse),
+        )
     }
 }
 

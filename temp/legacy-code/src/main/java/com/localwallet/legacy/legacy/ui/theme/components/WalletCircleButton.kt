@@ -30,6 +30,7 @@ fun WalletCircleButton(
     backgroundGradient: Gradient = GradientBrand,
     horizontalGradient: Boolean = true,
     @DrawableRes icon: Int,
+    contentDescription: String?,
     tint: Color = onColorFor(backgroundGradient.startColor),
     enabled: Boolean = true,
     hasShadow: Boolean = true,
@@ -63,7 +64,7 @@ fun WalletCircleButton(
             .padding(all = backgroundPadding),
         icon = icon,
         tint = tint,
-        contentDescription = "circle button"
+        contentDescription = contentDescription
     )
 }
 
@@ -73,6 +74,7 @@ private fun PreviewWalletCircleButton_Enabled() {
     LocalWalletComponentPreview {
         WalletCircleButton(
             icon = R.drawable.ic_delete,
+            contentDescription = null,
             backgroundGradient = GradientRed
         ) {
         }
@@ -85,6 +87,7 @@ private fun PreviewWalletCircleButton_Disabled() {
     LocalWalletComponentPreview {
         WalletCircleButton(
             icon = R.drawable.ic_delete,
+            contentDescription = null,
             backgroundGradient = GradientRed,
             enabled = false
         ) {

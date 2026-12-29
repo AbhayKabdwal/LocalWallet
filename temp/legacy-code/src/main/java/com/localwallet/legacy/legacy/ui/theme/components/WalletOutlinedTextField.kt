@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,7 +84,7 @@ fun WalletOutlinedTextField(
         }
 
         BasicTextField(
-            modifier = Modifier
+            modifier = Modifier.readHint(hint, isEmpty)
                 .focusRequester(inputFieldFocus)
                 .clickable {
                     inputFieldFocus.requestFocus()

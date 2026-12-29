@@ -1,5 +1,6 @@
 package com.localwallet.budgets
 
+import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import java.time.format.FormatStyle
 import java.time.format.DateTimeFormatter
 import android.annotation.SuppressLint
@@ -64,7 +65,9 @@ private fun BoxWithConstraintsScope.UI(
             .systemBarsPadding()
             .verticalScroll(rememberScrollState()),
     ) {
-        Spacer(Modifier.height(32.dp))
+        val nav = navigation()
+        ScreenBackButton(onBack = { nav.back() })
+        Spacer(Modifier.height(16.dp))
 
         Toolbar(
             timeRange = state.timeRange,
@@ -114,7 +117,6 @@ private fun BoxWithConstraintsScope.UI(
         Spacer(Modifier.height(150.dp)) // scroll hack
     }
 
-    val nav = navigation()
     BudgetBottomBar(
         onAdd = {
             onEvent(
@@ -127,9 +129,6 @@ private fun BoxWithConstraintsScope.UI(
                     )
                 )
             )
-        },
-        onClose = {
-            nav.back()
         },
     )
 

@@ -253,6 +253,7 @@ private fun CategoryButton(
                 modifier = Modifier
                     .size(32.dp),
                 icon = R.drawable.ic_remove,
+                contentDescription = stringResource(R.string.remove),
                 backgroundGradient = Gradient.solid(deselectBtnBackground),
                 tint = findContrastTextColor(deselectBtnBackground)
             ) {

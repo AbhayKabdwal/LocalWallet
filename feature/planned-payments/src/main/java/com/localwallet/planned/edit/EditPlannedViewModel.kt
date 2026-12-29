@@ -1,5 +1,6 @@
 package com.localwallet.planned.edit
 
+import com.localwallet.data.undo.UndoDelete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -57,6 +58,7 @@ class EditPlannedViewModel @Inject constructor(
     private val plannedPaymentRuleWriter: WritePlannedPaymentRuleDao,
     private val transactionRepository: TransactionRepository,
     private val timeConverter: TimeConverter,
+    private val undoDelete: UndoDelete,
 ) : ComposeViewModel<EditPlannedScreenState, EditPlannedScreenEvent>() {
 
     private var transactionType by mutableStateOf(TransactionType.INCOME)
@@ -513,7 +515,7 @@ class EditPlannedViewModel @Inject constructor(
     private fun delete() {
         viewModelScope.launch {
             deleteTransactionModalVisible = false
-            ioThread {
+            undoDelete.track {
                 loadedRule?.let {
                     plannedPaymentRuleWriter.deleteById(it.id)
                     transactionRepository.deletedByRecurringRuleIdAndNoDateTime(

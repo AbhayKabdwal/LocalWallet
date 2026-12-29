@@ -1,5 +1,7 @@
 package com.localwallet.legacy.utils
 
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsets
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,7 +42,8 @@ fun statusBarInset(): Int {
 @Deprecated("Old design system. Use `:wallet-design` and Material3")
 @Composable
 fun navigationBarInset(): Int {
-    return navigationBarInsets().bottom
+    // Observable, unlike the ones below: the bar changes when the screen is turned.
+    return WindowInsets.navigationBars.getBottom(LocalDensity.current)
 }
 
 @Deprecated("Old design system. Use `:wallet-design` and Material3")

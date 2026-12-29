@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.legacy.ui.component.readHint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -63,7 +64,7 @@ fun WalletNumberTextField(
 
         val view = LocalView.current
         BasicTextField(
-            modifier = textModifier
+            modifier = textModifier.readHint(hint, isEmpty)
                 .testTag("base_number_input"),
             value = value,
             onValueChange = onValueChanged,

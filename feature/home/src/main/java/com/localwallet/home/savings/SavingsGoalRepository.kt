@@ -1,5 +1,6 @@
 package com.localwallet.home.savings
 
+import com.localwallet.data.undo.UndoDelete
 import com.localwallet.data.db.dao.read.SavingsGoalDao
 import com.localwallet.data.db.dao.write.WriteSavingsGoalDao
 import com.localwallet.data.db.entity.SavingsGoalEntity
@@ -20,6 +21,7 @@ import javax.inject.Singleton
 class SavingsGoalRepository @Inject constructor(
     private val dao: SavingsGoalDao,
     private val writeDao: WriteSavingsGoalDao,
+    private val undoDelete: UndoDelete,
 ) {
     val goals: Flow<List<SavingsGoalEntity>> = dao.findAllFlow()
 
@@ -64,7 +66,7 @@ class SavingsGoalRepository @Inject constructor(
         )
     }
 
-    suspend fun delete(id: UUID) = writeDao.deleteById(id)
+    suspend fun delete(id: UUID) = undoDelete.track { writeDao.deleteById(id) }
 
     fun uiGoals(baseCurrency: String): Flow<List<SavingsGoalUi>> = goals.map { rows ->
         rows.map { row ->

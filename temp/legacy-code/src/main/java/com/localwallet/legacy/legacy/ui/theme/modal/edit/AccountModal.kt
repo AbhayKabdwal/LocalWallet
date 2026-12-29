@@ -39,7 +39,6 @@ import com.localwallet.legacy.datamodel.Account
 import com.localwallet.legacy.utils.isNotNullOrBlank
 import com.localwallet.legacy.utils.onScreenStart
 import com.localwallet.legacy.utils.selectEndTextFieldValue
-import com.localwallet.legacy.utils.toLowerCaseLocal
 import com.localwallet.legacy.utils.toUpperCaseLocal
 import com.localwallet.ui.R
 import com.localwallet.wallet.domain.data.WalletCurrency
@@ -427,7 +426,7 @@ private fun AccountCurrency(
 
         val currencyName = WalletCurrency.fromCode(currencyCode)?.name ?: ""
         Text(
-            text = "-$currencyName".toLowerCaseLocal(),
+            text = currencyName,
             style = UI.typo.b2.style(
                 fontWeight = FontWeight.SemiBold,
                 color = Gray

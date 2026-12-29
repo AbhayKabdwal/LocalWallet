@@ -240,6 +240,13 @@ fun BoxWithConstraintsScope.BottomBar(
             .testTag("fab_add"),
         backgroundPadding = 8.dp,
         icon = R.drawable.ic_add,
+        contentDescription = stringResource(
+            when {
+                expanded -> R.string.close
+                tab == MainTab.HOME -> R.string.add_transaction
+                else -> R.string.add_account
+            }
+        ),
         backgroundGradient = when (tab) {
             MainTab.HOME -> {
                 if (!expanded) GradientBrand else Gradient.solid(UI.colors.gray)
@@ -291,13 +298,16 @@ private fun TransactionButtons(
 
         val clickAreaWidth = walletContext.screenWidth / 3
 
+        // One above the other they don't fit on a phone held sideways.
+        val sideBySide = walletContext.screenHeight.toDensityDp() < 480.dp
+
         WalletOutlinedButton(
             modifier = Modifier
                 .layout { measurable, constraints ->
                     val placealbe = measurable.measure(constraints)
                     layout(placealbe.width, placealbe.height) {
                         placealbe.place(
-                            x = walletContext.screenWidth / 2 - placealbe.width / 2,
+                            x = walletContext.screenWidth / 2 - if (sideBySide) 0 else placealbe.width / 2,
                             y = buttonCenterY.roundToInt() - 48.dp.roundToPx() - placealbe.height - FAB_BUTTON_SIZE.roundToPx()
                         )
                     }
@@ -319,8 +329,8 @@ private fun TransactionButtons(
                     val placeable = measurable.measure(constraints)
                     layout(placeable.width, placeable.height) {
                         placeable.place(
-                            x = walletContext.screenWidth / 2 - placeable.width / 2,
-                            y = buttonCenterY.roundToInt() - 96.dp.roundToPx() -
+                            x = walletContext.screenWidth / 2 - if (sideBySide) placeable.width else placeable.width / 2,
+                            y = buttonCenterY.roundToInt() - (if (sideBySide) 48.dp else 96.dp).roundToPx() -
                                 placeable.height - FAB_BUTTON_SIZE.roundToPx()
                         )
                     }
@@ -405,6 +415,7 @@ private fun AddIncomeButton(
             .size(FAB_BUTTON_SIZE)
             .zIndex(200f),
         icon = R.drawable.ic_income,
+        contentDescription = stringResource(R.string.add_income),
         backgroundGradient = GradientGreen,
         onClick = onAddIncome
     )
@@ -489,6 +500,7 @@ private fun AddExpenseButton(
             .size(FAB_BUTTON_SIZE)
             .zIndex(200f),
         icon = R.drawable.ic_expense,
+        contentDescription = stringResource(R.string.add_expense),
         backgroundGradient = gradientExpenses(),
         horizontalGradient = false,
         onClick = onAddExpense
@@ -575,6 +587,7 @@ private fun AddTransferButton(
             .size(FAB_BUTTON_SIZE)
             .zIndex(200f),
         icon = R.drawable.ic_transfer,
+        contentDescription = stringResource(R.string.account_transfer),
         backgroundGradient = GradientBrand,
         onClick = onAddTransfer
     )
@@ -648,6 +661,7 @@ private fun RowScope.Tab(
     ) {
         WalletIcon(
             icon = icon,
+            contentDescription = if (selected) null else name, // else the text below says it
             tint = if (selected) selectedColor else UI.colors.pureInverse
         )
 

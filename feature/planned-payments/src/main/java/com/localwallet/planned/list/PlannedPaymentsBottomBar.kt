@@ -18,14 +18,12 @@ import com.localwallet.legacy.utils.navigationBarInset
 import com.localwallet.legacy.utils.toDensityDp
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.components.ActionsRow
-import com.localwallet.wallet.ui.theme.components.CloseButton
 import com.localwallet.wallet.ui.theme.components.WalletOutlinedButton
 import com.localwallet.wallet.ui.theme.gradientCutBackgroundTop
 
 @Composable
 fun BoxWithConstraintsScope.PlannedPaymentsBottomBar(
     bottomInset: Dp = navigationBarInset().toDensityDp(),
-    onClose: () -> Unit,
     onAdd: () -> Unit
 ) {
     ActionsRow(
@@ -35,12 +33,6 @@ fun BoxWithConstraintsScope.PlannedPaymentsBottomBar(
             .padding(bottom = bottomInset)
             .padding(bottom = 24.dp)
     ) {
-        Spacer(Modifier.width(20.dp))
-
-        CloseButton {
-            onClose()
-        }
-
         Spacer(Modifier.weight(1f))
 
         WalletOutlinedButton(
@@ -61,8 +53,7 @@ private fun PreviewBottomBar() {
     LocalWalletPreview {
         PlannedPaymentsBottomBar(
             bottomInset = 16.dp,
-            onAdd = {},
-            onClose = {}
+            onAdd = {}
         )
     }
 }

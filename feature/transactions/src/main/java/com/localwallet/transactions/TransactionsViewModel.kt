@@ -1,5 +1,6 @@
 package com.localwallet.transactions
 
+import com.localwallet.data.undo.UndoDelete
 import com.localwallet.data.model.familyOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -97,7 +98,8 @@ class TransactionsViewModel @Inject constructor(
     private val tagRepository: TagRepository,
     private val timeProvider: TimeProvider,
     private val timeConverter: TimeConverter,
-    private val features: Features
+    private val features: Features,
+    private val undoDelete: UndoDelete,
 ) : ComposeViewModel<TransactionsState, TransactionsEvent>() {
 
     private val period = mutableStateOf(walletContext.selectedPeriod)
@@ -738,7 +740,7 @@ class TransactionsViewModel @Inject constructor(
     }
 
     private suspend fun deleteAccount(accountId: UUID) {
-        ioThread {
+        undoDelete.track {
             transactionRepository.deleteAllByAccountId(accountId = AccountId(accountId))
             plannedPaymentRuleWriter.deletedByAccountId(accountId = accountId)
             accountRepository.deleteById(AccountId(accountId))
@@ -748,7 +750,7 @@ class TransactionsViewModel @Inject constructor(
     }
 
     private suspend fun deleteCategory(categoryId: UUID) {
-        ioThread {
+        undoDelete.track {
             val id = CategoryId(categoryId)
             // Its subcategories stay and become main categories.
             categoryRepository.saveMany(

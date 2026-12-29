@@ -1,5 +1,6 @@
 package com.localwallet.smsimport.ui
 
+import androidx.compose.ui.res.pluralStringResource
 import com.localwallet.ui.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -74,11 +75,7 @@ fun SmsImportBanner(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = if (count == 1) {
-                        "1 transaction found in your bank alerts"
-                    } else {
-                        "$count transactions found in your bank alerts"
-                    },
+                    text = pluralStringResource(R.plurals.bank_alerts_found, count, count),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )

@@ -1,5 +1,14 @@
 package com.localwallet.design.api
 
+import com.localwallet.design.l0_system.UI
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -56,7 +65,7 @@ fun WalletUI(
             design = design
         ) {
             WrapWithSurface(includeSurface = includeSurface) {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                CenteredColumn {
                     walletContext.screenWidth = with(LocalDensity.current) {
                         maxWidth.roundToPx()
                     }
@@ -68,6 +77,28 @@ fun WalletUI(
                 }
             }
         }
+    }
+}
+
+/** Lines and buttons stretched over a tablet or a sideways phone are hard to use. */
+private val MaxContentWidth = 640.dp
+
+@Composable
+private fun CenteredColumn(content: @Composable BoxWithConstraintsScope.() -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(UI.colors.pure),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxHeight()
+                .widthIn(max = MaxContentWidth)
+                .fillMaxWidth()
+                .clipToBounds(),
+            content = content,
+        )
     }
 }
 

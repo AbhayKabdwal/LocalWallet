@@ -1,5 +1,6 @@
 package com.localwallet.exchangerates
 
+import com.localwallet.data.undo.UndoDelete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -32,6 +33,7 @@ class ExchangeRatesViewModel @Inject constructor(
     private val exchangeRatesRepo: ExchangeRatesRepository,
     private val dispatchers: DispatchersProvider,
     private val toaster: Toaster,
+    private val undoDelete: UndoDelete,
 ) : ComposeViewModel<RatesState, RatesEvent>() {
     private var searchQuery by mutableStateOf("")
     private var baseCurrency by mutableStateOf<AssetCode?>(null)
@@ -84,7 +86,7 @@ class ExchangeRatesViewModel @Inject constructor(
     }
 
     private suspend fun handleRemoveOverride(event: RatesEvent.RemoveOverride) {
-        withContext(dispatchers.io) {
+        undoDelete.track {
             either {
                 exchangeRatesRepo.deleteByBaseCurrencyAndCurrency(
                     baseCurrency = AssetCode.from(event.rate.from).bind(),
