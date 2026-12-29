@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -21,18 +22,25 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.localwallet.navigation.SmsTeachFormatScreen
 import com.localwallet.navigation.navigation
 import com.localwallet.navigation.screenScopedViewModel
 import com.localwallet.sms.SmsTemplate
+import com.localwallet.ui.R
 
 @Composable
 fun SmsFormatsScreenImpl(
@@ -48,13 +56,26 @@ private fun SmsFormatsUi(
     onEvent: (SmsFormatsEvent) -> Unit,
 ) {
     val nav = navigation()
+    var adding by remember { mutableStateOf(false) }
+    if (adding) {
+        AddSharedFormatDialog(
+            received = state.received,
+            onEvent = onEvent,
+            onClose = {
+                adding = false
+                onEvent(SmsFormatsEvent.DiscardReceived)
+            },
+        )
+    }
+    state.sharing?.let { ShareFormatDialog(sharing = it, onEvent = onEvent) }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Message formats", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.message_formats), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { nav.onBackPressed() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -70,9 +91,7 @@ private fun SmsFormatsUi(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Every bank words its messages differently. If yours are " +
-                            "being ignored, show the app one of them and it will read " +
-                            "the rest.",
+                        text = stringResource(R.string.every_bank_words_its_messages_differently),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     if (!state.counting && state.unrecognisedCount > 0) {
@@ -89,14 +108,18 @@ private fun SmsFormatsUi(
                     Button(
                         onClick = { nav.navigateTo(SmsTeachFormatScreen()) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Add your bank") }
+                    ) { Text(stringResource(R.string.add_your_bank)) }
+                    OutlinedButton(
+                        onClick = { adding = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.add_shared_format)) }
                 }
             }
 
             if (state.formats.isEmpty()) {
                 item {
                     Text(
-                        text = "No formats of your own yet. The built-in ones still apply.",
+                        text = stringResource(R.string.no_formats_of_your_own_yet),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -151,8 +174,11 @@ private fun FormatCard(
                     checked = format.enabled,
                     onCheckedChange = { onEvent(SmsFormatsEvent.SetEnabled(format.id, it)) },
                 )
+                IconButton(onClick = { onEvent(SmsFormatsEvent.Share(format.id)) }) {
+                    Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share_format))
+                }
                 IconButton(onClick = { onEvent(SmsFormatsEvent.Delete(format.id)) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Delete format")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_format))
                 }
             }
 

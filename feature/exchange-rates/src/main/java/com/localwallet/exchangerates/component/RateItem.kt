@@ -1,5 +1,7 @@
 package com.localwallet.exchangerates.component
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -7,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,19 +52,19 @@ fun RateItem(
         ) {
             val currencyValue: Double = 1.0
             RateColumn(
-                label = "Sell",
+                label = stringResource(R.string.sell),
                 rate = rate.from,
                 value = currencyValue.format(currencyCode = rate.from)
             )
 
             SpacerHor(width = 16.dp)
             Icon(
-                imageVector = Icons.Filled.ArrowForward,
-                contentDescription = "arrow to next"
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = stringResource(R.string.arrow_to_next)
             )
             SpacerHor(width = 16.dp)
             RateColumn(
-                label = "Buy",
+                label = stringResource(R.string.buy),
                 rate = rate.to,
                 value = rate.rate.format(currencyCode = rate.to)
             )

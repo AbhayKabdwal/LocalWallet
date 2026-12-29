@@ -91,23 +91,69 @@ class BudgetCalculatorTest {
     @Test
     fun `alerts once at 80 percent and once at 100`() {
         val month = LocalDate.of(2026, 12, 1)
-        fun at(spent: Double, amount: Double = 100.0) = BudgetProgress(budget(amount), spent, 0.0)
+        fun at(spent: Double, amount: Double = 100.0, start: LocalDate = month) = BudgetProgress(budget(amount), spent, 0.0, start, start.plusMonths(1))
 
-        BudgetAlerts.isDue(at(79.9), month, null) shouldBe false
-        BudgetAlerts.isDue(at(80.0), month, null) shouldBe true
-        val nearly = BudgetAlerts.record(at(80.0), month)
-        BudgetAlerts.isDue(at(95.0), month, nearly) shouldBe false
-        BudgetAlerts.isDue(at(100.0), month, nearly) shouldBe true
-        val all = BudgetAlerts.record(at(100.0), month)
-        BudgetAlerts.isDue(at(400.0), month, all) shouldBe false
+        BudgetAlerts.isDue(at(79.9), null) shouldBe false
+        BudgetAlerts.isDue(at(80.0), null) shouldBe true
+        val nearly = BudgetAlerts.record(at(80.0))
+        BudgetAlerts.isDue(at(95.0), nearly) shouldBe false
+        BudgetAlerts.isDue(at(100.0), nearly) shouldBe true
+        val all = BudgetAlerts.record(at(100.0))
+        BudgetAlerts.isDue(at(400.0), all) shouldBe false
         // A new month and a raised budget both start over.
-        BudgetAlerts.isDue(at(85.0), month.plusMonths(1), all) shouldBe true
-        BudgetAlerts.isDue(at(170.0, amount = 200.0), month, all) shouldBe true
+        BudgetAlerts.isDue(at(85.0, start = month.plusMonths(1)), all) shouldBe true
+        BudgetAlerts.isDue(at(170.0, amount = 200.0), all) shouldBe true
     }
 
     @Test
     fun `carried money counts before an alert`() {
         val month = LocalDate.of(2026, 12, 1)
-        BudgetAlerts.isDue(BudgetProgress(budget(100.0), spent = 110.0, carried = 100.0), month, null) shouldBe false
+        val progress = BudgetProgress(
+            budget(100.0), spent = 110.0, carried = 100.0, start = month, end = month.plusMonths(1),
+        )
+        BudgetAlerts.isDue(progress, null) shouldBe false
+    }
+
+    @Test
+    fun `a weekly budget counts from its own weekday`() {
+        // 24 December 2026 is a Thursday; this budget starts over on Mondays.
+        val weekly = budget(100.0).copy(periodDays = 7, periodStart = LocalDate.of(2026, 12, 28))
+        val progress = calculate(
+            weekly, 1,
+            spend("2026-12-20", 500.0),
+            spend("2026-12-21", 10.0),
+            spend("2026-12-27", 20.0),
+            spend("2026-12-28", 500.0),
+        )
+        progress.start shouldBe LocalDate.of(2026, 12, 21)
+        progress.end shouldBe LocalDate.of(2026, 12, 28)
+        progress.spent shouldBe 30.0
+    }
+
+    @Test
+    fun `a two-week budget carries over from period to period`() {
+        val progress = calculate(
+            budget(100.0, rolloverFrom = "2026-11-27")
+                .copy(periodDays = 14, periodStart = LocalDate.of(2026, 11, 27)),
+            1,
+            spend("2026-12-10", 70.0),
+            spend("2026-12-11", 40.0),
+        )
+        progress.start shouldBe LocalDate.of(2026, 12, 11)
+        progress.carried shouldBe 30.0
+        progress.spent shouldBe 40.0
+    }
+
+    @Test
+    fun `a budget for a main category includes its subcategories`() {
+        val groceries = UUID.randomUUID()
+        val rows = listOf(spend("2026-12-01", 10.0), spend("2026-12-02", 15.0, category = groceries))
+        fun spent(budget: Budget) =
+            BudgetCalculator.calculate(budget, rows, today, FinancialMonth(1), mapOf(groceries to food)).spent
+
+        spent(budget(100.0)) shouldBe 25.0
+        spent(budget(100.0, categories = listOf(groceries))) shouldBe 15.0
+        // Both chosen: still counted once.
+        spent(budget(100.0, categories = listOf(food, groceries))) shouldBe 25.0
     }
 }

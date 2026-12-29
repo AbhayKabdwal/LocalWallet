@@ -1,6 +1,7 @@
 package com.localwallet.legacy.datamodel.temp
 
 import com.localwallet.data.db.entity.AccountEntity
+import com.localwallet.data.model.CreditCard
 import com.localwallet.legacy.datamodel.Account
 
 fun AccountEntity.toLegacyDomain(): Account = Account(
@@ -12,5 +13,6 @@ fun AccountEntity.toLegacyDomain(): Account = Account(
     includeInBalance = includeInBalance,
     isSynced = isSynced,
     isDeleted = isDeleted,
-    id = id
+    id = id,
+    card = creditLimit?.takeIf { it > 0.0 }?.let { CreditCard(it, statementDay, dueDay) },
 )

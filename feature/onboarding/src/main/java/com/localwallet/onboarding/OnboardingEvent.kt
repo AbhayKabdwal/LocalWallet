@@ -22,4 +22,7 @@ sealed interface OnboardingEvent {
     data class CreateCategory(val data: CreateCategoryData) : OnboardingEvent
     data object OnAddCategoriesDone : OnboardingEvent
     data object OnAddCategoriesSkip : OnboardingEvent
+    data object TurnOnBankAlerts : OnboardingEvent
+    data object BankAlertsDone : OnboardingEvent
+    data object BankAlertsSkip : OnboardingEvent
 }

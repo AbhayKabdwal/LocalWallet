@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui.formats
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -91,7 +93,7 @@ private fun TeachFormatUi(
                             }
                         },
                     ) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -138,8 +140,7 @@ private fun MessagePicker(
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                text = "Copy one of your bank's payment texts and paste it here. " +
-                    "The app reads it and fills in the rest for you to check.",
+                text = stringResource(R.string.copy_one_of_your_banks_payment),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -153,7 +154,7 @@ private fun MessagePicker(
                     OutlinedTextField(
                         value = pasted,
                         onValueChange = { pasted = it },
-                        label = { Text("Paste a bank message") },
+                        label = { Text(stringResource(R.string.paste_a_bank_message)) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -161,7 +162,7 @@ private fun MessagePicker(
                         onClick = { onEvent(TeachFormatEvent.SuggestFrom(pasted)) },
                         enabled = pasted.isNotBlank(),
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Read this message") }
+                    ) { Text(stringResource(R.string.read_this_message)) }
                 }
             }
         }
@@ -169,7 +170,7 @@ private fun MessagePicker(
         if (state.candidates.isNotEmpty()) {
             item {
                 Text(
-                    text = "Or pick an alert the app could not read:",
+                    text = stringResource(R.string.or_pick_an_alert_the_app),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -210,7 +211,7 @@ private fun MessagePicker(
                     TextButton(
                         onClick = { onEvent(TeachFormatEvent.Refresh) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Look again") }
+                    ) { Text(stringResource(R.string.look_again)) }
                 }
                 Spacer(Modifier.height(32.dp))
             }
@@ -256,9 +257,7 @@ private fun Editor(
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                text = "Here is what the app read from your message. If it looks " +
-                    "right, save it - every future message like this one is then " +
-                    "read for you automatically.",
+                text = stringResource(R.string.here_is_what_the_app_read),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -267,7 +266,7 @@ private fun Editor(
             OutlinedTextField(
                 value = state.example,
                 onValueChange = { onEvent(TeachFormatEvent.ExampleChanged(it)) },
-                label = { Text("Your bank's message") },
+                label = { Text(stringResource(R.string.your_banks_message)) },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -278,7 +277,7 @@ private fun Editor(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Is this money going out or coming in?",
+                    text = stringResource(R.string.is_this_money_going_out_or),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -290,7 +289,7 @@ private fun Editor(
                                 TeachFormatEvent.DirectionChanged(SmsTemplate.DIRECTION_EXPENSE),
                             )
                         },
-                        label = { Text("Money out") },
+                        label = { Text(stringResource(R.string.money_out_2)) },
                     )
                     FilterChip(
                         selected = state.direction == SmsTemplate.DIRECTION_INCOME,
@@ -299,7 +298,7 @@ private fun Editor(
                                 TeachFormatEvent.DirectionChanged(SmsTemplate.DIRECTION_INCOME),
                             )
                         },
-                        label = { Text("Money in") },
+                        label = { Text(stringResource(R.string.money_in_2)) },
                     )
                 }
             }
@@ -311,13 +310,11 @@ private fun Editor(
                     onClick = { onEvent(TeachFormatEvent.Save) },
                     enabled = state.saveable,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.save)) }
 
                 if (!state.saveable) {
                     Text(
-                        text = "The app could not read a payment from this message " +
-                            "yet. Open the advanced settings below to adjust it, or " +
-                            "try another message.",
+                        text = stringResource(R.string.the_app_could_not_read_a),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -326,7 +323,7 @@ private fun Editor(
                 OutlinedButton(
                     onClick = { onEvent(TeachFormatEvent.BackToMessages) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Use a different message") }
+                ) { Text(stringResource(R.string.use_a_different_message)) }
 
                 state.error?.let {
                     Text(
@@ -347,10 +344,7 @@ private fun Editor(
         if (advanced) {
             item {
                 Text(
-                    text = "The message below has the parts that change (the amount, " +
-                        "the account) replaced by markers. The rest of the wording is " +
-                        "what tells this format apart. Most people never need to touch " +
-                        "this.",
+                    text = stringResource(R.string.the_message_below_has_the_parts),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -363,7 +357,7 @@ private fun Editor(
                         templateField = it
                         onEvent(TeachFormatEvent.TemplateChanged(it.text))
                     },
-                    label = { Text("Format") },
+                    label = { Text(stringResource(R.string.format)) },
                     minLines = 4,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -375,12 +369,11 @@ private fun Editor(
                 OutlinedTextField(
                     value = state.senderFragment,
                     onValueChange = { onEvent(TeachFormatEvent.SenderChanged(it)) },
-                    label = { Text("Sender contains") },
+                    label = { Text(stringResource(R.string.sender_contains)) },
                     singleLine = true,
                     supportingText = {
                         Text(
-                            "Part of the sender's name, such as BOB. Leave empty to " +
-                                "accept any sender.",
+                            stringResource(R.string.part_of_the_senders_name_such),
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -391,7 +384,7 @@ private fun Editor(
                 OutlinedTextField(
                     value = state.label,
                     onValueChange = { onEvent(TeachFormatEvent.LabelChanged(it)) },
-                    label = { Text("Name this format") },
+                    label = { Text(stringResource(R.string.name_this_format)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -407,7 +400,7 @@ private fun Editor(
 private fun TokenLegend(onInsert: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Tap to add a marker where the cursor is:",
+            text = stringResource(R.string.tap_to_add_a_marker_where),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -437,14 +430,13 @@ private fun PreviewCard(preview: FormatPreview) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = "What this reads",
+                text = stringResource(R.string.what_this_reads),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
             )
             when (preview) {
                 FormatPreview.NeedsExample -> Text(
-                    text = "Paste one of the bank's messages into the example box " +
-                        "to check the format against it.",
+                    text = stringResource(R.string.paste_one_of_the_banks_messages),
                     style = MaterialTheme.typography.bodySmall,
                 )
 

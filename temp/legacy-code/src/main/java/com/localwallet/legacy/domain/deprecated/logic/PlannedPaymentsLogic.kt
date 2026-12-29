@@ -1,5 +1,6 @@
 package com.localwallet.wallet.domain.deprecated.logic
 
+import com.localwallet.legacy.isOver
 import com.localwallet.base.legacy.Transaction
 import com.localwallet.base.model.TransactionType
 import com.localwallet.base.time.TimeProvider
@@ -89,15 +90,18 @@ class PlannedPaymentsLogic @Inject constructor(
 
     suspend fun recurringIncome(): Double {
         return recurring()
-            .filter { it.type == TransactionType.INCOME }
+            .filter { it.type == TransactionType.INCOME && !it.isOver() }
             .sumByDoubleRecurringForMonthInBaseCurrency()
     }
 
     suspend fun recurringExpenses(): Double {
         return recurring()
-            .filter { it.type == TransactionType.EXPENSE }
+            .filter { it.type == TransactionType.EXPENSE && !it.isOver() }
             .sumByDoubleRecurringForMonthInBaseCurrency()
     }
+
+    fun PlannedPaymentRule.isOver(): Boolean =
+        isOver(now = timeProvider.utcNow(), zone = timeProvider.getZoneId())
 
     private suspend fun Iterable<PlannedPaymentRule>.sumByDoubleRecurringForMonthInBaseCurrency(): Double {
         val accounts = accountDao.findAll()

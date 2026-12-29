@@ -11,6 +11,7 @@ import com.localwallet.legacy.data.model.AccountBalance
 import com.localwallet.legacy.utils.onScreenStart
 import com.localwallet.navigation.OnboardingScreen
 import com.localwallet.onboarding.steps.OnboardingAccounts
+import com.localwallet.onboarding.steps.OnboardingBankAlerts
 import com.localwallet.onboarding.steps.OnboardingCategories
 import com.localwallet.onboarding.steps.OnboardingSetCurrency
 import com.localwallet.onboarding.steps.OnboardingSplashLogin
@@ -119,6 +120,14 @@ private fun BoxWithConstraintsScope.UI(
 
                 onDoneClick = { onEvent(OnboardingEvent.OnAddCategoriesDone) },
                 onSkip = { onEvent(OnboardingEvent.OnAddCategoriesSkip) }
+            )
+        }
+
+        OnboardingState.BANK_ALERTS -> {
+            OnboardingBankAlerts(
+                onTurnOn = { onEvent(OnboardingEvent.TurnOnBankAlerts) },
+                onDone = { onEvent(OnboardingEvent.BankAlertsDone) },
+                onSkip = { onEvent(OnboardingEvent.BankAlertsSkip) }
             )
         }
     }

@@ -139,7 +139,8 @@ private fun BoxWithConstraintsScope.UI(
                                     initialStartDate = state.startDate,
                                     initialIntervalN = state.intervalN,
                                     initialIntervalType = state.intervalType,
-                                    initialOneTime = state.oneTime
+                                    initialOneTime = state.oneTime,
+                                    initialOccurrences = state.occurrences
                                 )
                             )
                         )
@@ -170,6 +171,7 @@ private fun BoxWithConstraintsScope.UI(
             intervalN = state.intervalN,
             intervalType = state.intervalType,
             oneTime = state.oneTime,
+            occurrences = state.occurrences,
             onShowRecurringRuleModal = {
                 onEvent(
                     EditPlannedScreenEvent.OnRecurringRuleModalDataChanged(
@@ -177,7 +179,8 @@ private fun BoxWithConstraintsScope.UI(
                             initialStartDate = state.startDate,
                             initialIntervalN = state.intervalN,
                             initialIntervalType = state.intervalType,
-                            initialOneTime = state.oneTime
+                            initialOneTime = state.oneTime,
+                            initialOccurrences = state.occurrences
                         )
                     )
                 )
@@ -206,7 +209,8 @@ private fun BoxWithConstraintsScope.UI(
                             initialStartDate = state.startDate,
                             initialIntervalN = state.intervalN,
                             initialIntervalType = state.intervalType,
-                            initialOneTime = state.oneTime
+                            initialOneTime = state.oneTime,
+                            initialOccurrences = state.occurrences
                         )
                     )
                 )
@@ -222,7 +226,7 @@ private fun BoxWithConstraintsScope.UI(
         type = state.transactionType,
         accounts = state.accounts,
         selectedAccount = state.account,
-        toAccount = null,
+        toAccount = state.toAccount,
         amount = state.amount,
         currency = state.currency,
 
@@ -258,7 +262,8 @@ private fun BoxWithConstraintsScope.UI(
                                 initialStartDate = state.startDate,
                                 initialIntervalN = state.intervalN,
                                 initialIntervalType = state.intervalType,
-                                initialOneTime = state.oneTime
+                                initialOneTime = state.oneTime,
+                                initialOccurrences = state.occurrences
                             )
                         )
                     )
@@ -270,7 +275,7 @@ private fun BoxWithConstraintsScope.UI(
             }
         },
         onSelectedAccountChanged = { onEvent(EditPlannedScreenEvent.OnAccountChanged(it)) },
-        onToAccountChanged = { },
+        onToAccountChanged = { onEvent(EditPlannedScreenEvent.OnToAccountChanged(it)) },
         onAddNewAccount = {
             onEvent(
                 EditPlannedScreenEvent.OnAccountModalDataChanged(
@@ -304,7 +309,8 @@ private fun BoxWithConstraintsScope.UI(
                         initialStartDate = state.startDate,
                         initialIntervalN = state.intervalN,
                         initialIntervalType = state.intervalType,
-                        initialOneTime = state.oneTime
+                        initialOneTime = state.oneTime,
+                        initialOccurrences = state.occurrences
                     )
                 )
             )
@@ -320,6 +326,7 @@ private fun BoxWithConstraintsScope.UI(
         onEditCategory = {
             onEvent(EditPlannedScreenEvent.OnEditCategory(it))
         },
+        categories = state.categories,
         dismiss = {
             onEvent(EditPlannedScreenEvent.OnCategoryModalDataChanged(null))
         }
@@ -355,7 +362,7 @@ private fun BoxWithConstraintsScope.UI(
     ChangeTransactionTypeModal(
         title = stringResource(R.string.set_payment_type),
         visible = state.transactionTypeModalVisible,
-        includeTransferType = false,
+        includeTransferType = state.accounts.size > 1,
         initialType = state.transactionType,
         dismiss = {
             onEvent(EditPlannedScreenEvent.OnTransactionTypeModalVisible(false))
@@ -369,13 +376,14 @@ private fun BoxWithConstraintsScope.UI(
 
     RecurringRuleModal(
         modal = state.recurringRuleModalData,
-        onRuleChanged = { newStartDate, newOneTime, newIntervalN, newIntervalType ->
+        onRuleChanged = { newStartDate, newOneTime, newIntervalN, newIntervalType, newOccurrences ->
             onEvent(
                 EditPlannedScreenEvent.OnRuleChanged(
                     newStartDate,
                     newOneTime,
                     newIntervalN,
-                    newIntervalType
+                    newIntervalType,
+                    newOccurrences
                 )
             )
 
@@ -437,6 +445,8 @@ private fun Preview() {
                 currency = "BGN",
                 description = null,
                 category = null,
+                toAccount = null,
+                occurrences = null,
                 account = Account(name = "phyre", Orange.toArgb()),
                 amount = 0.0,
                 transactionType = TransactionType.INCOME,

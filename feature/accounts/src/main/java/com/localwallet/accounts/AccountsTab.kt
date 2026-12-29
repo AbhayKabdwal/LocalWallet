@@ -1,5 +1,14 @@
 package com.localwallet.accounts
 
+import com.localwallet.data.model.CreditCard
+import java.time.LocalDate
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import com.localwallet.legacy.utils.format
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
+import com.localwallet.design.api.LocalTimeProvider
+import com.localwallet.legacy.money.CreditCardStatus
 import com.localwallet.design.system.themedHeaderSpace
 import com.localwallet.legacy.ui.component.IncomeExpensesRow
 import com.localwallet.legacy.ui.component.ItemBadge
@@ -235,6 +244,8 @@ private fun AccountCard(
             onBalanceClick = onBalanceClick
         )
 
+        accountData.card?.let { CreditCardInfo(it, currency) }
+
         if (!compactModeEnabled) {
             Spacer(Modifier.height(16.dp))
 
@@ -248,6 +259,49 @@ private fun AccountCard(
                 expensesColor = Red,
             )
         }
+    }
+}
+
+@Composable
+private fun CreditCardInfo(card: CreditCardStatus, currency: String) {
+    fun money(amount: Double) = "${amount.format(currency)} $currency"
+    val today = LocalTimeProvider.current.localDateNow()
+    val dueDate = card.dueDate
+    val overdue = dueDate != null && dueDate < today && card.due > 0
+
+    Spacer(Modifier.height(12.dp))
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(UI.shapes.rFull)
+            .background(UI.colors.pure)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(card.used)
+                .fillMaxHeight()
+                .background(UI.colors.primary)
+        )
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        text = stringResource(R.string.credit_card_owed, money(card.owed), money(card.available)),
+        style = UI.typo.nC.style(color = UI.colors.gray, fontWeight = FontWeight.Medium)
+    )
+    if (dueDate != null) {
+        val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(dueDate)
+        Text(
+            text = when {
+                card.due <= 0 -> stringResource(R.string.credit_card_nothing_due)
+                overdue -> stringResource(R.string.credit_card_overdue, money(card.due), date)
+                else -> stringResource(R.string.credit_card_due, money(card.due), date)
+            },
+            style = UI.typo.nC.style(
+                color = if (overdue) UI.colors.red else UI.colors.pureInverse,
+                fontWeight = FontWeight.Bold
+            )
+        )
     }
 }
 
@@ -560,5 +614,54 @@ fun AccountsTabThemedUITest(theme: AppTheme) {
             hideTotalBalance = false,
         )
         UI(state = state)
+    }
+}
+/** For screenshot testing what a credit card looks like in the list. */
+@Composable
+fun AccountsTabCreditCardUITest() {
+    LocalWalletPreview {
+        val card = Account(
+            id = AccountId(UUID.randomUUID()),
+            name = NotBlankTrimmedString.unsafe("Travel card"),
+            color = ColorInt(Green.toArgb()),
+            asset = AssetCode.unsafe("USD"),
+            icon = IconAsset.unsafe("cash"),
+            includeInBalance = true,
+            orderNum = 0.0,
+            card = CreditCard(limit = 2000.0, statementDay = 5, dueDay = 25),
+        )
+        val status = CreditCardStatus(
+            limit = 2000.0,
+            owed = 740.0,
+            due = 500.0,
+            dueDate = LocalDate.of(2026, 1, 25),
+        )
+        fun data(account: Account, status: CreditCardStatus) = AccountData(
+            account = account,
+            balance = 0.0 - status.owed,
+            balanceBaseCurrency = null,
+            monthlyExpenses = 240.0,
+            monthlyIncome = 0.0,
+            card = status,
+        )
+        UI(
+            state = AccountsState(
+                baseCurrency = "USD",
+                accountsData = persistentListOf(
+                    data(card, status),
+                    data(
+                        card.copy(id = AccountId(UUID.randomUUID()), orderNum = 1.0),
+                        status.copy(owed = 0.0, due = 0.0, dueDate = null),
+                    ),
+                ),
+                totalBalanceWithExcluded = "-740.00",
+                totalBalanceWithExcludedText = "USD -740.00",
+                totalBalanceWithoutExcluded = "-740.00",
+                totalBalanceWithoutExcludedText = "USD -740.00",
+                reorderVisible = false,
+                compactAccountsModeEnabled = false,
+                hideTotalBalance = false,
+            ),
+        )
     }
 }

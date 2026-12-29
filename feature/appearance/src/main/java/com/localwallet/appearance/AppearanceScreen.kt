@@ -5,6 +5,8 @@
 
 package com.localwallet.appearance
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import com.localwallet.domain.theming.alwaysDark
 import com.localwallet.design.system.themeArtwork
 import com.localwallet.design.system.ThemeArtworkImage
@@ -33,7 +35,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
@@ -88,10 +90,10 @@ internal fun AppearanceUi(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Appearance", fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.appearance), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -111,11 +113,11 @@ internal fun AppearanceUi(
         ) {
             item { PreviewCard() }
             item {
-                Section("Mode") {
+                Section(stringResource(R.string.appearance_mode)) {
                     ModeSelector(state.theme.mode, onEvent)
                     if (state.theme.palette.alwaysDark && !state.theme.useWallpaperColors) {
                         Text(
-                            text = "${state.theme.palette.name} stays dark in every mode.",
+                            text = stringResource(R.string.stays_dark_in_every_mode, state.theme.palette.name),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -123,17 +125,17 @@ internal fun AppearanceUi(
                 }
             }
             item {
-                Section("Theme") {
+                Section(stringResource(R.string.appearance_theme)) {
                     ThemeGrid(state.presets.filter { themeArtwork(it.id) == null }, state, onEvent)
                 }
             }
             item {
-                Section("Picture themes") {
+                Section(stringResource(R.string.appearance_picture_themes)) {
                     ThemeGrid(state.presets.filter { themeArtwork(it.id) != null }, state, onEvent)
                 }
             }
             item {
-                Section("Depth") { EmphasisSelector(state.theme.emphasis, onEvent) }
+                Section(stringResource(R.string.appearance_depth)) { EmphasisSelector(state.theme.emphasis, onEvent) }
             }
             if (state.supportsWallpaperColors) {
                 item { WallpaperRow(state, onEvent) }
@@ -142,7 +144,7 @@ internal fun AppearanceUi(
                 TextButton(
                     onClick = { onEvent(AppearanceEvent.Reset) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Reset to defaults") }
+                ) { Text(stringResource(R.string.reset_to_defaults)) }
             }
         }
     }
@@ -182,7 +184,7 @@ private fun PreviewCard() {
                 .padding(20.dp),
         ) {
             Text(
-                text = "Balance",
+                text = stringResource(R.string.balance),
                 style = MaterialTheme.typography.labelLarge,
                 color = resolved.gray,
             )
@@ -211,7 +213,7 @@ private fun PreviewCard() {
                         ),
                     )
                     .padding(vertical = 12.dp),
-                text = "Add transaction",
+                text = stringResource(R.string.add_transaction),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
@@ -408,10 +410,11 @@ private fun EmphasisSelector(emphasis: Emphasis, onEvent: (AppearanceEvent) -> U
     }
 }
 
+@Composable
 private fun Emphasis.describe(): String = when (this) {
-    Emphasis.Flat -> "Solid buttons with no glow."
-    Emphasis.Subtle -> "Buttons get a soft glow and a slight gradient."
-    Emphasis.Vivid -> "Buttons get a strong glow and a full gradient."
+    Emphasis.Flat -> stringResource(R.string.emphasis_flat)
+    Emphasis.Subtle -> stringResource(R.string.emphasis_subtle)
+    Emphasis.Vivid -> stringResource(R.string.emphasis_vivid)
 }
 
 @Composable
@@ -431,14 +434,14 @@ private fun WallpaperRow(state: AppearanceState, onEvent: (AppearanceEvent) -> U
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Material You",
+                    text = stringResource(R.string.material_you),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Use your wallpaper's colours for pages and buttons instead of the theme above. Income and expenses keep the theme's colours.",
+                    text = stringResource(R.string.use_your_wallpapers_colours_for_pages),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

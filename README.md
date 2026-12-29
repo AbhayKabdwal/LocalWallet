@@ -75,8 +75,8 @@ These are real, and you should weigh them before switching.
 
 ## What it does
 
-**Tracks money, properly.** Accounts in multiple currencies, categories, budgets, planned and
-recurring payments, loans, transfers, search, statistics and pie charts, CSV import and export, and
+**Tracks money, properly.** Accounts in multiple currencies, categories and subcategories, budgets,
+planned and recurring payments, loans, transfers, search, statistics and pie charts, CSV import and export, and
 an optional biometric lock.
 
 **Shows where the money goes.** Reports open on the current month and follow whatever filter you
@@ -114,9 +114,13 @@ each week. The same payment announced twice, by SMS and by an app, is recognised
 bank alerts land there. The categories you pick for bank alerts become rules too. You can see, change
 and delete all of them under *Settings → Category rules*.
 
+**Keeps up with credit cards.** Give an account a limit, a statement day and a due day, and it shows what
+you owe, what is still available and what to pay by when. You get a reminder before the due date.
+
 **Learns your bank's wording.** If a format is not recognised, open *Settings → Message formats →
 Teach a new format*, pick one of the messages it could not read, and confirm the parts it marked
-as the amount, account and balance. It reads that format from then on.
+as the amount, account and balance. It reads that format from then on. You can
+[share a format](docs/Bank-Formats.md) with someone at the same bank, or add it to the app for everyone.
 
 **Checks the app against your bank.** Most bank messages state a balance. When your review queue
 is empty, LocalWallet compares that figure with what its own transactions add up to and offers to
@@ -127,10 +131,11 @@ budget, or of this month's income if you have no total budget, subtract the bill
 divide the rest by the days left.
 
 **Warns you before a budget runs out.** You get a notification at 80% and at 100%. A budget can also
-carry unspent money over to the next month.
+carry unspent money over, and can start over every month, every week or after any number of days.
 
 **Shows your bills on a calendar.** Every planned and recurring payment on its day, with the month's
-total and anything overdue.
+total and anything overdue. Payments can stop after a set number of instalments, and transfers between
+accounts can be planned too.
 
 **Sums up each month.** On the 1st, a short recap: what changed most, which shop took the largest
 share and how your savings are doing.
@@ -146,7 +151,7 @@ back, takes repayments in parts and turns a lost cause back into spending.
 with its own target and progress, instead of one lump figure for everything.
 
 **Backs itself up.** Choose a place and a password once, and the app saves an encrypted backup every
-day or week, receipt photos included. It keeps the last five copies in a folder and tells you if a
+day or week, receipt photos and taught bank formats included. It keeps the last five copies in a folder and tells you if a
 backup fails. [How to send them to Google Drive, GitHub or your own server](docs/Automatic-Backups.md).
 
 **Locks your exports.** Backups and CSV exports can be saved with a password, encrypted with
@@ -214,6 +219,9 @@ There is no Play Store listing.
 
 ## Importing your data
 
+**Coming from Ivy Wallet?** LocalWallet opens its backups, with accounts, categories, budgets, loans and
+planned payments. [How to move](docs/Moving-From-Ivy-Wallet.md).
+
 LocalWallet reads its own backups and CSV exports, and exports from Money Manager, Wallet by
 BudgetBakers, Spendee and Monefy. For any other app or a spreadsheet, save it as CSV and tell
 LocalWallet which column is which.
@@ -233,13 +241,18 @@ JDK 21 and the Android SDK.
 ```
 
 The SMS parser lives in `shared/sms-parsing` as a plain Kotlin module with no Android or I/O
-dependencies, so its tests run in seconds. Bank patterns are **data**, not code — see
-[`SmsRules.kt`](shared/sms-parsing/src/main/kotlin/com/localwallet/sms/SmsRules.kt). Adding support for a
-bank means adding a rule and a test case, which is the cheapest kind of contribution to review.
+dependencies, so its tests run in seconds. Bank patterns are **data**, not code:
+adding a bank usually means [one entry in a JSON file](docs/Bank-Formats.md) with a made-up example,
+which the tests then check.
 
 ## Contributing
 
-Bank coverage is the most useful thing to contribute, and the easiest: add a rule plus a test.
+Bank coverage is the most useful thing to contribute, and the easiest:
+[add your bank](docs/Bank-Formats.md). It takes no Kotlin.
+
+Translations are the next best thing. Much of the Hindi, German, Spanish and Russian text was translated
+by machine, so corrections from people who speak them are very welcome. The other languages are still
+partly in English. The texts are in `shared/ui/core/src/main/res/values-*/strings.xml`.
 
 **Never commit a real bank message.** Redact account numbers to `XX1234` and replace merchant
 names before adding a test case — a real SMS in a public repository is a data leak with your name

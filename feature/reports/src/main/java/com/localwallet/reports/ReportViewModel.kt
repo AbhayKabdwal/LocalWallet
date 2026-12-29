@@ -1,5 +1,6 @@
 package com.localwallet.reports
 
+import com.localwallet.data.model.inTreeOrder
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -218,7 +219,7 @@ class ReportViewModel @Inject constructor(
             baseCurrency = baseCurrencyAct(Unit)
             accounts = accountsAct(Unit)
             categories =
-                (listOf(unSpecifiedCategory) + categoryRepository.findAll()).toImmutableList()
+                (listOf(unSpecifiedCategory) + categoryRepository.findAll().inTreeOrder()).toImmutableList()
             allTags = tagRepository.findAll().toImmutableList()
 
             // Open on the current month rather than on a screen of zeros.

@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -84,7 +86,7 @@ private fun SmsReviewUi(
                 },
                 navigationIcon = {
                     IconButton(onClick = { nav.onBackPressed() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -130,10 +132,9 @@ private fun SourceSetup(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("Find transactions automatically", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.find_transactions_automatically), style = MaterialTheme.typography.headlineSmall)
         Text(
-            text = "Your bank already tells you about every payment. The app can " +
-                "read those alerts and offer them as transactions, one at a time.",
+            text = stringResource(R.string.your_bank_already_tells_you_about),
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -143,19 +144,16 @@ private fun SourceSetup(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "Read bank notifications",
+                    text = stringResource(R.string.read_bank_notifications_2),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "• Reads alerts from your bank, UPI and text message apps\n" +
-                        "• Everything stays on this phone. The app has no internet access\n" +
-                        "• The text is deleted once you decide\n" +
-                        "• One-time passwords are never read as transactions",
+                    text = stringResource(R.string.reads_alerts_from_your_bank_upi),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = "It only sees alerts that arrive after you switch it on.",
+                    text = stringResource(R.string.it_only_sees_alerts_that_arrive),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -165,13 +163,11 @@ private fun SourceSetup(
                         context.startActivity(BankNotificationListener.settingsIntent())
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Turn on and open settings") }
+                ) { Text(stringResource(R.string.bank_alerts_turn_on)) }
 
                 if (state.notificationSourceOn && !state.notificationAccessGranted) {
                     Text(
-                        text = "Switched on here, but Android has not granted " +
-                            "notification access yet - find LocalWallet in that list " +
-                            "and enable it.",
+                        text = stringResource(R.string.switched_on_here_but_android_has),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -204,9 +200,9 @@ private fun Empty(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("Nothing to review", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.nothing_to_review), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = "New bank alerts show up here as they arrive.",
+            text = stringResource(R.string.new_bank_alerts_show_up_here),
             style = MaterialTheme.typography.bodySmall,
         )
 
@@ -218,10 +214,10 @@ private fun Empty(
         }
 
         TextButton(onClick = { nav.navigateTo(SmsFormatsScreen) }) {
-            Text("Alerts missing? Teach the app your bank's format")
+            Text(stringResource(R.string.alerts_missing_teach_the_app_your))
         }
         TextButton(onClick = { onEvent(SmsReviewEvent.SetNotificationSource(false)) }) {
-            Text("Stop reading notifications")
+            Text(stringResource(R.string.stop_reading_notifications))
         }
         Spacer(Modifier.height(32.dp))
     }
@@ -251,16 +247,24 @@ private fun BalanceCheckCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Balance check",
+                text = stringResource(R.string.balance_check),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "On ${drift.observed} your bank said the account ending " +
-                    "${drift.accountHint} held ${drift.currency} ${drift.bankBalance}. " +
-                    "${drift.accountName} holds ${drift.currency} ${drift.appBalance} " +
-                    "here - a difference of ${drift.currency} ${drift.difference}.",
+                text = stringResource(
+                    R.string.on_your_bank_said_the_account,
+                    drift.observed,
+                    drift.accountHint,
+                    drift.currency,
+                    drift.bankBalance,
+                    drift.accountName,
+                    drift.currency,
+                    drift.appBalance,
+                    drift.currency,
+                    drift.difference,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -275,7 +279,7 @@ private fun BalanceCheckCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Picker(
-                label = "Category for the adjustment (optional)",
+                label = stringResource(R.string.category_for_the_adjustment_optional),
                 options = state.categories.map { it.id to it.name },
                 selectedId = categoryId,
                 onSelect = { categoryId = it },
@@ -292,11 +296,11 @@ private fun BalanceCheckCard(
                             ),
                         )
                     },
-                ) { Text("Update balance") }
+                ) { Text(stringResource(R.string.update_balance)) }
 
                 TextButton(
                     onClick = { onEvent(SmsReviewEvent.DismissBalance(drift.accountHint)) },
-                ) { Text("Not now") }
+                ) { Text(stringResource(R.string.bank_alerts_skip)) }
             }
         }
     }
@@ -345,7 +349,7 @@ private fun ReviewCard(
                     )
                     Spacer(Modifier.fillMaxWidth(0.6f))
                     if (lowConfidence) {
-                        AssistChip(onClick = {}, label = { Text("Check this one") })
+                        AssistChip(onClick = {}, label = { Text(stringResource(R.string.check_this_one)) })
                     }
                 }
 
@@ -358,14 +362,14 @@ private fun ReviewCard(
                 )
 
                 Picker(
-                    label = "Account",
+                    label = stringResource(R.string.account),
                     options = state.accounts.map { it.id to it.name },
                     selectedId = accountId,
                     onSelect = { accountId = it },
                 )
 
                 Picker(
-                    label = "Category (optional)",
+                    label = stringResource(R.string.category_optional),
                     options = state.categories.map { it.id to it.name },
                     selectedId = categoryId,
                     onSelect = { categoryId = it },
@@ -374,22 +378,21 @@ private fun ReviewCard(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Title") },
+                    label = { Text(stringResource(R.string.title)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 pending.accountHint?.let {
                     Text(
-                        text = "Message mentions account ending $it",
+                        text = stringResource(R.string.message_mentions_account_ending, it),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
 
                 if (pending.possibleDuplicate) {
                     Text(
-                        text = "This looks like a transaction you already have. " +
-                            "Check before adding it.",
+                        text = stringResource(R.string.this_looks_like_a_transaction_you),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -425,19 +428,19 @@ private fun ReviewCard(
             },
             enabled = accountId != null && amount.toDoubleOrNull() != null,
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Add") }
+        ) { Text(stringResource(R.string.add)) }
 
         OutlinedButton(
             onClick = { onEvent(SmsReviewEvent.Skip) },
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Skip") }
+        ) { Text(stringResource(R.string.skip)) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onEvent(SmsReviewEvent.IgnoreSender) }) {
-                Text("Ignore this sender")
+                Text(stringResource(R.string.ignore_this_sender))
             }
             TextButton(onClick = { onEvent(SmsReviewEvent.NotATransaction) }) {
-                Text("Not a transaction")
+                Text(stringResource(R.string.not_a_transaction))
             }
         }
 
@@ -445,7 +448,7 @@ private fun ReviewCard(
             TextButton(
                 onClick = { onEvent(SmsReviewEvent.AddAllHighConfidence) },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Add all I'm confident about") }
+            ) { Text(stringResource(R.string.add_all_im_confident_about)) }
         }
 
         state.error?.let {

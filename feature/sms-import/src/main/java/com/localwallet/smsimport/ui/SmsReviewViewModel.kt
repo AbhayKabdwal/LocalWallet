@@ -1,5 +1,6 @@
 package com.localwallet.smsimport.ui
 
+import com.localwallet.data.model.inTreeOrder
 import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -220,7 +221,7 @@ class SmsReviewViewModel @Inject constructor(
             accounts = accountRepository.findAll()
                 .map { AccountOption(id = it.id.value, name = it.name.value) }
                 .toImmutableList()
-            categories = categoryRepository.findAll()
+            categories = categoryRepository.findAll().inTreeOrder()
                 .map { CategoryOption(id = it.id.value, name = it.name.value) }
                 .toImmutableList()
             // A correction is not really spending, so it wants the catch-all

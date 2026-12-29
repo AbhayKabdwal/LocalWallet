@@ -1,5 +1,7 @@
 package com.localwallet.wallet.domain.deprecated.logic
 
+import com.localwallet.data.repository.CategoryRepository
+import com.localwallet.data.model.familyOf
 import com.localwallet.base.legacy.Transaction
 import com.localwallet.base.legacy.TransactionHistoryItem
 import com.localwallet.base.model.TransactionType
@@ -32,7 +34,12 @@ class WalletCategoryLogic @Inject constructor(
     private val transactionMapper: TransactionMapper,
     private val timeProvider: TimeProvider,
     private val timeConverter: TimeConverter,
+    private val categoryRepository: CategoryRepository,
 ) {
+    /** Runs [load] for the category and its subcategories, which count towards it. */
+    private suspend fun <T> ofFamily(category: Category, load: suspend (CategoryId) -> List<T>): List<T> =
+        categoryRepository.findAll().familyOf(category.id).flatMap { load(it) }
+
 
     suspend fun calculateCategoryBalance(
         category: Category,
@@ -69,13 +76,14 @@ class WalletCategoryLogic @Inject constructor(
         range: com.localwallet.legacy.data.model.FromToTimeRange,
         accountFilterSet: Set<UUID> = emptySet(),
     ): Double {
-        return transactionRepository
-            .findAllByCategoryAndTypeAndBetween(
-                categoryId = category.id.value,
+        return ofFamily(category) {
+            transactionRepository.findAllByCategoryAndTypeAndBetween(
+                categoryId = it.value,
                 type = TransactionType.INCOME,
                 startDate = range.from(),
                 endDate = range.to()
-            ).map { it.toLegacy(transactionMapper) }
+            )
+        }.map { it.toLegacy(transactionMapper) }
             .filter {
                 accountFilterSet.isEmpty() || accountFilterSet.contains(it.accountId)
             }
@@ -106,13 +114,14 @@ class WalletCategoryLogic @Inject constructor(
         range: com.localwallet.legacy.data.model.FromToTimeRange,
         accountFilterSet: Set<UUID> = emptySet(),
     ): Double {
-        return transactionRepository
-            .findAllByCategoryAndTypeAndBetween(
-                categoryId = category.id.value,
+        return ofFamily(category) {
+            transactionRepository.findAllByCategoryAndTypeAndBetween(
+                categoryId = it.value,
                 type = TransactionType.EXPENSE,
                 startDate = range.from(),
                 endDate = range.to()
             )
+        }
             .map {
                 it.toLegacy(transactionMapper)
             }
@@ -200,12 +209,13 @@ class WalletCategoryLogic @Inject constructor(
         transactions: List<Transaction> = emptyList()
     ): List<Transaction> {
         val trans = transactions.ifEmpty {
-            transactionRepository
-                .findAllByCategoryAndBetween(
-                    categoryId = category.id.value,
+            ofFamily(category) {
+                transactionRepository.findAllByCategoryAndBetween(
+                    categoryId = it.value,
                     startDate = range.from(),
                     endDate = range.to()
-                ).map { it.toLegacy(transactionMapper) }
+                )
+            }.sortedByDescending { it.time }.map { it.toLegacy(transactionMapper) }
         }
 
         return trans.filter {
@@ -280,11 +290,13 @@ class WalletCategoryLogic @Inject constructor(
         category: Category,
         range: com.localwallet.legacy.data.model.FromToTimeRange
     ): List<Transaction> {
-        return transactionRepository.findAllDueToBetweenByCategory(
-            categoryId = CategoryId(category.id.value),
-            startDate = range.upcomingFrom(timeProvider),
-            endDate = range.to()
-        )
+        return ofFamily(category) {
+            transactionRepository.findAllDueToBetweenByCategory(
+                categoryId = it,
+                startDate = range.upcomingFrom(timeProvider),
+                endDate = range.to()
+            )
+        }.sortedBy { it.time }
             .map {
                 it.toLegacy(transactionMapper)
             }
@@ -295,11 +307,13 @@ class WalletCategoryLogic @Inject constructor(
         category: Category,
         range: com.localwallet.legacy.data.model.FromToTimeRange
     ): List<com.localwallet.data.model.Transaction> {
-        return transactionRepository.findAllDueToBetweenByCategory(
-            categoryId = CategoryId(category.id.value),
-            startDate = range.upcomingFrom(timeProvider),
-            endDate = range.to()
-        ).filterUpcoming()
+        return ofFamily(category) {
+            transactionRepository.findAllDueToBetweenByCategory(
+                categoryId = it,
+                startDate = range.upcomingFrom(timeProvider),
+                endDate = range.to()
+            )
+        }.sortedBy { it.time }.filterUpcoming()
     }
 
     @Deprecated("Uses legacy Transaction")
@@ -374,11 +388,13 @@ class WalletCategoryLogic @Inject constructor(
         category: Category,
         range: com.localwallet.legacy.data.model.FromToTimeRange
     ): List<Transaction> {
-        return transactionRepository.findAllDueToBetweenByCategory(
-            categoryId = CategoryId(category.id.value),
-            startDate = range.from(),
-            endDate = range.overdueTo(timeProvider)
-        )
+        return ofFamily(category) {
+            transactionRepository.findAllDueToBetweenByCategory(
+                categoryId = it,
+                startDate = range.from(),
+                endDate = range.overdueTo(timeProvider)
+            )
+        }.sortedBy { it.time }
             .map {
                 it.toLegacy(transactionMapper)
             }
@@ -389,11 +405,13 @@ class WalletCategoryLogic @Inject constructor(
         category: Category,
         range: com.localwallet.legacy.data.model.FromToTimeRange
     ): List<com.localwallet.data.model.Transaction> {
-        return transactionRepository.findAllDueToBetweenByCategory(
-            categoryId = CategoryId(category.id.value),
-            startDate = range.from(),
-            endDate = range.overdueTo(timeProvider)
-        )
+        return ofFamily(category) {
+            transactionRepository.findAllDueToBetweenByCategory(
+                categoryId = it,
+                startDate = range.from(),
+                endDate = range.overdueTo(timeProvider)
+            )
+        }.sortedBy { it.time }
             .filterOverdue()
     }
 

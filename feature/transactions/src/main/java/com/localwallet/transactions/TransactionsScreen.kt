@@ -452,6 +452,7 @@ private fun BoxWithConstraintsScope.UI(
         modal = categoryModalData,
         onCreateCategory = { },
         onEditCategory = onEditCategory,
+        categories = categories,
         dismiss = {
             categoryModalData = null
         }

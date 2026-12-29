@@ -25,7 +25,11 @@ data class PlannedPaymentRule(
     val isSynced: Boolean = false,
     val isDeleted: Boolean = false,
 
-    val id: UUID = UUID.randomUUID()
+    val id: UUID = UUID.randomUUID(),
+    /** For transfers only. */
+    val toAccountId: UUID? = null,
+    /** How many times it is paid in all; null without an end. */
+    val occurrences: Int? = null,
 ) {
     fun toEntity(): PlannedPaymentRuleEntity = PlannedPaymentRuleEntity(
         startDate = startDate,
@@ -40,6 +44,8 @@ data class PlannedPaymentRule(
         description = description,
         isSynced = isSynced,
         isDeleted = isDeleted,
-        id = id
+        id = id,
+        toAccountId = toAccountId,
+        occurrences = occurrences,
     )
 }

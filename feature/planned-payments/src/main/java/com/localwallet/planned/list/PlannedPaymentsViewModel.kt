@@ -169,7 +169,9 @@ class PlannedPaymentsViewModel @Inject constructor(
 
             // "Subscriptions" = recurring EXPENSE rules, normalized to a monthly
             // cost so weekly/yearly bills are comparable at a glance.
-            val subscriptionRules = recurring.filter { it.type == TransactionType.EXPENSE }
+            val subscriptionRules = recurring.filter {
+                it.type == TransactionType.EXPENSE && !with(plannedPaymentsLogic) { it.isOver() }
+            }
             subscriptionsCount = subscriptionRules.size
             subscriptionsMonthlyTotal = subscriptionRules.sumOf { it.monthlyCost() }
             subscriptionsYearlyTotal = subscriptionsMonthlyTotal * MONTHS_IN_YEAR

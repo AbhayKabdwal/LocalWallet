@@ -1,5 +1,7 @@
 package com.localwallet.categories
 
+import com.localwallet.data.model.parentIn
+import com.localwallet.data.model.inTreeOrder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -187,10 +189,14 @@ class CategoriesViewModel @Inject constructor(
 
     private suspend fun loadCategories() {
         com.localwallet.legacy.utils.scopedIOThread { scope ->
-            val categories = categoryRepository.findAll().mapAsync(scope) {
+            val all = categoryRepository.findAll()
+            // What was spent in a subcategory also counts for the category it belongs to.
+            val mainOf = all.associate { it.id.value to (it.parentIn(all) ?: it).id.value }
+            val byMain = transactions.map { it.copy(categoryId = mainOf[it.categoryId] ?: it.categoryId) }
+            val categories = all.mapAsync(scope) {
                 val catIncomeExpense = categoryIncomeWithAccountFiltersAct(
                     LegacyCategoryIncomeWithAccountFiltersAct.Input(
-                        transactions = transactions,
+                        transactions = if (it.parentIn(all) == null) byMain else transactions,
                         accountFilterList = allAccounts,
                         category = it,
                         baseCurrency = baseCurrency.value
@@ -201,7 +207,8 @@ class CategoriesViewModel @Inject constructor(
                     category = it,
                     monthlyBalance = (catIncomeExpense.income - catIncomeExpense.expense).toDouble(),
                     monthlyIncome = catIncomeExpense.income.toDouble(),
-                    monthlyExpenses = catIncomeExpense.expense.toDouble()
+                    monthlyExpenses = catIncomeExpense.expense.toDouble(),
+                    isSubcategory = it.parentIn(all) != null
                 )
             }
 
@@ -257,7 +264,7 @@ class CategoriesViewModel @Inject constructor(
             SortOrder.EXPENSES -> categoryData.sortedByDescending {
                 it.monthlyExpenses
             }
-        }
+        }.inTreeOrder { it.category }
     }
 
     private suspend fun createCategory(data: CreateCategoryData) {

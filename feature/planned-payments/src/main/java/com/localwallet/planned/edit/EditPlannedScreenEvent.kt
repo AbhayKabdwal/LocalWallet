@@ -16,7 +16,8 @@ sealed interface EditPlannedScreenEvent {
         val startDate: LocalDateTime,
         val oneTime: Boolean,
         val intervalN: Int?,
-        val intervalType: IntervalType?
+        val intervalType: IntervalType?,
+        val occurrences: Int?
     ) : EditPlannedScreenEvent
 
     data class OnAmountChanged(val newAmount: Double) : EditPlannedScreenEvent
@@ -24,6 +25,7 @@ sealed interface EditPlannedScreenEvent {
     data class OnDescriptionChanged(val newDescription: String?) : EditPlannedScreenEvent
     data class OnCategoryChanged(val newCategory: Category?) : EditPlannedScreenEvent
     data class OnAccountChanged(val newAccount: Account) : EditPlannedScreenEvent
+    data class OnToAccountChanged(val newAccount: Account) : EditPlannedScreenEvent
     data class OnSetTransactionType(val newTransactionType: TransactionType) :
         EditPlannedScreenEvent
 

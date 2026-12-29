@@ -45,7 +45,7 @@ object SafeToSpendCalculator {
 }
 
 /**
- * Based on the budget for everything if there is one, and on this month's
+ * Based on the monthly budget for everything if there is one, and on this month's
  * income otherwise. Null without either: any number would be made up.
  */
 class SafeToSpendUseCase @Inject constructor(
@@ -61,7 +61,7 @@ class SafeToSpendUseCase @Inject constructor(
         val (bills, plannedIncome) = ledger.unpaid(until = end).partition { it.isExpense }
         val (expenses, income) = settled.partition { it.isExpense }
 
-        val budget = budgetProgress().filter { it.isTotal }.maxOfOrNull { it.available }
+        val budget = budgetProgress().filter { it.isTotal && it.isMonthly }.maxOfOrNull { it.available }
         return SafeToSpendCalculator.calculate(
             money = budget ?: (income + plannedIncome.dueFrom(today)).sumOf { it.amount },
             spent = expenses.sumOf { it.amount },

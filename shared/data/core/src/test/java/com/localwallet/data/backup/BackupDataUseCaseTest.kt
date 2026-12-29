@@ -30,6 +30,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import java.util.UUID
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -56,6 +58,7 @@ class BackupDataUseCaseTest {
         categoryRuleDao: FakeCategoryRuleDao = FakeCategoryRuleDao(),
         fileSystem: FileSystem = mockk(relaxed = true),
         filesDir: File = temp.newFolder(),
+        sections: Set<BackupSection> = emptySet(),
     ): BackupDataUseCase {
         val accountMapper = AccountMapper(
             CurrencyRepository(
@@ -103,6 +106,7 @@ class BackupDataUseCaseTest {
             categoryRuleDao = categoryRuleDao,
             categoryRuleWriter = categoryRuleDao,
             receiptStore = ReceiptStore(mockk { every { this@mockk.filesDir } returns filesDir }),
+            sections = sections,
         )
     }
 
@@ -250,5 +254,59 @@ class BackupDataUseCaseTest {
         newBackupDataUseCase(categoryRuleDao = restored).importJson(backup, onProgress = {})
 
         restored.findAll() shouldBe listOf(rule)
+    }
+
+    private class FakeSection(
+        override val key: String,
+        var data: JsonElement? = null,
+        private val broken: Boolean = false,
+    ) : BackupSection {
+        override suspend fun export() = data
+        override suspend fun restore(data: JsonElement) {
+            if (broken) error("unreadable")
+            this.data = data
+        }
+    }
+
+    @Test
+    fun `what other features save survives a backup`() = runTest {
+        val backup = newBackupDataUseCase(
+            sections = setOf(FakeSection("formats", JsonPrimitive("taught"))),
+        ).generateJsonBackup()
+        val restored = FakeSection("formats")
+
+        newBackupDataUseCase(sections = setOf(restored)).importJson(backup)
+
+        restored.data shouldBe JsonPrimitive("taught")
+    }
+
+    @Test
+    fun `a section that can't be read doesn't lose the transactions`() = runTest {
+        val original = newBackupDataUseCase(
+            sections = setOf(FakeSection("formats", JsonPrimitive("taught"))),
+        )
+        original.importJson(testResource("backups/450-150.json").readText(Charsets.UTF_16))
+        val restoredDao = FakeTransactionDao()
+
+        newBackupDataUseCase(
+            transactionDao = restoredDao,
+            sections = setOf(FakeSection("formats", broken = true)),
+        ).importJson(original.generateJsonBackup())
+
+        restoredDao.findAll().size shouldBeGreaterThan 0
+    }
+
+    @Test
+    fun `a backup zip from Ivy Wallet restores`() = runTest {
+        val accounts = FakeAccountDao()
+        val transactions = FakeTransactionDao()
+        val file = testResource("backups/450-150.zip").readBytes()
+
+        val result = newBackupDataUseCase(accountDao = accounts, transactionDao = transactions)
+            .importBackup(file.inputStream().buffered(), onProgress = {})
+
+        result.transactionsImported shouldBeGreaterThan 0
+        transactions.findAll().size shouldBe result.transactionsImported
+        accounts.findAll().size shouldBe result.accountsImported
     }
 }

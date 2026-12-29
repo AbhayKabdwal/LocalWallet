@@ -46,6 +46,8 @@ data class Bill(
     /** Null without an exchange rate; then it is left out of the totals. */
     val inBaseCurrency: Double?,
     val isIncome: Boolean,
+    /** Between own accounts, so neither to pay nor to receive. */
+    val isTransfer: Boolean = false,
 )
 
 @Immutable
@@ -58,7 +60,7 @@ data class BillCalendarState(
     val selected: LocalDate? = null,
 ) {
     val shown: List<Bill> get() = if (selected == null) bills else bills.filter { it.date == selected }
-    val toPay: Double get() = bills.filterNot { it.isIncome }.sumOf { it.inBaseCurrency ?: 0.0 }
+    val toPay: Double get() = bills.filterNot { it.isIncome || it.isTransfer }.sumOf { it.inBaseCurrency ?: 0.0 }
     val toReceive: Double get() = bills.filter { it.isIncome }.sumOf { it.inBaseCurrency ?: 0.0 }
     val canGoBack: Boolean get() = month > YearMonth.from(today).minusMonths(REACH)
 
@@ -114,7 +116,11 @@ class BillCalendarViewModel @Inject constructor(
             is BillCalendarEvent.OpenBill -> nav.navigateTo(
                 EditTransactionScreen(
                     initialTransactionId = event.bill.id,
-                    type = if (event.bill.isIncome) TransactionType.INCOME else TransactionType.EXPENSE,
+                    type = when {
+                        event.bill.isTransfer -> TransactionType.TRANSFER
+                        event.bill.isIncome -> TransactionType.INCOME
+                        else -> TransactionType.EXPENSE
+                    },
                 )
             )
         }
@@ -140,11 +146,14 @@ class BillCalendarViewModel @Inject constructor(
                 endDate = month.plusMonths(1).atDay(1).atStartOfDay().toUTC().minusMillis(1),
             )
         }
-        return due.filter { !it.settled && it !is Transfer }.map { trn ->
+        return due.filter { !it.settled }.map { trn ->
             val currency = trnCurrency(trn, accounts, base)
             Bill(
                 id = trn.id.value,
-                title = trn.title?.value,
+                title = trn.title?.value ?: (trn as? Transfer)?.let { transfer ->
+                    val name = { id: UUID -> accounts.find { it.id == id }?.name.orEmpty() }
+                    "${name(transfer.fromAccount.value)} → ${name(transfer.toAccount.value)}"
+                },
                 category = trn.category?.let(categories::get),
                 date = trn.date(),
                 amount = trn.getValue().toDouble(),
@@ -153,6 +162,7 @@ class BillCalendarViewModel @Inject constructor(
                     ExchangeAct.Input(ExchangeData(baseCurrency = base, fromCurrency = currency), trn.getValue())
                 ).orNull()?.toDouble(),
                 isIncome = trn.getTransactionType() == TransactionType.INCOME,
+                isTransfer = trn is Transfer,
             )
         }.sortedBy { it.date }
     }

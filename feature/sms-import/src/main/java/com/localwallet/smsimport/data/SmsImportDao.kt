@@ -98,6 +98,9 @@ interface SmsImportDao {
     @Query("SELECT * FROM sms_template ORDER BY createdAtMillis DESC")
     fun templates(): Flow<List<SmsTemplateEntity>>
 
+    @Query("SELECT * FROM sms_template ORDER BY createdAtMillis DESC")
+    suspend fun allTemplates(): List<SmsTemplateEntity>
+
     @Query("SELECT * FROM sms_template WHERE enabled = 1")
     suspend fun enabledTemplates(): List<SmsTemplateEntity>
 

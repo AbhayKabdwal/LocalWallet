@@ -9,5 +9,6 @@ enum class OnboardingState {
     CHOOSE_PATH,
     CURRENCY,
     ACCOUNTS,
-    CATEGORIES
+    CATEGORIES,
+    BANK_ALERTS
 }

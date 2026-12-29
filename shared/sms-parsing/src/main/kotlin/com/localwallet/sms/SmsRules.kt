@@ -5,11 +5,8 @@ import kotlinx.serialization.Serializable
 /**
  * A single pattern for recognising one bank's message format.
  *
- * Rules are data, not code, so a contributor can add support for a bank by
- * editing a JSON file in a pull request - no Kotlin and no build knowledge -
- * and a user whose bank changes its wording can patch it locally without
- * waiting for a release. Bank coverage is permanent maintenance, so it is worth
- * making it the cheapest possible kind.
+ * Most banks don't need one of these. The cheaper way to add a bank is an entry
+ * in `bank-formats.json`, which takes no Kotlin: see [CommunityFormats].
  */
 @Serializable
 data class SmsRule(
@@ -39,7 +36,7 @@ object DefaultRules {
      */
     val ruleSet: SmsRuleSet = SmsRuleSet(
         version = 1,
-        rules = listOf(
+        rules = CommunityFormats.rules + listOf(
             SmsRule(
                 id = "in.generic.upi.debit",
                 bodyPattern = CURRENCY_INR + AMOUNT +

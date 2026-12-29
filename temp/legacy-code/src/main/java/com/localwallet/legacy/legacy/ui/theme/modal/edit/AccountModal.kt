@@ -1,5 +1,10 @@
 package com.localwallet.wallet.ui.theme.modal.edit
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import com.localwallet.legacy.utils.format
+import com.localwallet.wallet.ui.theme.components.NumberPill
+import com.localwallet.data.model.CreditCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -89,6 +94,12 @@ fun BoxWithConstraintsScope.AccountModal(
         mutableStateOf(account?.includeInBalance ?: true)
     }
 
+    var isCard by remember(modal) { mutableStateOf(account?.card != null) }
+    var card by remember(modal) {
+        mutableStateOf(account?.card ?: CreditCard(limit = 0.0, statementDay = 1, dueDay = DEFAULT_DUE_DAY))
+    }
+    var limitModalVisible by remember(modal) { mutableStateOf(false) }
+
     var amountModalVisible by remember { mutableStateOf(false) }
     var currencyModalVisible by remember { mutableStateOf(false) }
     var chooseIconModalVisible by remember(modal) {
@@ -105,7 +116,8 @@ fun BoxWithConstraintsScope.AccountModal(
         PrimaryAction = {
             ModalAddSave(
                 item = modal?.account,
-                enabled = nameTextFieldValue.text.isNotNullOrBlank() && (!forceNonZeroBalance || amount > 0)
+                enabled = nameTextFieldValue.text.isNotNullOrBlank() && (!forceNonZeroBalance || amount > 0) &&
+                    (!isCard || card.limit > 0)
             ) {
                 save(
                     account = account,
@@ -115,6 +127,7 @@ fun BoxWithConstraintsScope.AccountModal(
                     icon = icon,
                     amount = amount,
                     includeInBalance = includeInBalance,
+                    card = card.takeIf { isCard },
 
                     onCreateAccount = onCreateAccount,
                     onEditAccount = onEditAccount,
@@ -165,7 +178,18 @@ fun BoxWithConstraintsScope.AccountModal(
             onColorSelected = { color = it }
         )
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        CreditCardSection(
+            isCard = isCard,
+            card = card,
+            currency = currencyCode,
+            onIsCardChange = { isCard = it },
+            onCardChange = { card = it },
+            onEditLimit = { limitModalVisible = true },
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         ModalAmountSection(
             Header = {
@@ -221,6 +245,7 @@ fun BoxWithConstraintsScope.AccountModal(
                 icon = icon,
                 amount = newAmount,
                 includeInBalance = includeInBalance,
+                card = card.takeIf { isCard },
 
                 onCreateAccount = onCreateAccount,
                 onEditAccount = onEditAccount,
@@ -228,6 +253,15 @@ fun BoxWithConstraintsScope.AccountModal(
             )
         }
     }
+
+    val limitModalId = remember(modal, card.limit) { UUID.randomUUID() }
+    AmountModal(
+        id = limitModalId,
+        visible = limitModalVisible,
+        currency = currencyCode,
+        initialAmount = card.limit,
+        dismiss = { limitModalVisible = false }
+    ) { card = card.copy(limit = it) }
 
     val context = LocalContext.current
     CurrencyModal(
@@ -263,6 +297,7 @@ private fun save(
     icon: String?,
     amount: Double,
     includeInBalance: Boolean,
+    card: CreditCard?,
 
     onCreateAccount: (CreateAccountData) -> Unit,
     onEditAccount: (Account, balance: Double) -> Unit,
@@ -275,7 +310,8 @@ private fun save(
                 currency = currency,
                 includeInBalance = includeInBalance,
                 icon = icon,
-                color = color.toArgb()
+                color = color.toArgb(),
+                card = card
             ),
             amount
         )
@@ -287,12 +323,77 @@ private fun save(
                 color = color,
                 icon = icon,
                 balance = amount,
-                includeBalance = includeInBalance
+                includeBalance = includeInBalance,
+                card = card
             )
         )
     }
 
     dismiss()
+}
+
+private const val DEFAULT_DUE_DAY = 20
+private const val DAYS_IN_LONGEST_MONTH = 31
+
+@Composable
+private fun CreditCardSection(
+    isCard: Boolean,
+    card: CreditCard,
+    currency: String,
+    onIsCardChange: (Boolean) -> Unit,
+    onCardChange: (CreditCard) -> Unit,
+    onEditLimit: () -> Unit,
+) {
+    Column {
+        WalletCheckboxWithText(
+            modifier = Modifier.padding(start = 16.dp),
+            text = stringResource(R.string.credit_card),
+            checked = isCard,
+            onCheckedChange = onIsCardChange,
+        )
+        if (isCard) {
+            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(UI.shapes.r4)
+                        .background(UI.colors.medium)
+                        .clickable(onClick = onEditLimit)
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CardText(stringResource(R.string.credit_card_limit), Modifier.weight(1f))
+                    CardText("${card.limit.format(currency)} $currency")
+                }
+                Spacer(Modifier.height(12.dp))
+                NumberPill(
+                    value = card.statementDay ?: 1,
+                    label = stringResource(R.string.credit_card_statement_day),
+                    range = 1..DAYS_IN_LONGEST_MONTH,
+                ) { onCardChange(card.copy(statementDay = it)) }
+                Spacer(Modifier.height(12.dp))
+                NumberPill(
+                    value = card.dueDay ?: DEFAULT_DUE_DAY,
+                    label = stringResource(R.string.credit_card_due_day),
+                    range = 1..DAYS_IN_LONGEST_MONTH,
+                ) { onCardChange(card.copy(dueDay = it)) }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.credit_card_balance_hint),
+                    style = UI.typo.nC.style(color = UI.colors.gray),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        modifier = modifier,
+        text = text,
+        style = UI.typo.b2.style(color = UI.colors.pureInverse, fontWeight = FontWeight.Bold),
+    )
 }
 
 @Composable

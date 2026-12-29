@@ -1,5 +1,16 @@
 package com.localwallet.wallet.ui.theme.modal.edit
 
+import com.localwallet.wallet.ui.theme.components.ChoicePill
+import com.localwallet.design.l0_system.UI
+import com.localwallet.design.l0_system.style
+import com.localwallet.data.model.possibleParentsOf
+import com.localwallet.data.model.CategoryId
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,6 +87,8 @@ fun BoxWithConstraintsScope.CategoryModal(
      * callers that pass `dismiss` as a trailing lambda still compile.
      */
     newCategoryContent: @Composable () -> Unit = {},
+    /** All categories, to choose the main category from. */
+    categories: List<Category> = emptyList(),
     dismiss: () -> Unit,
 ) {
     val initialCategory = modal?.category
@@ -87,6 +100,10 @@ fun BoxWithConstraintsScope.CategoryModal(
     }
     var icon by remember(modal) {
         mutableStateOf(initialCategory?.icon)
+    }
+
+    var parentId by remember(modal) {
+        mutableStateOf(initialCategory?.parentId)
     }
 
     var chooseIconModalVisible by remember(modal) {
@@ -107,7 +124,8 @@ fun BoxWithConstraintsScope.CategoryModal(
                         initialCategory.copy(
                             name = NotBlankTrimmedString.from(nameTextFieldValue.text.trim()).bind(),
                             color = ColorInt(color.toArgb()),
-                            icon = icon
+                            icon = icon,
+                            parentId = parentId
                         )
                     }.getOrNull()
 
@@ -119,7 +137,8 @@ fun BoxWithConstraintsScope.CategoryModal(
                         CreateCategoryData(
                             name = nameTextFieldValue.text.trim(),
                             color = color,
-                            icon = icon?.id
+                            icon = icon?.id,
+                            parentId = parentId
                         )
                     )
                 }
@@ -168,6 +187,16 @@ fun BoxWithConstraintsScope.CategoryModal(
             onColorSelected = { color = it }
         )
 
+        val parents = categories.possibleParentsOf(initialCategory)
+        if (parents.isNotEmpty()) {
+            Spacer(Modifier.height(32.dp))
+            ParentSelector(parents = parents, selected = parentId) { parent ->
+                parentId = parent?.id
+                // A new subcategory starts out looking like the one it belongs to.
+                if (initialCategory == null && parent != null) color = Color(parent.color.value)
+            }
+        }
+
         Spacer(Modifier.height(48.dp))
     }
 
@@ -178,6 +207,36 @@ fun BoxWithConstraintsScope.CategoryModal(
         dismiss = { chooseIconModalVisible = false }
     ) {
         icon = it?.let { iconId -> IconAsset.unsafe(iconId) }
+    }
+}
+
+@Composable
+private fun ParentSelector(
+    parents: List<Category>,
+    selected: CategoryId?,
+    onSelect: (Category?) -> Unit,
+) {
+    Text(
+        modifier = Modifier.padding(start = 32.dp),
+        text = stringResource(R.string.category_parent),
+        style = UI.typo.b2.style(fontWeight = FontWeight.Bold, color = UI.colors.pureInverse),
+    )
+    Spacer(Modifier.height(12.dp))
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            ChoicePill(
+                text = stringResource(R.string.category_parent_none),
+                selected = parents.none { it.id == selected },
+            ) { onSelect(null) }
+        }
+        items(parents, key = { it.id.value }) { parent ->
+            ChoicePill(text = parent.name.value, selected = parent.id == selected) {
+                onSelect(parent)
+            }
+        }
     }
 }
 

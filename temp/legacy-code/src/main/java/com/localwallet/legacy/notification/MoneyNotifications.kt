@@ -1,5 +1,8 @@
 package com.localwallet.wallet.domain.deprecated.logic.notification
 
+import com.localwallet.legacy.money.CreditCardStatusUseCase
+import com.localwallet.data.repository.AccountRepository
+import java.time.format.FormatStyle
 import com.localwallet.domain.work.WorkerCreator
 import dagger.assisted.AssistedFactory
 import android.app.PendingIntent
@@ -44,6 +47,8 @@ class MoneyNotifications @Inject constructor(
     @ApplicationContext private val context: Context,
     private val budgetProgress: BudgetProgressUseCase,
     private val ledger: Ledger,
+    private val accountRepository: AccountRepository,
+    private val creditCardStatus: CreditCardStatusUseCase,
     private val notificationService: NotificationService,
     private val appStarter: AppStarter,
     private val sharedPrefs: SharedPrefs,
@@ -57,6 +62,7 @@ class MoneyNotifications @Inject constructor(
             // Leaving the app and the daily check may come together.
             lock.withLock {
                 checkBudgets()
+                checkCards()
                 checkRecap()
             }
         } catch (e: CancellationException) {
@@ -67,12 +73,11 @@ class MoneyNotifications @Inject constructor(
     }
 
     private suspend fun checkBudgets() {
-        val month = ledger.months.startOf(ledger.today)
         budgetProgress().forEach { progress ->
             val key = "budget_alert_${progress.budget.id}"
-            if (BudgetAlerts.isDue(progress, month, sharedPrefs.getString(key, null))) {
+            if (BudgetAlerts.isDue(progress, sharedPrefs.getString(key, null))) {
                 notifyBudget(progress, ledger.currency())
-                sharedPrefs.putString(key, BudgetAlerts.record(progress, month))
+                sharedPrefs.putString(key, BudgetAlerts.record(progress))
             }
         }
     }
@@ -90,11 +95,50 @@ class MoneyNotifications @Inject constructor(
             ),
             text = when {
                 !sharedPrefs.showAmountsInNotifications -> context.getString(R.string.tap_for_details)
+                left > 0 && !progress.isMonthly -> context.getString(
+                    R.string.budget_left_until,
+                    amount,
+                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(progress.end.minusDays(1)),
+                )
+
                 left > 0 -> context.getString(R.string.budget_left_until_month_end, amount)
                 left < 0 -> context.getString(R.string.budget_over_by, amount)
+                !progress.isMonthly -> context.getString(R.string.budget_nothing_left_period)
                 else -> context.getString(R.string.budget_nothing_left)
             },
         )
+    }
+
+    /** Once per statement, a few days before it has to be paid. */
+    private suspend fun checkCards() {
+        val today = ledger.today
+        accountRepository.findAll().filter { it.card != null }.forEach { account ->
+            val status = creditCardStatus(account) ?: return@forEach
+            val dueDate = status.dueDate ?: return@forEach
+            val key = "card_due_${account.id.value}"
+            if (status.due <= 0 || today !in dueDate.minusDays(CARD_DUE_DAYS_BEFORE)..dueDate ||
+                sharedPrefs.getString(key, null) == dueDate.toString()
+            ) {
+                return@forEach
+            }
+            val currency = account.asset.code
+            show(
+                channel = WalletNotificationChannel.PLANNED_PAYMENT,
+                id = account.id.value.hashCode(),
+                screen = null,
+                title = context.getString(
+                    R.string.credit_card_due_soon,
+                    account.name.value,
+                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(dueDate),
+                ),
+                text = if (sharedPrefs.showAmountsInNotifications) {
+                    context.getString(R.string.credit_card_due_amount, "${status.due.format(currency)} $currency")
+                } else {
+                    context.getString(R.string.tap_for_details)
+                },
+            )
+            sharedPrefs.putString(key, dueDate.toString())
+        }
     }
 
     private suspend fun checkRecap() {
@@ -132,7 +176,8 @@ class MoneyNotifications @Inject constructor(
     private fun show(
         channel: WalletNotificationChannel,
         id: Int,
-        screen: StartScreen,
+        /** Null opens the app where it starts. */
+        screen: StartScreen?,
         title: String,
         text: String,
     ) {
@@ -142,8 +187,8 @@ class MoneyNotifications @Inject constructor(
             .setContentIntent(
                 PendingIntent.getActivity(
                     context,
-                    screen.ordinal,
-                    appStarter.startIntent(screen),
+                    screen?.ordinal ?: START_REQUEST_CODE,
+                    screen?.let(appStarter::startIntent) ?: appStarter.defaultStartIntent(),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             )
@@ -152,6 +197,8 @@ class MoneyNotifications @Inject constructor(
 
     private companion object {
         const val LAST_RECAP = "last_recap_month"
+        const val CARD_DUE_DAYS_BEFORE = 3L
+        const val START_REQUEST_CODE = 2004
         const val RECAP_ID = 2003
         val lock = Mutex()
     }

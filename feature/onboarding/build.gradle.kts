@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.feature.smsImport)
     implementation(projects.shared.base)
     implementation(projects.shared.data.core)
     implementation(projects.shared.domain)
@@ -14,4 +15,6 @@ dependencies {
     implementation(projects.shared.ui.navigation)
     implementation(projects.temp.legacyCode)
     implementation(projects.temp.oldDesign)
+
+    testImplementation(projects.shared.ui.testing)
 }

@@ -17,11 +17,7 @@ fun LocalWalletSteps(
     StepTitle(
         number = 1,
         title = stringResource(R.string.export_data),
-        description = """
-            In LocalWallet: Settings > "Backup Data" for a full backup (accounts,
-            categories, colours and icons), or Settings > "Export CSV" for just
-            your transactions. Both work here, with or without a password.
-        """.trimIndent()
+        description = stringResource(R.string.localwallet_export_steps)
     )
 
     Spacer(Modifier.height(12.dp))
@@ -35,8 +31,8 @@ fun LocalWalletSteps(
 
     UploadFileStep(
         stepNumber = 2,
-        text = "Upload the backup (ZIP/JSON) or CSV file",
-        btnTitle = "Choose file",
+        text = stringResource(R.string.upload_backup_or_csv),
+        btnTitle = stringResource(R.string.choose_file),
         onUploadClick = onUploadClick
     )
 }

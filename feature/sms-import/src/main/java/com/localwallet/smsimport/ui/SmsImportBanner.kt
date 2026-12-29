@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,10 +84,10 @@ fun SmsImportBanner(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = { nav.navigateTo(SmsReviewScreen) }) {
-                        Text("Review")
+                        Text(stringResource(R.string.review))
                     }
                     TextButton(onClick = { dismissed = true }) {
-                        Text("Later")
+                        Text(stringResource(R.string.later))
                     }
                 }
             }

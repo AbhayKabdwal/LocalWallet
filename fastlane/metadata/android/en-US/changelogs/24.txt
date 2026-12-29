@@ -1,0 +1,9 @@
+* Import a backup from Ivy Wallet
+* Credit cards: limit, amount owed and a reminder before the due date
+* Subcategories
+* Weekly or custom budgets
+* Instalments and planned transfers
+* Share a bank format, or add one from someone else
+* Backups include your bank formats and card links
+* Hindi, German, Spanish and Russian cover the whole app
+* Arabic was removed

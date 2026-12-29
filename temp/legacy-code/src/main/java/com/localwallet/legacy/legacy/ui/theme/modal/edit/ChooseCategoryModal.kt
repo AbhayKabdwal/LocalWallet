@@ -1,5 +1,7 @@
 package com.localwallet.wallet.ui.theme.modal.edit
 
+import com.localwallet.data.model.fullNameIn
+import com.localwallet.data.model.inTreeOrder
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -145,7 +147,7 @@ private fun CategoryPicker(
     onSelected: (Category?) -> Unit,
 ) {
     val data = mutableListOf<Any>()
-    data.addAll(categories)
+    data.addAll(categories.inTreeOrder())
     data.add(AddNewCategory())
 
     WrapContentRow(
@@ -159,6 +161,7 @@ private fun CategoryPicker(
             is Category -> {
                 CategoryButton(
                     category = it,
+                    name = it.fullNameIn(categories),
                     selected = it == selectedCategory,
                     onClick = {
                         onSelected(it)
@@ -185,6 +188,7 @@ private fun CategoryPicker(
 @Composable
 private fun CategoryButton(
     category: Category,
+    name: String,
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -232,7 +236,7 @@ private fun CategoryButton(
                     start = if (selected) 12.dp else 12.dp,
                     end = if (selected) 20.dp else 24.dp
                 ),
-            text = category.name.value,
+            text = name,
             style = UI.typo.b2.style(
                 color = if (selected) {
                     findContrastTextColor(categoryColor)

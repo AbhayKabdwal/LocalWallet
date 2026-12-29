@@ -25,6 +25,7 @@ import com.localwallet.navigation.OnboardingScreen
 import com.localwallet.onboarding.OnboardingDetailState
 import com.localwallet.onboarding.OnboardingEvent
 import com.localwallet.onboarding.OnboardingState
+import com.localwallet.smsimport.notifications.NotificationSourceSettings
 import com.localwallet.wallet.domain.action.account.AccountsAct
 import com.localwallet.wallet.domain.data.WalletCurrency
 import com.localwallet.wallet.domain.deprecated.logic.CategoryCreator
@@ -52,6 +53,7 @@ class OnboardingViewModel @Inject constructor(
 
     private val accountsAct: AccountsAct,
     private val settingsWriter: WriteSettingsDao,
+    private val bankAlerts: NotificationSourceSettings,
 
     // Only OnboardingRouter stuff
     sharedPrefs: SharedPrefs,
@@ -148,6 +150,13 @@ class OnboardingViewModel @Inject constructor(
                 OnboardingEvent.OnAddCategoriesDone -> onAddCategoriesDone()
                 OnboardingEvent.OnAddCategoriesSkip -> onAddCategoriesSkip()
                 is OnboardingEvent.SetBaseCurrency -> setBaseCurrency(event.baseCurrency)
+                OnboardingEvent.TurnOnBankAlerts -> bankAlerts.setEnabled(true)
+                OnboardingEvent.BankAlertsDone -> router.bankAlertsNext()
+                OnboardingEvent.BankAlertsSkip -> {
+                    // They may have opened the settings and changed their mind.
+                    bankAlerts.setEnabled(false)
+                    router.bankAlertsNext()
+                }
                 OnboardingEvent.StartFresh -> startFresh()
                 OnboardingEvent.StartImport -> startImport()
             }
@@ -249,11 +258,11 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private suspend fun onAddCategoriesDone() {
-        router.categoriesNext(baseCurrency = _currency.value)
+        router.categoriesNext()
     }
 
     private suspend fun onAddCategoriesSkip() {
-        router.categoriesSkip(baseCurrency = _currency.value)
+        router.categoriesSkip()
     }
     // ---------------------------- Categories ------------------------------------------------------
 }

@@ -20,6 +20,7 @@ class CategoryMapper @Inject constructor() {
             color = ColorInt(color),
             icon = icon?.let(IconAsset::from)?.getOrNull(),
             orderNum = orderNum,
+            parentId = parentId?.let { com.localwallet.data.model.CategoryId(it) },
         )
     }
 
@@ -30,7 +31,8 @@ class CategoryMapper @Inject constructor() {
             icon = icon?.id,
             orderNum = orderNum,
             isSynced = true,
-            id = id.value
+            id = id.value,
+            parentId = parentId?.value,
         )
     }
 }

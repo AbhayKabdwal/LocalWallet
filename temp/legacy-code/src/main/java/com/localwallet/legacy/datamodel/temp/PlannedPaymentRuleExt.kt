@@ -16,5 +16,7 @@ fun PlannedPaymentRuleEntity.toLegacyDomain(): PlannedPaymentRule = PlannedPayme
     description = description,
     isSynced = isSynced,
     isDeleted = isDeleted,
-    id = id
+    id = id,
+    toAccountId = toAccountId,
+    occurrences = occurrences?.takeIf { it > 0 },
 )

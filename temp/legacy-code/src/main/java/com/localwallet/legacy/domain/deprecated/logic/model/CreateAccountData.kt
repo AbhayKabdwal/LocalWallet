@@ -1,5 +1,6 @@
 package com.localwallet.wallet.domain.deprecated.logic.model
 
+import com.localwallet.data.model.CreditCard
 import androidx.compose.ui.graphics.Color
 
 data class CreateAccountData(
@@ -9,4 +10,5 @@ data class CreateAccountData(
     val icon: String?,
     val balance: Double,
     val includeBalance: Boolean = true,
+    val card: CreditCard? = null,
 )

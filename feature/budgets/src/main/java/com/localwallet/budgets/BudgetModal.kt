@@ -1,5 +1,17 @@
 package com.localwallet.budgets
 
+import com.localwallet.wallet.ui.theme.components.NumberPill
+import com.localwallet.wallet.ui.theme.components.ChoicePill
+import com.localwallet.legacy.localWalletCtx
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.time.temporal.WeekFields
+import java.time.temporal.TemporalAdjusters
 import androidx.compose.material3.Switch
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
@@ -98,6 +110,13 @@ fun BoxWithConstraintsScope.BudgetModal(
         mutableStateOf(initialBudget?.rolloverFrom)
     }
 
+    var periodDays by remember(modal) {
+        mutableStateOf(initialBudget?.periodDays)
+    }
+    var periodStart by remember(modal) {
+        mutableStateOf(initialBudget?.periodStart ?: startOfWeek())
+    }
+
     var amountModalVisible by remember(modal) { mutableStateOf(false) }
     var deleteModalVisible by remember(modal) { mutableStateOf(false) }
 
@@ -118,6 +137,8 @@ fun BoxWithConstraintsScope.BudgetModal(
                             categoryIdsSerialized = Budget.serialize(categoryIds),
                             accountIdsSerialized = Budget.serialize(accountIds),
                             rolloverFrom = rolloverFrom,
+                            periodDays = periodDays,
+                            periodStart = periodStart.takeIf { periodDays != null },
                         )
                     )
                 } else {
@@ -128,6 +149,8 @@ fun BoxWithConstraintsScope.BudgetModal(
                             categoryIdsSerialized = Budget.serialize(categoryIds),
                             accountIdsSerialized = Budget.serialize(accountIds),
                             rolloverFrom = rolloverFrom,
+                            periodDays = periodDays,
+                            periodStart = periodStart.takeIf { periodDays != null },
                         )
                     )
                 }
@@ -197,6 +220,15 @@ fun BoxWithConstraintsScope.BudgetModal(
 
         Spacer(Modifier.height(16.dp))
 
+        PeriodSelector(
+            days = periodDays,
+            start = periodStart,
+            onDaysChange = { periodDays = it },
+            onStartChange = { periodStart = it },
+        )
+
+        Spacer(Modifier.height(16.dp))
+
         RolloverSwitch(
             // Switched off and on again before saving, it carries on where it was.
             enabled = rolloverFrom != null,
@@ -235,6 +267,75 @@ fun BoxWithConstraintsScope.BudgetModal(
         }
         deleteModalVisible = false
         dismiss()
+    }
+}
+
+private const val WEEK = 7
+private const val TWO_WEEKS = 14
+private const val MAX_PERIOD_DAYS = 366
+
+private fun startOfWeek(): LocalDate = LocalDate.now()
+    .with(TemporalAdjusters.previousOrSame(WeekFields.of(Locale.getDefault()).firstDayOfWeek))
+
+/** How often the budget starts over. Anything but a month also needs a day to count from. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PeriodSelector(
+    days: Int?,
+    start: LocalDate,
+    onDaysChange: (Int?) -> Unit,
+    onStartChange: (LocalDate) -> Unit,
+) {
+    var custom by remember { mutableStateOf(days != null && days != WEEK) }
+    val walletContext = localWalletCtx()
+    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+        Text(
+            modifier = Modifier.padding(start = 8.dp),
+            text = stringResource(R.string.budget_period),
+            style = UI.typo.b2.style(fontWeight = FontWeight.Bold, color = UI.colors.pureInverse)
+        )
+        Spacer(Modifier.height(8.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ChoicePill(stringResource(R.string.budget_period_month), selected = days == null) {
+                custom = false
+                onDaysChange(null)
+            }
+            ChoicePill(stringResource(R.string.budget_period_week), selected = days != null && !custom) {
+                custom = false
+                onDaysChange(WEEK)
+            }
+            ChoicePill(stringResource(R.string.budget_period_custom), selected = custom) {
+                if (!custom) onDaysChange(TWO_WEEKS)
+                custom = true
+            }
+        }
+        if (custom && days != null) {
+            Spacer(Modifier.height(12.dp))
+            NumberPill(
+                value = days,
+                label = stringResource(R.string.budget_period_days),
+                range = 1..MAX_PERIOD_DAYS,
+                onChange = onDaysChange,
+            )
+        }
+        if (days != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                modifier = Modifier
+                    .clickable(role = Role.Button) {
+                        walletContext.datePicker(initialDate = start) { onStartChange(it) }
+                    }
+                    .padding(horizontal = 8.dp, vertical = 14.dp),
+                text = stringResource(
+                    R.string.budget_period_counted_from,
+                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(start),
+                ),
+                style = UI.typo.nB2.style(fontWeight = FontWeight.Medium, color = UI.colors.primary)
+            )
+        }
     }
 }
 

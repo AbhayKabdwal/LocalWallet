@@ -1,5 +1,6 @@
 package com.localwallet.transactions
 
+import com.localwallet.data.model.familyOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -500,8 +501,10 @@ class TransactionsViewModel @Inject constructor(
         computationThread {
             initWithTransactions.value = true
 
+            val family = categoryRepository.findAll().familyOf(CategoryId(categoryId))
+                .mapTo(mutableSetOf()) { it.value }
             val trans = transactions.filter {
-                it.type != TransactionType.TRANSFER && it.categoryId == categoryId
+                it.type != TransactionType.TRANSFER && it.categoryId in family
             }
 
             val accountFilterSet = accountFilterList.toSet()
@@ -513,11 +516,11 @@ class TransactionsViewModel @Inject constructor(
                 period.value.toRange(walletContext.startDayOfMonth, timeConverter, timeProvider)
 
             val incomeTrans = transactions.filter {
-                it.categoryId == categoryId && it.type == TransactionType.INCOME
+                it.categoryId in family && it.type == TransactionType.INCOME
             }
 
             val expenseTrans = transactions.filter {
-                it.categoryId == categoryId && it.type == TransactionType.EXPENSE
+                it.categoryId in family && it.type == TransactionType.EXPENSE
             }
 
             balance.value = ioThread {
@@ -746,7 +749,12 @@ class TransactionsViewModel @Inject constructor(
 
     private suspend fun deleteCategory(categoryId: UUID) {
         ioThread {
-            categoryRepository.deleteById(CategoryId(categoryId))
+            val id = CategoryId(categoryId)
+            // Its subcategories stay and become main categories.
+            categoryRepository.saveMany(
+                categoryRepository.findAll().filter { it.parentId == id }.map { it.copy(parentId = null) }
+            )
+            categoryRepository.deleteById(id)
 
             nav.back()
         }
@@ -764,6 +772,7 @@ class TransactionsViewModel @Inject constructor(
         viewModelScope.launch {
             categoryCreator.editCategory(updatedCategory) {
                 category.value = it
+                categories.value = categoryRepository.findAll().toImmutableList()
             }
         }
     }

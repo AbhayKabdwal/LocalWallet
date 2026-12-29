@@ -33,6 +33,16 @@ data class AccountEntity(
     @SerialName("isDeleted")
     val isDeleted: Boolean = false,
 
+    /** Set for credit cards only. */
+    @SerialName("creditLimit")
+    val creditLimit: Double? = null,
+    /** Day of the month a card's statement is made, 1-31. */
+    @SerialName("statementDay")
+    val statementDay: Int? = null,
+    /** Day of the month a card's statement has to be paid, 1-31. */
+    @SerialName("dueDay")
+    val dueDay: Int? = null,
+
     @PrimaryKey
     @SerialName("id")
     @Serializable(with = KSerializerUUID::class)

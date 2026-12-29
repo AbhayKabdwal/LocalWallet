@@ -1,5 +1,9 @@
 package com.localwallet.smsimport.ui.formats
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.localwallet.ui.R
+import android.content.Context
+import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -14,6 +18,7 @@ import com.localwallet.sms.SmsTemplate
 import com.localwallet.sms.SmsTemplateCompiler
 import com.localwallet.sms.SmsTemplateSuggester
 import com.localwallet.sms.TemplateCompileResult
+import com.localwallet.sms.TemplateProblem
 import com.localwallet.sms.TransactionSmsParser
 import com.localwallet.sms.TxnDirection
 import com.localwallet.smsimport.data.SmsTemplateRepository
@@ -29,9 +34,11 @@ import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
 
+@SuppressLint("StaticFieldLeak")
 @Stable
 @HiltViewModel
 class TeachFormatViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val templates: SmsTemplateRepository,
     private val unrecognised: UnrecognisedMessagesUseCase,
     private val ingest: IngestMessagesUseCase,
@@ -217,7 +224,7 @@ class TeachFormatViewModel @Inject constructor(
 
     private fun draft() = SmsTemplate(
         id = templateId.ifBlank { "draft" },
-        label = label.ifBlank { "My bank" },
+        label = label.ifBlank { context.getString(R.string.format_default_name) },
         senderFragment = senderFragment.trim().takeIf { it.isNotBlank() },
         template = template,
         direction = direction,
@@ -236,7 +243,7 @@ class TeachFormatViewModel @Inject constructor(
     private fun preview(): FormatPreview {
         if (template.isBlank()) return FormatPreview.NeedsExample
         val compiled = when (val result = SmsTemplateCompiler.compile(draft())) {
-            is TemplateCompileResult.Error -> return FormatPreview.Problem(result.message)
+            is TemplateCompileResult.Error -> return FormatPreview.Problem(result.problem.explain())
             is TemplateCompileResult.Ok -> result.rule
         }
         if (example.isBlank()) return FormatPreview.NeedsExample
@@ -258,9 +265,9 @@ class TeachFormatViewModel @Inject constructor(
             is ParseResult.Matched -> FormatPreview.Reads(
                 amount = result.transaction.amount.toPlainString(),
                 direction = if (result.transaction.direction == TxnDirection.Income) {
-                    "money in"
+                    context.getString(R.string.money_in)
                 } else {
-                    "money out"
+                    context.getString(R.string.money_out)
                 },
                 account = result.transaction.accountHint,
                 balance = result.transaction.balance?.toPlainString(),
@@ -272,33 +279,39 @@ class TeachFormatViewModel @Inject constructor(
         }
     }
 
+    private fun TemplateProblem.explain(): String = context.getString(
+        when (this) {
+            TemplateProblem.Empty -> R.string.format_problem_empty
+            TemplateProblem.AmountNotMarked -> R.string.format_problem_amount
+            TemplateProblem.TooGeneral -> R.string.format_problem_general
+            TemplateProblem.Unreadable -> R.string.format_problem_unreadable
+        },
+    )
+
     private fun RejectReason.explain(): String = when (this) {
         RejectReason.LooksLikeOtp ->
-            "This message looks like a one-time password, which is never " +
-                "imported. Pick a different message."
+            context.getString(R.string.reject_otp)
 
         RejectReason.FailedOrReversed ->
-            "This message describes a payment that failed or was reversed, " +
-                "so no money moved."
+            context.getString(R.string.reject_failed)
 
         RejectReason.PaymentRequest ->
-            "This is a request for money rather than a payment."
+            context.getString(R.string.reject_request)
 
         RejectReason.FutureOrScheduled ->
-            "This message is about money that has not moved yet."
+            context.getString(R.string.reject_future)
 
         RejectReason.NotFromKnownSender ->
-            "The sender fragment does not appear in this message's sender."
+            context.getString(R.string.reject_sender)
 
-        else -> "The format does not match the example yet. Check the " +
-            "wording around each marker."
+        else -> context.getString(R.string.reject_no_match)
     }
 
     private fun save() {
         viewModelScope.launch {
             val stored = runCatching { templates.save(draft().copy(id = templateId)) }
                 .getOrElse {
-                    error = "Could not save this format"
+                    error = context.getString(R.string.format_save_failed)
                     return@launch
                 }
             templateId = stored.id

@@ -94,7 +94,7 @@ class ImportViewModel @Inject constructor(
                     _passwordPrompt.value = PasswordPrompt(wrongPassword = false, busy = false)
                 } else if (hasCSVExtension(context, fileUri)) {
                     val charset = when (importType) {
-                        ImportType.LOCAL_WALLET -> Charsets.UTF_16
+                        ImportType.LOCAL_WALLET, ImportType.IVY_WALLET -> Charsets.UTF_16
                         else -> Charsets.UTF_8
                     }
                     import { importCsv(readText(fileUri, charset), importType) }

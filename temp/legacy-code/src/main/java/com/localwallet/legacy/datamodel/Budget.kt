@@ -20,6 +20,10 @@ data class Budget(
     val orderId: Double,
     val id: UUID = UUID.randomUUID(),
     val rolloverFrom: LocalDate? = null,
+    /** Length of a period; null for a month. */
+    val periodDays: Int? = null,
+    /** A day on which a period starts; only used with [periodDays]. */
+    val periodStart: LocalDate? = null,
 ) {
     fun toEntity(): BudgetEntity = BudgetEntity(
         name = name,
@@ -31,6 +35,8 @@ data class Budget(
         orderId = orderId,
         id = id,
         rolloverFrom = rolloverFrom?.toEpochDay(),
+        periodDays = periodDays,
+        periodStart = periodStart?.toEpochDay(),
     )
 
     companion object {

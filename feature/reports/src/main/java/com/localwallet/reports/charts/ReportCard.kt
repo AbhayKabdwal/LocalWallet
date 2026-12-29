@@ -1,5 +1,7 @@
 package com.localwallet.reports.charts
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -145,6 +147,6 @@ internal fun money(amount: Double, currency: String): String = "${amount.format(
 internal fun MissingRatesNote(currencies: Set<String>, modifier: Modifier = Modifier) {
     Muted(
         modifier = modifier.padding(horizontal = 24.dp),
-        text = "Not counted: ${currencies.joinToString()}. Add an exchange rate in Settings to include it.",
+        text = stringResource(R.string.not_counted_add_an_exchange_rate, currencies.joinToString()),
     )
 }

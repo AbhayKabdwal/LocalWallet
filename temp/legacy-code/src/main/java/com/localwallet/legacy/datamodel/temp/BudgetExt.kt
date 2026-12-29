@@ -15,6 +15,8 @@ fun BudgetEntity.toLegacyDomain(): Budget = Budget(
     orderId = orderId,
     id = id,
     rolloverFrom = rolloverFrom?.let(LocalDate::ofEpochDay),
+    periodDays = periodDays?.takeIf { it > 0 },
+    periodStart = periodStart?.let(LocalDate::ofEpochDay),
 )
 
 fun serialize(ids: List<UUID>): String {

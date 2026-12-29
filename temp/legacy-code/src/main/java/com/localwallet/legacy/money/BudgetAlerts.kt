@@ -1,7 +1,5 @@
 package com.localwallet.legacy.money
 
-import java.time.LocalDate
-
 /** Decides when a budget is worth a notification: once at 80%, once at 100%. */
 object BudgetAlerts {
     const val NEARLY = 80
@@ -17,22 +15,22 @@ object BudgetAlerts {
     }
 
     /**
-     * What to remember after an alert. A new month or a changed amount makes
+     * What to remember after an alert. A new period or a changed amount makes
      * earlier alerts irrelevant, so both are part of it.
      */
-    fun record(progress: BudgetProgress, month: LocalDate): String =
-        "${scope(progress, month)}|${level(progress)}"
+    fun record(progress: BudgetProgress): String =
+        "${scope(progress)}|${level(progress)}"
 
     /** [last] is the latest [record] for this budget. */
-    fun isDue(progress: BudgetProgress, month: LocalDate, last: String?): Boolean {
+    fun isDue(progress: BudgetProgress, last: String?): Boolean {
         val alerted = last
-            ?.takeIf { it.substringBeforeLast('|') == scope(progress, month) }
+            ?.takeIf { it.substringBeforeLast('|') == scope(progress) }
             ?.substringAfterLast('|')?.toIntOrNull()
             ?: 0
         return level(progress) > alerted
     }
 
-    private fun scope(progress: BudgetProgress, month: LocalDate) = "$month|${progress.budget.amount}"
+    private fun scope(progress: BudgetProgress) = "${progress.start}|${progress.budget.amount}"
 
     private const val ROUNDING = 1e-9
 }

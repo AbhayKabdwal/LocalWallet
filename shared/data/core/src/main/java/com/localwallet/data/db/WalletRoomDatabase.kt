@@ -2,6 +2,7 @@ package com.localwallet.data.db
 
 import com.localwallet.data.db.migration.Migration131to132_BudgetRollover
 import com.localwallet.data.db.migration.Migration132to133_CategoryRules
+import com.localwallet.data.db.migration.Migration133to134_CardsSubcategoriesPeriods
 import com.localwallet.base.storage.StorageNames
 import android.content.Context
 import androidx.room.*
@@ -89,7 +90,7 @@ import com.localwallet.domain.db.migration.Migration125to126_Tags
             spec = WalletRoomDatabase.DeleteSEMigration::class
         )
     ],
-    version = 133,
+    version = 134,
     exportSchema = true
 )
 @TypeConverters(RoomTypeConverters::class)
@@ -153,7 +154,8 @@ abstract class WalletRoomDatabase : RoomDatabase() {
             Migration129to130_LoanIncludeNote(),
             Migration130to131_SavingsGoals(),
             Migration131to132_BudgetRollover(),
-            Migration132to133_CategoryRules()
+            Migration132to133_CategoryRules(),
+            Migration133to134_CardsSubcategoriesPeriods()
         )
 
         @Suppress("SpreadOperator")

@@ -2,6 +2,8 @@ package com.localwallet.smsimport.di
 
 import android.content.Context
 import androidx.room.Room
+import com.localwallet.data.backup.BackupSection
+import com.localwallet.smsimport.data.SmsImportBackupSection
 import com.localwallet.smsimport.data.SmsImportDao
 import com.localwallet.smsimport.data.SmsImportDatabase
 import dagger.Module
@@ -36,4 +38,8 @@ object SmsImportModule {
     fun provideUserDataStore(database: SmsImportDatabase): UserDataStore = UserDataStore {
         withContext(Dispatchers.IO) { database.clearAllTables() }
     }
+
+    @Provides
+    @IntoSet
+    fun provideBackupSection(section: SmsImportBackupSection): BackupSection = section
 }

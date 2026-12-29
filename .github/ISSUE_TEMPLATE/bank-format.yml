@@ -1,0 +1,45 @@
+name: Bank format
+description: Add support for your bank's alerts.
+title: "[BANK] "
+labels: ["bank format"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public. Never paste a real bank message.** Change amounts, account numbers, names, shops and reference numbers first.
+  - type: input
+    id: bank
+    attributes:
+      label: Bank and country
+      placeholder: Example Bank, India
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: The format
+      description: "In the app: Settings → Message formats, then the share icon next to the format you taught it. If teaching it didn't work, leave this empty."
+      render: json
+    validations:
+      required: false
+  - type: textarea
+    id: example
+    attributes:
+      label: A made-up message with the same wording
+      placeholder: INR 250.00 spent on card XX1234 at Corner Cafe
+    validations:
+      required: true
+  - type: input
+    id: sender
+    attributes:
+      label: Sender as your phone shows it
+      placeholder: VM-EXBANK
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Please confirm
+      options:
+        - label: Nothing here is from a real payment, and my name and numbers are not in it
+          required: true

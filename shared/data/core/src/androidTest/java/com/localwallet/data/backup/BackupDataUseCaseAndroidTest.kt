@@ -83,6 +83,7 @@ class BackupDataUseCaseAndroidTest {
             categoryRuleDao = db.categoryRuleDao,
             categoryRuleWriter = db.writeCategoryRuleDao,
             receiptStore = ReceiptStore(appContext),
+            sections = emptySet(),
         )
     }
 

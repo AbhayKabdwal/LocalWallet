@@ -1,5 +1,6 @@
 package com.localwallet.wallet.android.notification
 
+import androidx.annotation.StringRes
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,43 +10,43 @@ import com.localwallet.ui.R
 
 enum class WalletNotificationChannel(
     val channelId: String,
-    val channelName: String,
-    val description: String,
+    @StringRes val channelName: Int,
+    @StringRes val description: Int,
     val importance: Int = NotificationManager.IMPORTANCE_MAX,
     val bypassDnd: Boolean = true
 ) {
     TRANSACTION_REMINDER(
         channelId = "transaction_reminder",
-        channelName = "Transaction reminder",
-        description = "Reminding you to record your transactions on a daily basis.",
+        channelName = R.string.channel_transaction_reminder,
+        description = R.string.channel_transaction_reminder_description,
         importance = NotificationManager.IMPORTANCE_HIGH,
         bypassDnd = false
     ),
     PLANNED_PAYMENT(
         channelId = "planned_payment",
-        channelName = "Planned payments",
-        description = "Telling you on the day when a payment you planned is due.",
+        channelName = R.string.channel_planned_payment,
+        description = R.string.channel_planned_payment_description,
         importance = NotificationManager.IMPORTANCE_HIGH,
         bypassDnd = false
     ),
     AUTO_BACKUP(
         channelId = "auto_backup",
-        channelName = "Automatic backups",
-        description = "Telling you when an automatic backup could not be saved.",
+        channelName = R.string.channel_auto_backup,
+        description = R.string.channel_auto_backup_description,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
         bypassDnd = false
     ),
     BUDGET(
         channelId = "budget_alert",
-        channelName = "Budget alerts",
-        description = "Telling you when 80% of a budget is used, and when all of it is.",
+        channelName = R.string.channel_budget_alert,
+        description = R.string.channel_budget_alert_description,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
         bypassDnd = false
     ),
     MONTHLY_RECAP(
         channelId = "monthly_recap",
-        channelName = "Monthly recap",
-        description = "A short summary when a month is over.",
+        channelName = R.string.channel_monthly_recap,
+        description = R.string.channel_monthly_recap_description,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
         bypassDnd = false
     );
@@ -57,10 +58,10 @@ enum class WalletNotificationChannel(
         val colorPurple = ContextCompat.getColor(context, R.color.green)
         val channel = NotificationChannel(
             channelId,
-            channelName,
+            context.getString(channelName),
             importance
         )
-        channel.description = description
+        channel.description = context.getString(description)
         channel.lightColor = colorPurple
         channel.enableLights(true)
         channel.enableVibration(true)

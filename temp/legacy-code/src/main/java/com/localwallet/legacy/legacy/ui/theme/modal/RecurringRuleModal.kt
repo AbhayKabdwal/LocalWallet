@@ -1,5 +1,7 @@
 package com.localwallet.wallet.ui.theme.modal
 
+import com.localwallet.wallet.ui.theme.components.NumberPill
+import com.localwallet.wallet.ui.theme.components.ChoicePill
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,6 +70,7 @@ data class RecurringRuleModalData(
     val initialIntervalN: Int?,
     val initialIntervalType: IntervalType?,
     val initialOneTime: Boolean = false,
+    val initialOccurrences: Int? = null,
     val id: UUID = UUID.randomUUID()
 )
 
@@ -78,7 +81,7 @@ fun BoxWithConstraintsScope.RecurringRuleModal(
     modal: RecurringRuleModalData?,
 
     dismiss: () -> Unit,
-    onRuleChanged: (LocalDateTime, oneTime: Boolean, Int?, IntervalType?) -> Unit,
+    onRuleChanged: (LocalDateTime, oneTime: Boolean, Int?, IntervalType?, occurrences: Int?) -> Unit,
 ) {
     val timeProvider = LocalTimeProvider.current
     var startDate by remember(modal) {
@@ -92,6 +95,10 @@ fun BoxWithConstraintsScope.RecurringRuleModal(
     }
     var intervalType by remember(modal) {
         mutableStateOf(modal?.initialIntervalType ?: IntervalType.MONTH)
+    }
+
+    var occurrences by remember(modal) {
+        mutableStateOf(modal?.initialOccurrences)
     }
 
     val modalScrollState = rememberScrollState()
@@ -111,7 +118,8 @@ fun BoxWithConstraintsScope.RecurringRuleModal(
                     startDate,
                     oneTime,
                     intervalN,
-                    intervalType
+                    intervalType,
+                    occurrences.takeUnless { oneTime },
                 )
             }
         }
@@ -157,7 +165,47 @@ fun BoxWithConstraintsScope.RecurringRuleModal(
                     intervalType = it
                 }
             )
+            EndSelector(occurrences = occurrences, onChange = { occurrences = it })
         }
+    }
+}
+
+private const val DEFAULT_INSTALMENTS = 12
+
+/** Without end, or after a number of payments as for a loan or an instalment plan. */
+@Composable
+private fun EndSelector(
+    occurrences: Int?,
+    onChange: (Int?) -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+        Text(
+            modifier = Modifier.padding(start = 8.dp),
+            text = stringResource(R.string.planned_ends),
+            style = UI.typo.b2.style(
+                fontWeight = FontWeight.ExtraBold,
+                color = UI.colors.pureInverse
+            )
+        )
+        Spacer(Modifier.height(16.dp))
+        Row {
+            ChoicePill(stringResource(R.string.planned_ends_never), selected = occurrences == null) {
+                onChange(null)
+            }
+            Spacer(Modifier.width(8.dp))
+            ChoicePill(stringResource(R.string.planned_ends_after), selected = occurrences != null) {
+                if (occurrences == null) onChange(DEFAULT_INSTALMENTS)
+            }
+        }
+        if (occurrences != null) {
+            Spacer(Modifier.height(16.dp))
+            NumberPill(
+                value = occurrences,
+                label = stringResource(R.string.planned_number_of_payments),
+                onChange = onChange,
+            )
+        }
+        Spacer(Modifier.height(48.dp))
     }
 }
 
@@ -413,7 +461,7 @@ private fun Preview_oneTime() {
                     initialOneTime = true
                 ),
                 dismiss = {},
-                onRuleChanged = { _, _, _, _ -> }
+                onRuleChanged = { _, _, _, _, _ -> }
             )
         }
     }
@@ -432,7 +480,7 @@ private fun Preview_multipleTimes() {
                     initialOneTime = false
                 ),
                 dismiss = {},
-                onRuleChanged = { _, _, _, _ -> }
+                onRuleChanged = { _, _, _, _, _ -> }
             )
         }
     }

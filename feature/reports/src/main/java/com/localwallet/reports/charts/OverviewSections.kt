@@ -1,5 +1,6 @@
 package com.localwallet.reports.charts
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -94,14 +95,15 @@ private fun PaceCard(pace: SpendingPace, currency: String) {
     val gray = UI.colors.gray
     val ring = UI.colors.medium
 
-    ReportCard(title = "Spending pace", summary = pace.summary(currency)) {
+    val summary = pace.summary(currency)
+    ReportCard(title = stringResource(R.string.spending_pace), summary = summary) {
         val current = pace.current.getOrNull(selected)
         val previous = pace.previous.getOrNull(selected)
         Muted(
             listOfNotNull(
-                "Day ${selected + 1}",
-                current?.let { "this month ${money(it, currency)}" },
-                previous?.let { "last month ${money(it, currency)}" },
+                stringResource(R.string.pace_day, selected + 1),
+                current?.let { stringResource(R.string.pace_this_month_amount, money(it, currency)) },
+                previous?.let { stringResource(R.string.pace_last_month_amount, money(it, currency)) },
             ).joinToString(", "),
         )
         Spacer(Modifier.height(8.dp))
@@ -113,7 +115,7 @@ private fun PaceCard(pace: SpendingPace, currency: String) {
             labels = List(days) { if (it == selected || it % WEEK == 0) "${it + 1}" else "" },
             selected = selected,
             onSelect = { selected = it },
-            description = pace.summary(currency),
+            description = summary,
         ) { plot ->
             drawSeries(plot, pace.previous, gray)
             pace.projected?.takeIf { pace.today < pace.daysInMonth }?.let { projected ->
@@ -132,25 +134,26 @@ private fun PaceCard(pace: SpendingPace, currency: String) {
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            LegendKey(brand, "This month")
-            LegendKey(gray, "Last month")
-            if (pace.projected != null) Muted("Dashed: forecast")
+            LegendKey(brand, stringResource(R.string.pace_this_month))
+            LegendKey(gray, stringResource(R.string.pace_last_month))
+            if (pace.projected != null) Muted(stringResource(R.string.pace_forecast))
         }
     }
 }
 
+@Composable
 private fun SpendingPace.summary(currency: String): String {
     val difference = spentSoFar - previousByNow
     val comparison = when {
-        previousTotal <= 0.0 -> "You've spent ${money(spentSoFar, currency)} so far this month."
-        abs(difference) < 0.005 -> "You've spent the same as by this day last month."
+        previousTotal <= 0.0 -> stringResource(R.string.pace_so_far, money(spentSoFar, currency))
+        abs(difference) < 0.005 -> stringResource(R.string.pace_same)
         difference > 0 ->
-            "You've spent ${money(difference, currency)} more than by this day last month."
-        else -> "You've spent ${money(-difference, currency)} less than by this day last month."
+            stringResource(R.string.pace_more, money(difference, currency))
+        else -> stringResource(R.string.pace_less, money(-difference, currency))
     }
     val forecast = projected?.takeIf { today < daysInMonth }
-        ?.let { " At this pace the month ends around ${money(it, currency)}." }
-    return comparison + forecast.orEmpty()
+        ?.let { stringResource(R.string.pace_month_end, money(it, currency)) }
+    return listOfNotNull(comparison, forecast).joinToString(" ")
 }
 
 /* ----- Weekdays --------------------------------------------------------- */
@@ -164,17 +167,23 @@ private fun WeekdayCard(pattern: WeekdayPattern, currency: String) {
     var selected by rememberSaveable { mutableStateOf(days.indexOf(pattern.mostExpensive)) }
     val top = pattern.mostExpensive
     val brand = Brand
-    val summary = "${top.getDisplayName(TextStyle.FULL, locale)} is your most expensive day, " +
-        "at ${money(pattern.averages.getValue(top), currency)} on average."
+    val summary = stringResource(
+        R.string.is_your_most_expensive_day_at,
+        top.getDisplayName(TextStyle.FULL, locale),
+        money(pattern.averages.getValue(top), currency),
+    )
 
-    ReportCard(title = "Your week", summary = summary) {
+    ReportCard(title = stringResource(R.string.your_week), summary = summary) {
         val day = days[selected]
         Muted(
             if (day == top) {
-                "Tap a day to compare"
+                stringResource(R.string.week_tap)
             } else {
-                "${day.getDisplayName(TextStyle.FULL, locale)}: " +
-                    "${money(pattern.averages.getValue(day), currency)} on average"
+                stringResource(
+                    R.string.week_day_average,
+                    day.getDisplayName(TextStyle.FULL, locale),
+                    money(pattern.averages.getValue(day), currency),
+                )
             },
         )
         Spacer(Modifier.height(8.dp))
@@ -192,7 +201,7 @@ private fun WeekdayCard(pattern: WeekdayPattern, currency: String) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        Muted("Last ${pattern.weeks} weeks, without your recurring payments")
+        Muted(pluralStringResource(R.plurals.week_basis, pattern.weeks, pattern.weeks))
     }
 }
 
@@ -202,9 +211,13 @@ private fun WeekdayCard(pattern: WeekdayPattern, currency: String) {
 private fun MerchantsCard(merchants: ImmutableList<MerchantSpend>, currency: String) {
     val top = merchants.first()
     ReportCard(
-        title = "Where most of it goes",
-        summary = "${top.name} took ${percent(top.share)}% of your spending in the last " +
-            "${OverviewViewModel.MERCHANT_DAYS} days.",
+        title = stringResource(R.string.where_most_of_it_goes),
+        summary = stringResource(
+            R.string.took_of_your_spending_in_the,
+            top.name,
+            percent(top.share),
+            OverviewViewModel.MERCHANT_DAYS,
+        ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             merchants.forEach { merchant ->
@@ -214,7 +227,7 @@ private fun MerchantsCard(merchants: ImmutableList<MerchantSpend>, currency: Str
                     share = merchant.share,
                     currency = currency,
                     color = Brand,
-                    detail = if (merchant.payments == 1) "1 payment" else "${merchant.payments} payments",
+                    detail = pluralStringResource(R.plurals.payments_count, merchant.payments, merchant.payments),
                 )
             }
         }
@@ -227,9 +240,11 @@ private fun RecurringCard(recurring: ImmutableList<RecurringPayment>, currency: 
     val shown = if (expanded) recurring else recurring.take(COLLAPSED_ROWS)
 
     ReportCard(
-        title = "Recurring payments",
-        summary = "About ${money(recurring.sumOf { it.monthlyCost }, currency)} a month, " +
-            "found from payments that repeat.",
+        title = stringResource(R.string.recurring_payments),
+        summary = stringResource(
+            R.string.recurring_summary,
+            money(recurring.sumOf { it.monthlyCost }, currency),
+        ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             shown.forEach { RecurringRow(it, currency) }
@@ -240,7 +255,11 @@ private fun RecurringCard(recurring: ImmutableList<RecurringPayment>, currency: 
                     .clip(UI.shapes.rFull)
                     .clickable { expanded = !expanded }
                     .padding(vertical = 14.dp),
-                text = if (expanded) "Show fewer" else "Show all ${recurring.size}",
+                text = if (expanded) {
+                    stringResource(R.string.show_fewer)
+                } else {
+                    stringResource(R.string.show_all, recurring.size)
+                },
             )
         }
     }
@@ -252,24 +271,30 @@ private fun RecurringRow(payment: RecurringPayment, currency: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Strong(payment.name)
-            Muted("${payment.cadence.label()}, next around $date")
+            Muted(stringResource(R.string.recurring_next, payment.cadence.label(), date))
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
             Strong(money(payment.amount, currency))
             payment.previousAmount?.let { before ->
-                Muted("${if (payment.amount > before) "Up" else "Down"} from ${money(before, currency)}")
+                Muted(
+                    stringResource(
+                        if (payment.amount > before) R.string.recurring_up_from else R.string.recurring_down_from,
+                        money(before, currency),
+                    ),
+                )
             }
         }
     }
 }
 
+@Composable
 private fun Cadence.label(): String = when (this) {
-    Cadence.Weekly -> "Weekly"
-    Cadence.EveryTwoWeeks -> "Every two weeks"
-    Cadence.Monthly -> "Monthly"
-    Cadence.Quarterly -> "Every three months"
-    Cadence.Yearly -> "Yearly"
+    Cadence.Weekly -> stringResource(R.string.cadence_weekly)
+    Cadence.EveryTwoWeeks -> stringResource(R.string.cadence_two_weeks)
+    Cadence.Monthly -> stringResource(R.string.cadence_monthly)
+    Cadence.Quarterly -> stringResource(R.string.cadence_quarterly)
+    Cadence.Yearly -> stringResource(R.string.cadence_yearly)
 }
 
 /* ----- Months ----------------------------------------------------------- */
@@ -332,7 +357,7 @@ private fun BalanceCard(
             drawMarker(Offset(plot.x(selected), plot.y(point.balance)), brand, ring)
         }
         Spacer(Modifier.height(8.dp))
-        Muted("At the end of each month")
+        Muted(stringResource(R.string.balance_month_ends))
     }
 }
 

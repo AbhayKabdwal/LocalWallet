@@ -1,5 +1,6 @@
 package com.localwallet.budgets
 
+import com.localwallet.data.model.inTreeOrder
 import com.localwallet.legacy.money.BudgetProgressUseCase
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -170,7 +171,7 @@ class BudgetViewModel @Inject constructor(
 
     private fun start() {
         viewModelScope.launch {
-            categories.value = categoryRepository.findAll().toImmutableList()
+            categories.value = categoryRepository.findAll().inTreeOrder().toImmutableList()
             val accounts = accountsAct(Unit)
             val baseCurrency = baseCurrencyAct(Unit)
             val startDateOfMonth = walletContext.initStartDayOfMonthInMemory(sharedPrefs = sharedPrefs)
@@ -179,21 +180,28 @@ class BudgetViewModel @Inject constructor(
             ).toRange(startDateOfMonth = startDateOfMonth, timeConverter, timeProvider)
             val budgets = com.localwallet.legacy.utils.ioThread {
                 budgetProgress().map {
-                    DisplayBudget(budget = it.budget, spentAmount = it.spent, carried = it.carried)
+                    DisplayBudget(
+                        budget = it.budget,
+                        spentAmount = it.spent,
+                        carried = it.carried,
+                        period = if (it.isMonthly) null else it.start..it.end.minusDays(1),
+                    )
                 }
             }
 
-            appBudgetMax.doubleValue = budgets
+            // The totals are for the month; adding a week's money to them would mean nothing.
+            val monthly = budgets.filter { it.period == null }
+            appBudgetMax.doubleValue = monthly
                 .filter { it.budget.categoryIdsSerialized.isNullOrBlank() }
                 .maxOfOrNull { it.available } ?: 0.0
 
-            categoryBudgetsTotal.doubleValue = budgets
+            categoryBudgetsTotal.doubleValue = monthly
                 .filter { it.budget.categoryIdsSerialized.isNotNullOrBlank() }
                 .sumOf { it.available }
 
             this@BudgetViewModel.budgets.value = budgets.toImmutableList()
             totalRemainingBudget.doubleValue = calculateTotalRemainingBudget(
-                budgets = this@BudgetViewModel.budgets.value,
+                budgets = monthly.toImmutableList(),
                 categoryBudgetsTotal = categoryBudgetsTotal.doubleValue
             )
             this@BudgetViewModel.accounts.value = accounts

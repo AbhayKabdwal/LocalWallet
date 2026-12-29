@@ -107,9 +107,12 @@ enum class TemplateToken(
     }
 }
 
+/** Why a format can't be used, for a message in the user's language. */
+enum class TemplateProblem { Empty, AmountNotMarked, TooGeneral, Unreadable }
+
 sealed interface TemplateCompileResult {
     data class Ok(val rule: SmsRule) : TemplateCompileResult
-    data class Error(val message: String) : TemplateCompileResult
+    data class Error(val message: String, val problem: TemplateProblem) : TemplateCompileResult
 }
 
 /**
@@ -155,18 +158,23 @@ object SmsTemplateCompiler {
     fun compile(template: SmsTemplate): TemplateCompileResult {
         val text = template.template.trim()
         if (text.isBlank()) {
-            return TemplateCompileResult.Error("Paste one of the bank's messages first.")
+            return TemplateCompileResult.Error(
+                "Paste one of the bank's messages first.",
+                TemplateProblem.Empty,
+            )
         }
 
         val hits = tokensIn(text)
         if (hits.isEmpty()) {
             return TemplateCompileResult.Error(
                 "Mark the amount by replacing it with {amount}.",
+                TemplateProblem.AmountNotMarked,
             )
         }
         if (hits.none { it.token == TemplateToken.Amount }) {
             return TemplateCompileResult.Error(
                 "A format needs {amount} so the app knows how much moved.",
+                TemplateProblem.AmountNotMarked,
             )
         }
 
@@ -196,12 +204,13 @@ object SmsTemplateCompiler {
             return TemplateCompileResult.Error(
                 "Keep more of the bank's own wording, so this format cannot " +
                     "match unrelated messages.",
+                TemplateProblem.TooGeneral,
             )
         }
 
         val body = pattern.toString()
         runCatching { Regex(body) }.onFailure {
-            return TemplateCompileResult.Error("That format could not be read.")
+            return TemplateCompileResult.Error("That format could not be read.", TemplateProblem.Unreadable)
         }
 
         return TemplateCompileResult.Ok(
@@ -228,6 +237,20 @@ object SmsTemplateCompiler {
             TemplateToken.fromName(raw)?.let { Hit(match.range, it) }
         }
         .toList()
+
+    /** Rewrites the bank's own wording and leaves the markers alone. */
+    internal fun mapLiterals(text: String, transform: (String) -> String): String {
+        val out = StringBuilder()
+        var cursor = 0
+        tokensIn(text).forEach { hit ->
+            out.append(transform(text.substring(cursor, hit.range.first)))
+            out.append(text, hit.range.first, hit.range.last + 1)
+            cursor = hit.range.last + 1
+        }
+        return out.append(transform(text.substring(cursor))).toString()
+    }
+
+    internal fun countTokens(text: String): Int = tokensIn(text).size
 
     /**
      * Literal text, with whitespace and digit runs relaxed.

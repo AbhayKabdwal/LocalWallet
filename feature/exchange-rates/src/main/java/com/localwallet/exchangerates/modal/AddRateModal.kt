@@ -1,5 +1,7 @@
 package com.localwallet.exchangerates.modal
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,14 +64,14 @@ fun BoxWithConstraintsScope.AddRateModal(
         }
     ) {
         SpacerVer(height = 16.dp)
-        ModalTitle(text = "Add rate")
+        ModalTitle(text = stringResource(R.string.add_manual_exchange_rate))
         SpacerVer(height = 24.dp)
 
         WalletNameTextField(
             modifier = Modifier.padding(horizontal = 32.dp),
             underlineModifier = Modifier.padding(horizontal = 24.dp),
             value = toCurrency,
-            hint = "Currency"
+            hint = stringResource(R.string.currency)
         ) {
             toCurrency = it
         }

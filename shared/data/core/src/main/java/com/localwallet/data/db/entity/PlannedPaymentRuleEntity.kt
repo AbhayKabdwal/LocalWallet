@@ -48,6 +48,14 @@ data class PlannedPaymentRuleEntity(
     @SerialName("isDeleted")
     val isDeleted: Boolean = false,
 
+    /** Where the money goes; for transfers only. */
+    @SerialName("toAccountId")
+    @Serializable(with = KSerializerUUID::class)
+    val toAccountId: UUID? = null,
+    /** How many times it is paid in all, such as 12 for a one-year instalment; null without an end. */
+    @SerialName("occurrences")
+    val occurrences: Int? = null,
+
     @PrimaryKey
     @SerialName("id")
     @Serializable(with = KSerializerUUID::class)

@@ -83,7 +83,7 @@ class PlannedPaymentReminderWorker @AssistedInject constructor(
                 channel = WalletNotificationChannel.PLANNED_PAYMENT,
                 priority = NotificationCompat.PRIORITY_HIGH,
             )
-            .setContentTitle(payment.title ?: "Payment due today")
+            .setContentTitle(payment.title ?: applicationContext.getString(R.string.payment_due_today))
             .setContentText(
                 applicationContext.getString(R.string.planned_payment_due_today, amount(payment)),
             )

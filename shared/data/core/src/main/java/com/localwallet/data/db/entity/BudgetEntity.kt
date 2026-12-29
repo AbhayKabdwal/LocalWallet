@@ -32,9 +32,15 @@ data class BudgetEntity(
 
     @SerialName("orderId")
     val orderId: Double,
-    /** Unspent money moves to the next month since this day (an epoch day); null when it doesn't. */
+    /** Unspent money moves to the next period since this day (an epoch day); null when it doesn't. */
     @SerialName("rolloverFrom")
     val rolloverFrom: Long? = null,
+    /** Length of a period in days; null for a month. */
+    @SerialName("periodDays")
+    val periodDays: Int? = null,
+    /** A day (an epoch day) on which a period starts; only used with [periodDays]. */
+    @SerialName("periodStart")
+    val periodStart: Long? = null,
     @PrimaryKey
     @SerialName("id")
     @Serializable(with = KSerializerUUID::class)

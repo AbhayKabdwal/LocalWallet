@@ -1,11 +1,15 @@
 package com.localwallet.wallet.domain.deprecated.logic
 
+import com.localwallet.wallet.domain.deprecated.logic.currency.ExchangeRatesLogic
+import com.localwallet.legacy.dueDates
+import com.localwallet.data.db.dao.read.SettingsDao
+import com.localwallet.data.db.dao.read.AccountDao
+import com.localwallet.base.model.TransactionType
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.localwallet.base.time.TimeProvider
-import com.localwallet.legacy.RecurringSchedule
 import kotlinx.coroutines.flow.first
 import com.localwallet.base.legacy.Transaction
 import com.localwallet.data.repository.TransactionRepository
@@ -20,6 +24,9 @@ class PlannedPaymentsGenerator @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val timeProvider: TimeProvider,
     private val dataStore: DataStore<Preferences>,
+    private val exchangeRatesLogic: ExchangeRatesLogic,
+    private val accountDao: AccountDao,
+    private val settingsDao: SettingsDao,
 ) {
     companion object {
         private const val GENERATED_INSTANCES_LIMIT = 72
@@ -47,7 +54,7 @@ class PlannedPaymentsGenerator @Inject constructor(
         val trns = transactionRepository.findAllByRecurringRuleId(recurringRuleId = rule.id)
 
         if (trns.isEmpty()) {
-            generateTransaction(rule, rule.startDate!!)
+            generateTransaction(rule, rule.startDate!!, receivedAmount(rule))
         }
     }
 
@@ -63,7 +70,8 @@ class PlannedPaymentsGenerator @Inject constructor(
             .drop(alreadyHappened)
             .take(GENERATED_INSTANCES_LIMIT)
             .toList()
-        dueDates.forEach { generateTransaction(rule = rule, dueDate = it) }
+        val received = receivedAmount(rule)
+        dueDates.forEach { generateTransaction(rule = rule, dueDate = it, received = received) }
         saveGeneratedUntil(rule, dueDates.lastOrNull())
 
         topUp(rule)
@@ -94,16 +102,12 @@ class PlannedPaymentsGenerator @Inject constructor(
             .filter { it.isAfter(after) }
             .take(room.coerceAtLeast(0))
             .toList()
-        dueDates.forEach { generateTransaction(rule = rule, dueDate = it) }
+        val received = receivedAmount(rule)
+        dueDates.forEach { generateTransaction(rule = rule, dueDate = it, received = received) }
         saveGeneratedUntil(rule, dueDates.lastOrNull())
     }
 
-    private fun PlannedPaymentRule.schedule(): Sequence<Instant> = RecurringSchedule(
-        start = startDate!!,
-        intervalN = intervalN!!,
-        intervalType = intervalType!!,
-        zone = timeProvider.getZoneId(),
-    ).occurrences()
+    private fun PlannedPaymentRule.schedule(): Sequence<Instant> = dueDates(timeProvider.getZoneId())
 
     private fun generatedUntilKey(rule: PlannedPaymentRule) =
         longPreferencesKey("recurring_generated_until_${rule.id}")
@@ -116,7 +120,24 @@ class PlannedPaymentsGenerator @Inject constructor(
         dataStore.edit { it[generatedUntilKey(rule)] = dueDate.toEpochMilli() }
     }
 
-    private suspend fun generateTransaction(rule: PlannedPaymentRule, dueDate: Instant) {
+    /** What arrives in the other account: a transfer between currencies is converted at today's rate. */
+    private suspend fun receivedAmount(rule: PlannedPaymentRule): Double {
+        val toAccountId = rule.toAccountId ?: return rule.amount
+        if (rule.type != TransactionType.TRANSFER) return rule.amount
+        val base = settingsDao.findFirst().currency
+        return exchangeRatesLogic.convertAmount(
+            baseCurrency = base,
+            amount = rule.amount,
+            fromCurrency = accountDao.findById(rule.accountId)?.currency ?: base,
+            toCurrency = accountDao.findById(toAccountId)?.currency ?: base,
+        )
+    }
+
+    private suspend fun generateTransaction(
+        rule: PlannedPaymentRule,
+        dueDate: Instant,
+        received: Double,
+    ) {
         Transaction(
             type = rule.type,
             accountId = rule.accountId,
@@ -127,7 +148,8 @@ class PlannedPaymentsGenerator @Inject constructor(
             description = rule.description,
             dueDate = dueDate,
             dateTime = null,
-            toAccountId = null,
+            toAccountId = rule.toAccountId.takeIf { rule.type == TransactionType.TRANSFER },
+            toAmount = received.toBigDecimal(),
             isSynced = false
         ).toDomain(transactionMapper)?.let {
             transactionRepository.save(it)

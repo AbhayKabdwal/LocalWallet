@@ -1,5 +1,7 @@
 package com.localwallet.disclaimer.composables
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,7 +14,7 @@ fun AcceptTermsText(
 ) {
     Text(
         modifier = modifier,
-        text = "Please read and agree to the following terms before using the app:",
+        text = stringResource(R.string.please_read_and_agree_to_the),
         style = MaterialTheme.typography.bodyLarge,
         fontWeight = FontWeight.Bold,
     )

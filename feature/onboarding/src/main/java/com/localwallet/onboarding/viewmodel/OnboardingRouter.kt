@@ -5,7 +5,6 @@ import com.localwallet.data.db.dao.read.AccountDao
 import com.localwallet.legacy.LogoutLogic
 import com.localwallet.base.legacy.SharedPrefs
 import com.localwallet.data.model.Category
-import com.localwallet.data.model.primitive.AssetCode
 import com.localwallet.data.repository.CategoryRepository
 import com.localwallet.legacy.data.model.AccountBalance
 import com.localwallet.legacy.utils.OpResult
@@ -93,6 +92,12 @@ class OnboardingRouter(
                     true
                 }
 
+                OnboardingState.BANK_ALERTS -> {
+                    // The wallet is set up by now, so there is nothing to go back to.
+                    viewModelScope.launch { bankAlertsNext() }
+                    true
+                }
+
                 null -> {
                     // do nothing, consume back
                     true
@@ -167,7 +172,7 @@ class OnboardingRouter(
         )
 
         if (isLogin()) {
-            completeOnboarding(baseCurrency = baseCurrency)
+            routeToBankAlerts()
         }
     }
     // ------------------------------------- Step 3 -------------------------------------------------
@@ -187,18 +192,30 @@ class OnboardingRouter(
     // ------------------------------------- Step 4 -------------------------------------------------
 
     // ------------------------------------- Step 5 - Categories ------------------------------------
-    suspend fun categoriesNext(baseCurrency: WalletCurrency?) {
-        completeOnboarding(baseCurrency = baseCurrency)
+    suspend fun categoriesNext() {
+        routeToBankAlerts()
     }
 
-    suspend fun categoriesSkip(baseCurrency: WalletCurrency?) {
-        completeOnboarding(baseCurrency = baseCurrency)
+    suspend fun categoriesSkip() {
+        routeToBankAlerts()
 
         ioThread {
             preloadDataLogic.preloadCategories()
         }
     }
     // ------------------------------------- Step 5 -------------------------------------------------
+
+    // ------------------------------------- Step 6 - Bank alerts -----------------------------------
+    suspend fun bankAlertsNext() {
+        completeOnboarding()
+    }
+
+    private fun routeToBankAlerts() {
+        // Everything needed is in place. Whoever closes the app here isn't asked again.
+        sharedPrefs.putBoolean(SharedPrefs.ONBOARDING_COMPLETED, true)
+        state.value = OnboardingState.BANK_ALERTS
+    }
+    // ------------------------------------- Step 6 -------------------------------------------------
 
     // -------------------------------------- Routes ------------------------------------------------
     private suspend fun routeToAccounts(
@@ -221,9 +238,7 @@ class OnboardingRouter(
         state.value = OnboardingState.CATEGORIES
     }
 
-    private suspend fun completeOnboarding(
-        baseCurrency: WalletCurrency?
-    ) {
+    private suspend fun completeOnboarding() {
         sharedPrefs.putBoolean(SharedPrefs.ONBOARDING_COMPLETED, true)
 
         navigateOutOfOnboarding()

@@ -1,5 +1,9 @@
 package com.localwallet.planned.list
 
+import com.localwallet.design.api.LocalTimeProvider
+import com.localwallet.legacy.lastDueDate
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.pluralStringResource
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,6 +111,8 @@ fun LazyItemScope.PlannedPaymentCard(
             intervalType = plannedPayment.intervalType
         )
 
+        InstalmentText(plannedPayment)
+
         if (plannedPayment.title.isNotNullOrBlank()) {
             Spacer(Modifier.height(8.dp))
 
@@ -141,7 +147,7 @@ private fun PlannedPaymentHeaderRow(
 ) {
     val nav = navigation()
 
-    if (plannedPayment.type != TransactionType.TRANSFER) {
+    Column {
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -208,7 +214,38 @@ private fun PlannedPaymentHeaderRow(
                 }
             }
         }
+
+        if (plannedPayment.type == TransactionType.TRANSFER) {
+            Text(
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                text = stringResource(
+                    R.string.planned_transfer_to,
+                    accounts.find { it.id == plannedPayment.toAccountId }?.name
+                        ?: stringResource(R.string.deleted)
+                ),
+                style = UI.typo.b2.style(
+                    color = UI.colors.pureInverse,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
     }
+}
+
+/** How many payments there are and when it is over; nothing for payments without an end. */
+@Composable
+private fun InstalmentText(plannedPayment: PlannedPaymentRule) {
+    val times = plannedPayment.occurrences ?: return
+    val timeProvider = LocalTimeProvider.current
+    val last = remember(plannedPayment) {
+        plannedPayment.lastDueDate(timeProvider.getZoneId())
+    } ?: return
+    val date = with(LocalTimeConverter.current) { last.toLocalDate() }.formatDateOnlyWithYear()
+    Text(
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
+        text = pluralStringResource(R.plurals.planned_payments_until, times, times, date),
+        style = UI.typo.nC.style(color = UI.colors.gray, fontWeight = FontWeight.Medium)
+    )
 }
 
 @Composable

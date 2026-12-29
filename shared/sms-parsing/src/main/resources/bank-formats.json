@@ -1,0 +1,14 @@
+{
+    "localwalletFormats": 1,
+    "formats": [
+        {
+            "name": "Bank of Baroda - UPI payment",
+            "sender": "BOB",
+            "direction": "expense",
+            "currency": "INR",
+            "format": "Rs.{amount} transferred from A/c {account} to:UPI/{ref}. Total Bal:Rs.{balance}CR",
+            "example": "Rs.149.00 transferred from A/c ...1234 to:UPI/533012345678. Total Bal:Rs.5000.00CR. Avlbl Amt:Rs.5000.00(22-11-2025 11:00:00) - Bank of Baroda",
+            "amount": "149.00"
+        }
+    ]
+}

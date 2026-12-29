@@ -15,6 +15,7 @@ import com.localwallet.data.db.entity.TagEntity
 import com.localwallet.data.db.entity.TransactionEntity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 @Keep
 @Serializable
@@ -45,5 +46,8 @@ data class LocalWalletCompleteData(
     @SerialName("savingsGoals")
     val savingsGoals: List<SavingsGoalEntity> = emptyList(),
     @SerialName("categoryRules")
-    val categoryRules: List<CategoryRuleEntity> = emptyList()
+    val categoryRules: List<CategoryRuleEntity> = emptyList(),
+    /** What features outside this module save, by [BackupSection.key]. */
+    @SerialName("sections")
+    val sections: Map<String, JsonElement> = emptyMap(),
 )

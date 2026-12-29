@@ -1,5 +1,6 @@
 package com.localwallet.piechart.action
 
+import com.localwallet.data.model.parentIn
 import androidx.compose.ui.graphics.toArgb
 import com.localwallet.base.legacy.Transaction
 import com.localwallet.base.legacy.stringRes
@@ -156,12 +157,20 @@ class PieChartAct @Inject constructor(
     ): List<CategoryAmount> {
         val trans = transactions()
         val accUsed = accountsUsed()
+        val all = allCategories()
+        // One slice per main category; subcategories are part of theirs.
+        val categories = all.filterNotNull()
+        val mainOf = categories.associate { it.id.value to (it.parentIn(categories) ?: it).id.value }
+        val byMain = trans.map { it.copy(categoryId = mainOf[it.categoryId] ?: it.categoryId) }
 
-        val catAmtList = allCategories thenMap { category ->
+        val catAmtList = suspend {
+            all.filter { it == null || it.parentIn(categories) == null }
+        } thenMap { category ->
             val categoryTransactions = asyncIo {
                 if (addAssociatedTransToCategoryAmt) {
                     trans.filter {
-                        it.type == type && it.categoryId == category?.id?.value
+                        it.type == type &&
+                            (mainOf[it.categoryId] ?: it.categoryId) == category?.id?.value
                     }
                 } else {
                     emptyList()
@@ -170,7 +179,7 @@ class PieChartAct @Inject constructor(
 
             val catIncomeExpense = categoryIncomeWithAccountFiltersAct(
                 LegacyCategoryIncomeWithAccountFiltersAct.Input(
-                    transactions = trans,
+                    transactions = byMain,
                     accountFilterList = accUsed,
                     category = category,
                     baseCurrency = baseCurrency

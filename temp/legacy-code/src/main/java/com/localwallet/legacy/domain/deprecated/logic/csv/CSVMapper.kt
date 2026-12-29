@@ -9,7 +9,8 @@ class CSVMapper @Inject constructor() {
 
     @ExperimentalStdlibApi
     fun mapping(type: ImportType, headerRow: String?) = when (type) {
-        ImportType.LOCAL_WALLET -> {
+        // This app began as Ivy Wallet and still writes the same CSV.
+        ImportType.LOCAL_WALLET, ImportType.IVY_WALLET -> {
             if (headerRow?.contains("Currency") == true) {
                 walletMappingV2()
             } else {

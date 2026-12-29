@@ -1,8 +1,10 @@
 LocalWallet tracks your spending without sending it anywhere. It has no account, no ads and no analytics, and it does not even ask for internet access.
 
 <b>Track your money</b>
-* Accounts in several currencies, categories, budgets, loans and savings goals
-* Planned and repeating payments, on a bill calendar
+* Accounts in several currencies, categories and subcategories, loans and savings goals
+* Monthly, weekly or custom budgets
+* Credit cards with limit, amount owed and due date
+* Planned and repeating payments, instalments included, on a bill calendar
 * Split a payment, mark it refunded, or note who owes you a share
 * Rules that pick the category for you
 
@@ -18,6 +20,7 @@ LocalWallet tracks your spending without sending it anywhere. It has no account,
 
 <b>Yours to keep</b>
 * Automatic backups encrypted with your password, to any folder or cloud app
+* Opens Ivy Wallet backups
 * CSV import and export, also from Money Manager, Wallet by BudgetBakers, Spendee and Monefy
 * App lock, home screen widgets and ten themes
 

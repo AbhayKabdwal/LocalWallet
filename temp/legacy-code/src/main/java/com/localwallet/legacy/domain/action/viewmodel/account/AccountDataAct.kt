@@ -1,5 +1,6 @@
 package com.localwallet.wallet.domain.action.viewmodel.account
 
+import com.localwallet.legacy.money.CreditCardStatusUseCase
 import arrow.core.toOption
 import com.localwallet.frp.action.FPAction
 import com.localwallet.frp.action.thenMap
@@ -17,7 +18,8 @@ import javax.inject.Inject
 class AccountDataAct @Inject constructor(
     private val exchangeAct: ExchangeAct,
     private val calcAccBalanceAct: CalcAccBalanceAct,
-    private val calcAccIncomeExpenseAct: CalcAccIncomeExpenseAct
+    private val calcAccIncomeExpenseAct: CalcAccIncomeExpenseAct,
+    private val creditCardStatus: CreditCardStatusUseCase,
 ) : FPAction<AccountDataAct.Input, ImmutableList<com.localwallet.legacy.data.model.AccountData>>() {
 
     override suspend fun Input.compose(): suspend () -> ImmutableList<com.localwallet.legacy.data.model.AccountData> = suspend {
@@ -57,6 +59,7 @@ class AccountDataAct @Inject constructor(
             balanceBaseCurrency = balanceBaseCurrency?.toDouble(),
             monthlyIncome = incomeExpensePair.income.toDouble(),
             monthlyExpenses = incomeExpensePair.expense.toDouble(),
+            card = creditCardStatus(acc),
         )
     } then {
         it.toImmutableList()

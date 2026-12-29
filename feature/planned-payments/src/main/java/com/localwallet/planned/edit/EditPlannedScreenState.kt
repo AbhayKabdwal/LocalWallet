@@ -24,6 +24,10 @@ data class EditPlannedScreenState(
     val categories: ImmutableList<Category>,
     val accounts: ImmutableList<Account>,
     val account: Account?,
+    /** For transfers only. */
+    val toAccount: Account?,
+    /** Number of payments in all; null without an end. */
+    val occurrences: Int?,
     val category: Category?,
     val amount: Double,
     val categoryModalVisible: Boolean,

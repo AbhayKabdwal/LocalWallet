@@ -1,5 +1,7 @@
 package com.localwallet.reports.analysis
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,31 +40,31 @@ fun SpendingInsightsCard(
     if (!insights.hasAnything) return
 
     ReportCard(
-        title = "How you used your money",
+        title = stringResource(R.string.how_you_used_your_money),
         summary = insights.summary(currency),
         modifier = modifier,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Stat(
                 modifier = Modifier.weight(1f),
-                label = "Per day",
+                label = stringResource(R.string.per_day),
                 value = insights.dailyAverageSpend.format(currency),
             )
             Stat(
                 modifier = Modifier.weight(1f),
-                label = "Average expense",
+                label = stringResource(R.string.average_expense),
                 value = insights.averageExpense.format(currency),
             )
             Stat(
                 modifier = Modifier.weight(1f),
-                label = "Expenses",
+                label = stringResource(R.string.expenses),
                 value = insights.expenseCount.toString(),
             )
         }
 
         insights.largestExpense?.let { largest ->
             Spacer(Modifier.height(12.dp))
-            Muted("Biggest expense: ${largest.title}, ${money(largest.amount, currency)}")
+            Muted(stringResource(R.string.insights_biggest, largest.title, money(largest.amount, currency)))
         }
 
         if (insights.topCategories.isNotEmpty()) {
@@ -78,22 +80,26 @@ fun SpendingInsightsCard(
         if (insights.uncategorisedShare >= UNCATEGORISED_NAG) {
             Spacer(Modifier.height(12.dp))
             Muted(
-                "${percent(insights.uncategorisedShare)}% of this has no category. " +
-                    "Add categories to see where it went.",
+                stringResource(R.string.insights_uncategorised, percent(insights.uncategorisedShare)),
             )
         }
     }
 }
 
+@Composable
 private fun SpendingInsights.summary(currency: String): String {
     val rate = savingsRate
     return when {
-        rate == null -> "There's no income in this period to compare your spending with."
+        rate == null -> stringResource(R.string.insights_no_income)
         rate >= 0 ->
-            "You kept ${percent(rate)}% of your income: " +
-                "${money(incomeTotal - expenseTotal, currency)} of ${money(incomeTotal, currency)}."
+            stringResource(
+                R.string.insights_kept,
+                percent(rate),
+                money(incomeTotal - expenseTotal, currency),
+                money(incomeTotal, currency),
+            )
 
-        else -> "You spent ${money(expenseTotal - incomeTotal, currency)} more than came in."
+        else -> stringResource(R.string.insights_overspent, money(expenseTotal - incomeTotal, currency))
     }
 }
 

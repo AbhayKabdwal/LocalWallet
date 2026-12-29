@@ -1,5 +1,7 @@
 package com.localwallet.exchangerates
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,8 +75,10 @@ private fun BoxWithConstraintsScope.UI(
         SpacerVer(height = 16.dp)
         SearchField(onSearch = { onEvent(RatesEvent.Search(it)) })
         SpacerVer(height = 4.dp)
+        val manual = stringResource(R.string.rates_manual)
+        val automatic = stringResource(R.string.rates_automatic)
         LazyColumn {
-            ratesSection(text = "Manual")
+            ratesSection(text = manual)
             items(items = state.manual) { rate ->
                 SpacerVer(height = 4.dp)
                 RateItem(
@@ -83,7 +87,7 @@ private fun BoxWithConstraintsScope.UI(
                     onClick = { onRateClick(rate) }
                 )
             }
-            ratesSection(text = "Automatic")
+            ratesSection(text = automatic)
             items(items = state.automatic) { rate ->
                 SpacerVer(height = 4.dp)
                 RateItem(
@@ -176,7 +180,7 @@ private fun SearchField(
 
     SearchInput(
         searchQueryTextFieldValue = searchQueryTextFieldValue,
-        hint = "Search currency",
+        hint = stringResource(R.string.search_rates),
         focus = false,
         showClearIcon = searchQueryTextFieldValue.text.isNotEmpty(),
         onSetSearchQueryTextField = {

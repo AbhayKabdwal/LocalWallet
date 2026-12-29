@@ -29,6 +29,11 @@ data class CategoryEntity(
     @SerialName("isDeleted")
     val isDeleted: Boolean = false,
 
+    /** The category this one belongs to; null for a main category. */
+    @SerialName("parentId")
+    @Serializable(with = KSerializerUUID::class)
+    val parentId: UUID? = null,
+
     @PrimaryKey
     @SerialName("id")
     @Serializable(with = KSerializerUUID::class)

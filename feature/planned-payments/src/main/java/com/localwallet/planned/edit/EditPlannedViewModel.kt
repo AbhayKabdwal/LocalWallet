@@ -67,6 +67,8 @@ class EditPlannedViewModel @Inject constructor(
     private var initialTitle by mutableStateOf<String?>(null)
     private var description by mutableStateOf<String?>(null)
     private var account by mutableStateOf<Account?>(null)
+    private var toAccount by mutableStateOf<Account?>(null)
+    private var occurrences by mutableStateOf<Int?>(null)
     private var category by mutableStateOf<Category?>(null)
     private var amount by mutableDoubleStateOf(0.0)
     private var currency by mutableStateOf("")
@@ -96,6 +98,8 @@ class EditPlannedViewModel @Inject constructor(
             intervalN = getIntervalN(),
             oneTime = getOneTime(),
             account = getAccount(),
+            toAccount = toAccount,
+            occurrences = occurrences,
             category = getCategory(),
             amount = getAmount(),
             initialTitle = getInitialTitle(),
@@ -230,10 +234,17 @@ class EditPlannedViewModel @Inject constructor(
             is EditPlannedScreenEvent.OnCreateAccount -> createAccount(event.data)
             is EditPlannedScreenEvent.OnCreateCategory -> createCategory(event.data)
             is EditPlannedScreenEvent.OnAccountChanged -> updateAccount(event.newAccount)
+            is EditPlannedScreenEvent.OnToAccountChanged -> updateToAccount(event.newAccount)
             is EditPlannedScreenEvent.OnAmountChanged -> updateAmount(event.newAmount)
             is EditPlannedScreenEvent.OnTitleChanged -> updateTitle(event.newTitle)
             is EditPlannedScreenEvent.OnRuleChanged ->
-                updateRule(event.startDate, event.oneTime, event.intervalN, event.intervalType)
+                updateRule(
+                    event.startDate,
+                    event.oneTime,
+                    event.intervalN,
+                    event.intervalType,
+                    event.occurrences
+                )
 
             is EditPlannedScreenEvent.OnCategoryChanged -> updateCategory(event.newCategory)
             is EditPlannedScreenEvent.OnEditCategory -> editCategory(event.updatedCategory)
@@ -309,6 +320,9 @@ class EditPlannedViewModel @Inject constructor(
         description = rule.description
         val selectedAccount = ioThread { accountDao.findById(rule.accountId)!!.toLegacyDomain() }
         account = selectedAccount
+        toAccount = accounts.find { it.id == rule.toAccountId }
+        if (rule.type == TransactionType.TRANSFER) keepAccountsDifferent()
+        occurrences = rule.occurrences
         category = rule.categoryId?.let {
             ioThread { categoryRepository.findById(CategoryId(it)) }
         }
@@ -327,14 +341,17 @@ class EditPlannedViewModel @Inject constructor(
         startDate: LocalDateTime,
         oneTime: Boolean,
         intervalN: Int?,
-        intervalType: IntervalType?
+        intervalType: IntervalType?,
+        occurrences: Int?
     ) {
         loadedRule = loadedRule().copy(
             startDate = with(timeConverter) { startDate.toUTC() },
             intervalN = intervalN,
             intervalType = intervalType,
-            oneTime = oneTime
+            oneTime = oneTime,
+            occurrences = occurrences
         )
+        this@EditPlannedViewModel.occurrences = occurrences
         this@EditPlannedViewModel.startDate = startDate
         this@EditPlannedViewModel.intervalN = intervalN
         this@EditPlannedViewModel.intervalType = intervalType
@@ -379,11 +396,32 @@ class EditPlannedViewModel @Inject constructor(
         saveIfEditMode()
     }
 
+    /** A transfer needs two accounts, so there is always another one selected. */
+    private fun keepAccountsDifferent(previous: Account? = null) {
+        if (toAccount == null || toAccount?.id == account?.id) {
+            toAccount = previous?.takeIf { it.id != account?.id }
+                ?: accounts.firstOrNull { it.id != account?.id }
+        }
+    }
+
+    private fun updateToAccount(newAccount: Account) {
+        val previous = toAccount
+        toAccount = newAccount
+        if (newAccount.id == account?.id) {
+            // Picking the account the money comes from swaps the two.
+            (previous ?: accounts.firstOrNull { it.id != newAccount.id })?.let(::updateAccount)
+        } else {
+            saveIfEditMode()
+        }
+    }
+
     private fun updateAccount(newAccount: Account) {
+        val previous = account
         loadedRule = loadedRule().copy(
             accountId = newAccount.id
         )
         this@EditPlannedViewModel.account = newAccount
+        if (transactionType == TransactionType.TRANSFER) keepAccountsDifferent(previous)
 
         viewModelScope.launch {
             updateCurrency(account = newAccount)
@@ -397,6 +435,7 @@ class EditPlannedViewModel @Inject constructor(
             type = newTransactionType
         )
         this@EditPlannedViewModel.transactionType = newTransactionType
+        if (newTransactionType == TransactionType.TRANSFER) keepAccountsDifferent()
 
         saveIfEditMode()
     }
@@ -421,7 +460,10 @@ class EditPlannedViewModel @Inject constructor(
                             ?: error("no startDate"),
                         intervalN = intervalN ?: error("no intervalN"),
                         intervalType = intervalType ?: error("no intervalType"),
+                        occurrences = occurrences.takeUnless { oneTime },
                         categoryId = category?.id?.value,
+                        toAccountId = toAccount?.id
+                            .takeIf { transactionType == TransactionType.TRANSFER },
                         accountId = account?.id ?: error("no accountId"),
                         title = title?.trim(),
                         description = description?.trim(),
@@ -444,7 +486,9 @@ class EditPlannedViewModel @Inject constructor(
     }
 
     private fun validate(): Boolean {
-        if (transactionType == TransactionType.TRANSFER) {
+        if (transactionType == TransactionType.TRANSFER &&
+            (toAccount == null || toAccount?.id == account?.id)
+        ) {
             return false
         }
 
@@ -513,6 +557,8 @@ class EditPlannedViewModel @Inject constructor(
         initialTitle = null
         description = null
         category = null
+        toAccount = null
+        occurrences = null
     }
 
     private fun loadedRule() = loadedRule ?: error("Loaded transaction is null")

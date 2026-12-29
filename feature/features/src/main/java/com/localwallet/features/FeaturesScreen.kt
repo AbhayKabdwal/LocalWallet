@@ -1,5 +1,7 @@
 package com.localwallet.features
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,8 +87,8 @@ private fun BackButton(
         }
     ) {
         Icon(
-            imageVector = Icons.Filled.ArrowBack,
-            contentDescription = "Back"
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.back)
         )
     }
 }
@@ -97,7 +99,7 @@ private fun Title(
 ) {
     Text(
         modifier = modifier,
-        text = "Features",
+        text = stringResource(R.string.features),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )

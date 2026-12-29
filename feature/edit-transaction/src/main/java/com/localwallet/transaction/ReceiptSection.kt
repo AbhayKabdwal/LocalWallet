@@ -1,5 +1,6 @@
 package com.localwallet.transaction
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,7 +82,7 @@ fun ReceiptSection(
     if (attachmentUrl.isNullOrBlank() || !File(attachmentUrl).exists()) {
         AddPrimaryAttributeButton(
             icon = R.drawable.ic_add_attachment,
-            text = stringResourceOrFallback(),
+            text = stringResource(R.string.add_receipt),
             onClick = ::pick,
         )
     } else {
@@ -116,7 +117,7 @@ private fun ReceiptPreview(
             .padding(horizontal = 24.dp),
     ) {
         Text(
-            text = "Receipt",
+            text = stringResource(R.string.receipt),
             style = UI.typo.b2.style(
                 color = UI.colors.pureInverse,
                 fontWeight = FontWeight.Bold,
@@ -125,7 +126,7 @@ private fun ReceiptPreview(
         Spacer(Modifier.width(8.dp))
         AsyncImage(
             model = File(path),
-            contentDescription = "Attached receipt",
+            contentDescription = stringResource(R.string.attached_receipt),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -139,8 +140,8 @@ private fun ReceiptPreview(
             modifier = Modifier.padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            TextAction(text = "Replace", onClick = onReplace)
-            TextAction(text = "Remove", onClick = onRemove)
+            TextAction(text = stringResource(R.string.replace), onClick = onReplace)
+            TextAction(text = stringResource(R.string.remove), onClick = onRemove)
         }
     }
 }
@@ -175,19 +176,13 @@ private fun ReceiptFullScreen(path: String, onDismiss: () -> Unit) {
         ) {
             AsyncImage(
                 model = File(path),
-                contentDescription = "Attached receipt",
+                contentDescription = stringResource(R.string.attached_receipt),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
-
-// The string catalog may not carry this key on every build variant, so the
-// label is inlined rather than risking a missing-resource crash. Kept as a
-// function so it reads like the rest of the screen's text.
-@Composable
-private fun stringResourceOrFallback(): String = "Add receipt"
 
 private const val DEFAULT_RECEIPT_ASPECT = 1.4f
 private const val RECEIPTS_DIR = "receipts"

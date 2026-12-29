@@ -8,4 +8,6 @@ data class CreateBudgetData(
     val categoryIdsSerialized: String,
     val accountIdsSerialized: String,
     val rolloverFrom: LocalDate? = null,
+    val periodDays: Int? = null,
+    val periodStart: LocalDate? = null,
 )

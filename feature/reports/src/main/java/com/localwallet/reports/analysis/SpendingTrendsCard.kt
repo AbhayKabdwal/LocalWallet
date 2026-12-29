@@ -1,5 +1,7 @@
 package com.localwallet.reports.analysis
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +35,7 @@ fun SpendingTrendsCard(
     if (!trends.hasAnything) return
 
     ReportCard(
-        title = "What changed",
+        title = stringResource(R.string.what_changed),
         summary = trends.summary(currency),
         modifier = modifier,
     ) {
@@ -43,18 +45,17 @@ fun SpendingTrendsCard(
     }
 }
 
+@Composable
 private fun SpendingTrends.summary(currency: String): String {
     val change = percentChange?.let(::percent) ?: 0
     return when {
         change > 0 ->
-            "You spent $change% more in the last $windowDays days than in the $windowDays before: " +
-                "${money(delta, currency)} extra."
+            stringResource(R.string.trends_more, change, windowDays, money(delta, currency))
 
         change < 0 ->
-            "You spent ${-change}% less in the last $windowDays days than in the $windowDays before: " +
-                "${money(-delta, currency)} less."
+            stringResource(R.string.trends_less, -change, windowDays, money(-delta, currency))
 
-        else -> "You spent about the same in the last $windowDays days as in the $windowDays before."
+        else -> stringResource(R.string.trends_same, windowDays)
     }
 }
 
@@ -67,7 +68,7 @@ private fun MoverRow(mover: CategoryTrend, currency: String) {
         Spacer(Modifier.width(8.dp))
         // Spending more is the bad direction, the opposite of a balance.
         Strong(
-            text = mover.percentChange?.let { "%+d%%".format(percent(it)) } ?: "New",
+            text = mover.percentChange?.let { "%+d%%".format(percent(it)) } ?: stringResource(R.string.trends_new),
             color = if (mover.increased) Red else Green,
         )
     }

@@ -6,6 +6,7 @@ import arrow.core.raise.ensure
 import com.localwallet.data.db.entity.AccountEntity
 import com.localwallet.data.model.Account
 import com.localwallet.data.model.AccountId
+import com.localwallet.data.model.CreditCard
 import com.localwallet.data.model.primitive.AssetCode
 import com.localwallet.data.model.primitive.ColorInt
 import com.localwallet.data.model.primitive.IconAsset
@@ -28,6 +29,7 @@ class AccountMapper @Inject constructor(
             icon = icon?.let(IconAsset::from)?.getOrNull(),
             includeInBalance = includeInBalance,
             orderNum = orderNum,
+            card = creditLimit?.takeIf { it > 0.0 }?.let { CreditCard(it, statementDay, dueDay) },
         )
     }
 
@@ -40,6 +42,9 @@ class AccountMapper @Inject constructor(
             orderNum = orderNum,
             includeInBalance = includeInBalance,
             id = id.value,
+            creditLimit = card?.limit,
+            statementDay = card?.statementDay,
+            dueDay = card?.dueDay,
             isSynced = true, // TODO: Delete this
         )
     }

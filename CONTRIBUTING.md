@@ -1,7 +1,7 @@
 # Contributing to LocalWallet
 
-Thanks for helping. Bank message formats are the easiest place to start: add a rule and a test
-case, as described in the [README](README.md#contributing).
+Thanks for helping. Bank message formats are the easiest place to start: see
+[Adding your bank](docs/Bank-Formats.md). It takes no Kotlin.
 
 **Never commit a real bank message.** Replace account numbers, names and merchants first.
 

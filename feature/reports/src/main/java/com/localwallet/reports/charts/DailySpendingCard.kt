@@ -1,5 +1,7 @@
 package com.localwallet.reports.charts
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import com.localwallet.legacy.ui.component.MonthGrid
 import com.localwallet.legacy.ui.component.MonthArrow
 import androidx.compose.foundation.background
@@ -50,7 +52,7 @@ internal fun DailySpendingCard(daily: DailySpending, currency: String) {
         selected = minOf(target.atEndOfMonth(), daily.today)
     }
 
-    ReportCard(title = "Day by day") {
+    ReportCard(title = stringResource(R.string.day_by_day)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Strong(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()).format(month))
@@ -61,12 +63,12 @@ internal fun DailySpendingCard(daily: DailySpending, currency: String) {
             }
             MonthArrow(
                 pointsLeft = true,
-                label = "Previous month",
+                label = stringResource(R.string.previous_month),
                 enabled = month > YearMonth.from(daily.firstDate),
             ) { show(month.minusMonths(1)) }
             MonthArrow(
                 pointsLeft = false,
-                label = "Next month",
+                label = stringResource(R.string.next_month),
                 enabled = month < YearMonth.from(daily.today),
             ) { show(month.plusMonths(1)) }
         }
@@ -125,7 +127,7 @@ private fun ShadeLegend() {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Muted("Nothing spent")
+        Muted(stringResource(R.string.days_nothing_spent))
         Spacer(Modifier.width(8.dp))
         (0..DailySpending.LEVELS).forEach { level ->
             Box(
@@ -136,7 +138,7 @@ private fun ShadeLegend() {
             Spacer(Modifier.width(2.dp))
         }
         Spacer(Modifier.width(6.dp))
-        Muted("Your most expensive days")
+        Muted(stringResource(R.string.days_most_expensive))
     }
 }
 

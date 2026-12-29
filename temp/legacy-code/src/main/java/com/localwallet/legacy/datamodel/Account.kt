@@ -6,6 +6,7 @@ import arrow.core.raise.either
 import com.localwallet.data.db.entity.AccountEntity
 import com.localwallet.data.model.Account
 import com.localwallet.data.model.AccountId
+import com.localwallet.data.model.CreditCard
 import com.localwallet.data.model.primitive.AssetCode
 import com.localwallet.data.model.primitive.ColorInt
 import com.localwallet.data.model.primitive.IconAsset
@@ -23,6 +24,7 @@ data class Account(
     val icon: String? = null,
     val orderNum: Double = 0.0,
     val includeInBalance: Boolean = true,
+    val card: CreditCard? = null,
 
     val isSynced: Boolean = false,
     val isDeleted: Boolean = false,
@@ -38,7 +40,10 @@ data class Account(
         includeInBalance = includeInBalance,
         isSynced = isSynced,
         isDeleted = isDeleted,
-        id = id
+        id = id,
+        creditLimit = card?.limit,
+        statementDay = card?.statementDay,
+        dueDay = card?.dueDay,
     )
 
     @Suppress("DataClassFunctions")
@@ -55,6 +60,7 @@ data class Account(
                 icon = icon?.let(IconAsset::from)?.getOrNull(),
                 includeInBalance = includeInBalance,
                 orderNum = orderNum,
+                card = card,
             )
         }
     }

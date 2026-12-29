@@ -7,7 +7,8 @@ data class CategoryData(
     val category: Category,
     val monthlyBalance: Double,
     val monthlyExpenses: Double,
-    val monthlyIncome: Double
+    val monthlyIncome: Double,
+    val isSubcategory: Boolean = false
 ) : Reorderable {
     override fun getItemOrderNum() = category.orderNum
 

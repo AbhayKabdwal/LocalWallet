@@ -34,10 +34,12 @@ import com.localwallet.data.file.ReceiptStore
 import com.localwallet.data.repository.AccountRepository
 import com.localwallet.data.repository.mapper.AccountMapper
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import timber.log.Timber
 import java.io.BufferedInputStream
 import java.io.File
@@ -78,6 +80,7 @@ class BackupDataUseCase @Inject constructor(
     private val categoryRuleDao: CategoryRuleDao,
     private val categoryRuleWriter: WriteCategoryRuleDao,
     private val receiptStore: ReceiptStore,
+    private val sections: Set<@JvmSuppressWildcards BackupSection>,
 ) {
     /** Saves a full backup, encrypted when a [password] is given. */
     suspend fun exportToFile(
@@ -141,10 +144,30 @@ class BackupDataUseCase @Inject constructor(
                 tags = tags.await(),
                 tagAssociations = tagAssociations.await(),
                 savingsGoals = savingsGoals.await(),
-                categoryRules = categoryRules.await()
+                categoryRules = categoryRules.await(),
+                sections = exportSections(),
             )
 
             json.encodeToString(completeData)
+        }
+    }
+
+    private suspend fun exportSections(): Map<String, JsonElement> = sections
+        .sortedBy { it.key }
+        .mapNotNull { section -> section.export()?.let { section.key to it } }
+        .toMap()
+
+    /** Comes last and on its own: a section that can't be read must not cost the user their transactions. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun restoreSections(data: Map<String, JsonElement>) {
+        sections.forEach { section ->
+            try {
+                data[section.key]?.let { section.restore(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Could not restore the ${section.key} section")
+            }
         }
     }
 
@@ -341,6 +364,7 @@ class BackupDataUseCase @Inject constructor(
             tagAssociations.await()
             savingsGoals.await()
             categoryRules.await()
+            restoreSections(completeData.sections)
 
             onProgress(0.9)
         }

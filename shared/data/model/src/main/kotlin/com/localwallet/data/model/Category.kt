@@ -16,4 +16,6 @@ data class Category(
     val color: ColorInt,
     val icon: IconAsset?,
     override val orderNum: Double,
+    /** The category this one belongs to; null for a main category. */
+    val parentId: CategoryId? = null,
 ) : Identifiable<CategoryId>, Reorderable

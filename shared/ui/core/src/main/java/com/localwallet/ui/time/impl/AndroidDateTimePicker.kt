@@ -1,5 +1,7 @@
 package com.localwallet.ui.time.impl
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -133,7 +135,7 @@ class AndroidDateTimePicker @Inject constructor(
             modifier = modifier,
             onClick = onClick
         ) {
-            Text(text = "Select")
+            Text(text = stringResource(R.string.select))
         }
     }
 

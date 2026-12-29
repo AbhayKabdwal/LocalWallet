@@ -1,5 +1,7 @@
 package com.localwallet.home.savings
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,21 +62,20 @@ fun ColumnScope.SavingsGoalsSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Savings goals",
+            text = stringResource(R.string.savings_goals),
             style = UI.typo.b1.style(
                 color = UI.colors.pureInverse,
                 fontWeight = FontWeight.ExtraBold,
             ),
         )
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = { adding = true }) { Text("Add") }
+        TextButton(onClick = { adding = true }) { Text(stringResource(R.string.add)) }
     }
 
     if (state.goals.isEmpty()) {
         Text(
             modifier = Modifier.padding(horizontal = 24.dp),
-            text = "Nothing yet. Add what you are saving up for - a phone, a " +
-                "monitor - and track them separately.",
+            text = stringResource(R.string.nothing_yet_add_what_you_are),
             style = UI.typo.c.style(color = Gray),
         )
     }
@@ -89,7 +90,7 @@ fun ColumnScope.SavingsGoalsSection(
 
     if (adding) {
         GoalDialog(
-            title = "New savings goal",
+            title = stringResource(R.string.new_savings_goal),
             initialName = "",
             initialTarget = "",
             initialSaved = "",
@@ -104,7 +105,7 @@ fun ColumnScope.SavingsGoalsSection(
 
     editing?.let { goal ->
         GoalDialog(
-            title = "Edit goal",
+            title = stringResource(R.string.edit_goal),
             initialName = goal.name,
             initialTarget = goal.target.toString(),
             initialSaved = goal.saved.toString(),
@@ -180,8 +181,12 @@ private fun GoalRow(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "${goal.saved.format(goal.currency)} of " +
-                    "${goal.target.format(goal.currency)} ${goal.currency}",
+                text = stringResource(
+                    R.string.of,
+                    goal.saved.format(goal.currency),
+                    goal.target.format(goal.currency),
+                    goal.currency,
+                ),
                 style = UI.typo.c.style(color = Gray),
                 modifier = Modifier.weight(1f),
             )
@@ -196,9 +201,9 @@ private fun GoalRow(
         }
 
         Row {
-            TextButton(onClick = onTopUp) { Text("Put money aside") }
+            TextButton(onClick = onTopUp) { Text(stringResource(R.string.put_money_aside)) }
             Spacer(Modifier.width(4.dp))
-            TextButton(onClick = onEdit) { Text("Edit") }
+            TextButton(onClick = onEdit) { Text(stringResource(R.string.edit)) }
         }
     }
 }
@@ -231,19 +236,19 @@ private fun GoalDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("What are you saving for?") },
+                    label = { Text(stringResource(R.string.what_are_you_saving_for)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = target,
                     onValueChange = { target = it },
-                    label = { Text("Target amount") },
+                    label = { Text(stringResource(R.string.target_amount)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = saved,
                     onValueChange = { saved = it },
-                    label = { Text("Already put aside") },
+                    label = { Text(stringResource(R.string.already_put_aside)) },
                     singleLine = true,
                 )
             }
@@ -257,9 +262,9 @@ private fun GoalDialog(
         dismissButton = {
             Row {
                 onDelete?.let {
-                    TextButton(onClick = it) { Text("Delete") }
+                    TextButton(onClick = it) { Text(stringResource(R.string.delete)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
     )
@@ -276,23 +281,26 @@ private fun ContributeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Put money aside for ${goal.name}") },
+        title = { Text(stringResource(R.string.put_money_aside_for, goal.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "${goal.saved.format(goal.currency)} of " +
-                        "${goal.target.format(goal.currency)} ${goal.currency} so far.",
+                    text = stringResource(
+                        R.string.of_so_far,
+                        goal.saved.format(goal.currency),
+                        goal.target.format(goal.currency),
+                        goal.currency,
+                    ),
                     style = UI.typo.c.style(color = Gray),
                 )
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it },
-                    label = { Text("Amount to add") },
+                    label = { Text(stringResource(R.string.amount_to_add)) },
                     singleLine = true,
                 )
                 Text(
-                    text = "This records what you have set aside. It does not " +
-                        "move money between accounts.",
+                    text = stringResource(R.string.this_records_what_you_have_set),
                     style = UI.typo.c.style(color = Gray),
                 )
             }
@@ -301,10 +309,10 @@ private fun ContributeDialog(
             TextButton(
                 enabled = value != null && value != 0.0,
                 onClick = { onConfirm(value ?: 0.0) },
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.add)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

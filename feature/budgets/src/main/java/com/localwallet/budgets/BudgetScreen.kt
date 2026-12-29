@@ -1,5 +1,7 @@
 package com.localwallet.budgets
 
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
@@ -299,6 +301,16 @@ private fun BudgetItem(
                     color = Gray
                 )
             )
+
+            displayBudget.period?.let { period ->
+                val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                Text(
+                    text = "${format.format(period.start)} – ${format.format(period.endInclusive)}",
+                    style = UI.typo.nC.style(
+                        color = Gray
+                    )
+                )
+            }
 
             if (displayBudget.budget.rolloverFrom != null) {
                 Text(

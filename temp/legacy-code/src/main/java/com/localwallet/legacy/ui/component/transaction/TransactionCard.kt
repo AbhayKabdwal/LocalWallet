@@ -219,7 +219,7 @@ fun TransactionCard(
         if (transaction.dueDate != null && transaction.dateTime == null) {
             // Pay/Get button
             Spacer(Modifier.height(16.dp))
-            val isExpense = transaction.type == TransactionType.EXPENSE
+            val isExpense = transaction.type != TransactionType.INCOME
             Row {
                 WalletButton(
                     modifier = Modifier
@@ -268,7 +268,7 @@ private fun ColumnScope.TransactionTags(tags: ImmutableList<LegacyTag>) {
         item {
             // Tag Text
             Text(
-                text = "Tags:",
+                text = stringResource(R.string.tags_label),
                 style = UI.typo.nC.style(
                     color = UI.colors.gray,
                     fontWeight = FontWeight.Normal

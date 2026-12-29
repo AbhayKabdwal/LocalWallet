@@ -1,5 +1,7 @@
 package com.localwallet.planned.edit
 
+import com.localwallet.wallet.ui.theme.Gray
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -39,6 +41,7 @@ fun RecurringRule(
     intervalType: IntervalType?,
     oneTime: Boolean,
     onShowRecurringRuleModal: () -> Unit,
+    occurrences: Int? = null,
 ) {
     if (
         hasRecurringRule(
@@ -53,6 +56,7 @@ fun RecurringRule(
             intervalN = intervalN,
             intervalType = intervalType,
             oneTime = oneTime,
+            occurrences = occurrences,
             onClick = {
                 onShowRecurringRuleModal()
             }
@@ -82,6 +86,7 @@ private fun RecurringRuleCard(
     intervalN: Int?,
     intervalType: IntervalType?,
     oneTime: Boolean,
+    occurrences: Int?,
     onClick: () -> Unit,
 ) {
     Row(
@@ -120,6 +125,12 @@ private fun RecurringRuleCard(
                         color = Orange
                     )
                 )
+                if (occurrences != null) {
+                    Text(
+                        text = pluralStringResource(R.plurals.planned_payments_in_all, occurrences, occurrences),
+                        style = UI.typo.c.style(fontWeight = FontWeight.Medium, color = Gray)
+                    )
+                }
             }
         }
 
@@ -144,9 +155,9 @@ private fun Preview_Empty() {
             startDate = null,
             intervalN = null,
             intervalType = null,
-            oneTime = true
-        ) {
-        }
+            oneTime = true,
+            onShowRecurringRuleModal = {}
+        )
     }
 }
 
@@ -158,9 +169,9 @@ private fun Preview_Repeat() {
             startDate = timeNowUTC(),
             intervalN = 1,
             intervalType = IntervalType.MONTH,
-            oneTime = false
-        ) {
-        }
+            oneTime = false,
+            onShowRecurringRuleModal = {}
+        )
     }
 }
 
@@ -172,8 +183,8 @@ private fun Preview_OneTime() {
             startDate = timeNowUTC().plusDays(5),
             intervalN = null,
             intervalType = null,
-            oneTime = true
-        ) {
-        }
+            oneTime = true,
+            onShowRecurringRuleModal = {}
+        )
     }
 }

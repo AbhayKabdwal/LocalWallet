@@ -1,6 +1,7 @@
 package com.localwallet.importdata.csvimport.flow
 
 import androidx.compose.runtime.Composable
+import com.localwallet.importdata.csvimport.flow.instructions.IvyWalletSteps
 import com.localwallet.importdata.csvimport.flow.instructions.LocalWalletSteps
 import com.localwallet.importdata.csvimport.flow.instructions.MonefySteps
 import com.localwallet.importdata.csvimport.flow.instructions.MoneyManagerPraseSteps
@@ -18,6 +19,10 @@ fun ImportType.ImportSteps(
                 onUploadClick = onUploadClick
             )
         }
+
+        ImportType.IVY_WALLET -> IvyWalletSteps(
+            onUploadClick = onUploadClick
+        )
 
         ImportType.MONEY_MANAGER -> {
             MoneyManagerPraseSteps(

@@ -1,5 +1,6 @@
 package com.localwallet.categories
 
+import com.localwallet.data.model.fullNameIn
 import kotlin.math.absoluteValue
 import com.localwallet.wallet.ui.theme.Red
 import com.localwallet.legacy.ui.component.IncomeExpensesRow
@@ -215,7 +216,7 @@ private fun BoxWithConstraintsScope.UI(
                 .fillMaxWidth()
                 .padding(end = 24.dp)
                 .padding(vertical = 8.dp),
-            text = item.category.name.value,
+            text = item.category.fullNameIn(state.categories.map { it.category }),
             style = UI.typo.b1.style(
                 color = item.category.color.value.toComposeColor(),
                 fontWeight = FontWeight.Bold
@@ -229,6 +230,7 @@ private fun BoxWithConstraintsScope.UI(
             onEvent(CategoriesScreenEvent.OnCreateCategory(it))
         },
         onEditCategory = { },
+        categories = state.categories.map { it.category },
         dismiss = {
             onEvent(CategoriesScreenEvent.OnCategoryModalVisible(null))
         },
@@ -333,10 +335,10 @@ private fun CategoryCard(
     onLongClick: () -> Unit,
     onClick: () -> Unit
 ) {
-    Spacer(Modifier.height(if (compactModeEnabled) 8.dp else 16.dp))
+    Spacer(Modifier.height(if (compactModeEnabled || categoryData.isSubcategory) 8.dp else 16.dp))
     Column(
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(start = if (categoryData.isSubcategory) 40.dp else 16.dp, end = 16.dp)
             .fillMaxWidth()
             .clip(UI.shapes.r4)
             .background(UI.colors.medium)
@@ -437,7 +439,14 @@ fun BoxWithConstraintsScope.SortModal(
 
         items.forEach {
             SelectTypeButton(
-                text = it.displayName,
+                text = stringResource(
+                    when (it) {
+                        SortOrder.DEFAULT -> R.string.sort_default
+                        SortOrder.BALANCE_AMOUNT -> R.string.sort_balance_amount
+                        SortOrder.EXPENSES -> R.string.sort_expenses
+                        SortOrder.ALPHABETICAL -> R.string.sort_alphabetical
+                    },
+                ),
                 icon = when (it) {
                     SortOrder.DEFAULT -> R.drawable.ic_custom_star_s
                     SortOrder.BALANCE_AMOUNT -> R.drawable.ic_vue_money_coins
@@ -703,7 +712,7 @@ private fun SearchField(
 
     SearchInput(
         searchQueryTextFieldValue = searchQueryTextFieldValue,
-        hint = "Search categories",
+        hint = stringResource(R.string.search_categories),
         focus = false,
         showClearIcon = searchQueryTextFieldValue.text.isNotEmpty(),
         onSetSearchQueryTextField = {
