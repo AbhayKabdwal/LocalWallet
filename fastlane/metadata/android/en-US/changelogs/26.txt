@@ -1,0 +1,3 @@
+- Fixed: swiping back could stop working after a widget, a notification or the quick tile opened the app while it was already open
+- Opening the app from a widget no longer leaves an old form behind the new one
+- The daily reminder no longer opens a second copy of the app

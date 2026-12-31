@@ -34,15 +34,6 @@ class Navigation @Inject constructor() {
     val onBackPressed: () -> Boolean
   )
 
-  @Deprecated("Legacy code. Don't use it, please.")
-  fun lastModalBackHandlerId(): UUID? {
-    return if (modalBackHandling.isEmpty()) {
-      null
-    } else {
-      modalBackHandling.peek().id
-    }
-  }
-
   fun navigateTo(screen: Screen) {
     lastScreen?.let(backStack::push)
     switchScreen(screen)

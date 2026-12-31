@@ -221,38 +221,23 @@ fun AddModalBackHandling(
     val latestAction by rememberUpdatedState(action)
     val nav = navigation()
     DisposableEffect(visible) {
-        if (visible) {
-            val lastModalBackHandlingId = nav.lastModalBackHandlerId()
-
-            if (modalId != null && modalId != lastModalBackHandlingId) {
-                nav.modalBackHandling.push(
-                    Navigation.ModalBackHandler(
-                        id = modalId,
-                        onBackPressed = {
-                            if (visible) {
-                                latestAction()
-                                true
-                            } else {
-                                false
-                            }
-                        }
-                    )
-                )
-            }
+        val handler = if (visible && modalId != null) {
+            Navigation.ModalBackHandler(
+                id = modalId,
+                onBackPressed = {
+                    latestAction()
+                    true
+                }
+            ).also(nav.modalBackHandling::push)
+        } else {
+            null
         }
 
         onDispose {
-            val lastModalBackHandlingId = nav.lastModalBackHandlerId()
-            if (modalId != null && lastModalBackHandlingId == modalId) {
-                removeLastBackHandlerSafe(nav)
-            }
+            // Not always the last one: when a widget or a notification opens the app again, the new
+            // screen can show a dialog before the old one is gone. One left behind blocks "back".
+            handler?.let(nav.modalBackHandling::remove)
         }
-    }
-}
-
-private fun removeLastBackHandlerSafe(nav: Navigation) {
-    if (nav.modalBackHandling.isNotEmpty()) {
-        nav.modalBackHandling.pop()
     }
 }
 

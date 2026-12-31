@@ -144,9 +144,9 @@ class RootViewModel @Inject constructor(
     }
 
     private fun navigateOnboardedUser(intent: Intent) {
+        // Screens can be left from before the app was closed: nothing goes behind the first one.
+        nav.resetBackStack()
         if (!handleSpecialStart(intent)) {
-            // Screens can be left from before the app was closed: nothing goes behind Home.
-            nav.resetBackStack()
             nav.navigateTo(MainScreen)
             transactionReminderLogic.scheduleReminder()
             plannedPaymentReminderLogic.scheduleReminder()

@@ -14,6 +14,11 @@ class ObservableStack<T> {
 
   fun pop(): T = items.removeAt(items.lastIndex)
 
+  /** Takes out this very item, wherever it is. Nothing happens if it is already gone. */
+  fun remove(item: T) {
+    items.removeAll { it === item }
+  }
+
   fun peek(): T = items.last()
 
   fun isEmpty(): Boolean = items.isEmpty()

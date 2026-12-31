@@ -62,7 +62,7 @@ class TransactionReminderWorker @AssistedInject constructor(
                     PendingIntent.getActivity(
                         applicationContext,
                         1,
-                        appStarter.getRootIntent(),
+                        appStarter.defaultStartIntent(),
                         PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_UPDATE_CURRENT
                                 or PendingIntent.FLAG_IMMUTABLE
                     )

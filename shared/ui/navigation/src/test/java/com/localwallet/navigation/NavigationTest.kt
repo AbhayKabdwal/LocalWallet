@@ -34,4 +34,22 @@ class NavigationTest {
         nav.modalBackHandling.push(Navigation.ModalBackHandler(UUID.randomUUID()) { true })
         nav.handlesBack() shouldBe true
     }
+
+    @Test
+    fun `a dialog closed under a newer one does not block back`() {
+        val old = Navigation.ModalBackHandler(UUID.randomUUID()) { true }
+        val new = Navigation.ModalBackHandler(UUID.randomUUID()) { true }
+        nav.navigateTo(MainScreen)
+        nav.navigateTo(SettingsScreen)
+        nav.modalBackHandling.push(old)
+        nav.modalBackHandling.push(new)
+
+        nav.modalBackHandling.remove(old)
+        nav.modalBackHandling.peek() shouldBe new
+        nav.modalBackHandling.remove(new)
+        nav.modalBackHandling.remove(new)
+
+        nav.onBackPressed() shouldBe true
+        nav.currentScreen shouldBe MainScreen
+    }
 }
