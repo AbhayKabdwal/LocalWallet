@@ -54,7 +54,6 @@ import com.localwallet.legacy.utils.onScreenStart
 import com.localwallet.legacy.utils.toLowerCaseLocal
 import com.localwallet.ui.R
 import com.localwallet.wallet.domain.data.WalletCurrency
-import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.GradientBrand
 import com.localwallet.wallet.ui.theme.Brand
 import com.localwallet.wallet.ui.theme.White
@@ -220,7 +219,7 @@ private fun SelectedCurrencyCard(
             .fillMaxWidth()
             .clip(UI.shapes.r3)
             .background(
-                brush = (if (preselected) GradientGreen else GradientBrand).asHorizontalBrush(),
+                brush = (if (preselected) GradientBrand else GradientBrand).asHorizontalBrush(),
                 shape = UI.shapes.r3
             )
             .padding(vertical = 20.dp),

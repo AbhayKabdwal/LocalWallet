@@ -1,0 +1,7 @@
+* New widgets: safe to spend today, recent transactions, upcoming bills, budgets
+* All widgets have a new look in the colours of your theme
+* Clearer Home, headers, settings and empty screens
+* Share your recap as a picture
+* Optional large transaction cards
+* Home keeps its place when you come back from a transaction
+* Fixed: categories could be missing after an import until the app restarted

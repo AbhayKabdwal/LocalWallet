@@ -1,5 +1,6 @@
 package com.localwallet.accounts
 
+import com.localwallet.ui.component.filledTo
 import com.localwallet.data.model.CreditCard
 import java.time.LocalDate
 import java.time.format.FormatStyle
@@ -279,7 +280,7 @@ private fun CreditCardInfo(card: CreditCardStatus, currency: String) {
     ) {
         Box(
             Modifier
-                .fillMaxWidth(card.used)
+                .fillMaxWidth(filledTo(card.used).coerceIn(0f, 1f))
                 .fillMaxHeight()
                 .background(UI.colors.primary)
         )

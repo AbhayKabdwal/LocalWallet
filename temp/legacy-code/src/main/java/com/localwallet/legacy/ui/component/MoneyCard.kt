@@ -1,6 +1,5 @@
 package com.localwallet.legacy.ui.component
 
-import com.localwallet.design.system.colors.TintedFill
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,8 +32,7 @@ import com.localwallet.wallet.ui.theme.components.WalletIcon
  * One money total on a card.
  *
  * Every screen that shows income next to expenses uses this, so they all read
- * the same way. By default only the icon and the figure carry the [accent].
- * With a [fill] the whole card takes the colour, as on Home.
+ * the same way. Only the icon and the figure carry the [accent].
  */
 @Composable
 fun MoneyCard(
@@ -44,7 +42,6 @@ fun MoneyCard(
     amount: Double,
     currency: String,
     modifier: Modifier = Modifier,
-    fill: TintedFill? = null,
     caption: String? = null,
     hidden: Boolean = false,
     shortenBigNumbers: Boolean = false,
@@ -54,7 +51,7 @@ fun MoneyCard(
     Column(
         modifier = modifier
             .clip(UI.shapes.r4)
-            .background(fill?.background ?: UI.colors.medium)
+            .background(UI.colors.medium)
             .clickable(onClick = onClick)
             .padding(vertical = 14.dp),
     ) {
@@ -62,12 +59,12 @@ fun MoneyCard(
             modifier = Modifier.padding(start = 12.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WalletIcon(icon = icon, tint = fill?.figure ?: accent)
+            WalletIcon(icon = icon, tint = accent)
             Spacer(Modifier.width(6.dp))
             Text(
                 text = label,
                 style = UI.typo.c.style(
-                    color = if (fill != null) UI.colors.pureInverse else UI.colors.gray,
+                    color = UI.colors.gray,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -86,7 +83,7 @@ fun MoneyCard(
                 append(figure)
                 withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" $currency") }
             },
-            style = UI.typo.nB1.style(color = fill?.figure ?: accent, fontWeight = FontWeight.Bold),
+            style = UI.typo.nB1.style(color = accent, fontWeight = FontWeight.Bold),
         )
 
         if (caption != null) {

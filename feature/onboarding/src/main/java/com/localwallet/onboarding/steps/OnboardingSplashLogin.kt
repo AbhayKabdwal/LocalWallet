@@ -1,5 +1,6 @@
 package com.localwallet.onboarding.steps
 
+import com.localwallet.wallet.ui.theme.Brand
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloat
@@ -62,7 +63,6 @@ import com.localwallet.onboarding.OnboardingState
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Gradient
 import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.components.WalletIcon
 import kotlin.math.roundToInt
 
@@ -224,7 +224,7 @@ fun BoxWithConstraintsScope.OnboardingSplashLogin(
                 .padding(end = 8.dp),
             text = stringResource(R.string.opensource),
             style = UI.typo.c.style(
-                color = Green,
+                color = Brand,
                 fontWeight = FontWeight.Bold
             )
         )
@@ -346,7 +346,7 @@ private fun PrivacyPolicyAndTC() {
 
         addStyle(
             style = SpanStyle(
-                color = Green,
+                color = Brand,
                 textDecoration = TextDecoration.Underline
             ),
             start = tcStart,
@@ -355,7 +355,7 @@ private fun PrivacyPolicyAndTC() {
 
         addStyle(
             style = SpanStyle(
-                color = Green,
+                color = Brand,
                 textDecoration = TextDecoration.Underline
             ),
             start = privacyStart,

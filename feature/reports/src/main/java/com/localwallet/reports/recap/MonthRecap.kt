@@ -21,8 +21,21 @@ data class MonthRecap(
     val biggestChange: CategoryTrend?,
     val topShop: MerchantSpend?,
     val largestExpense: SpendRow?,
+    /** Largest first, the smallest ones taken together at the end. */
+    val categories: List<RecapCategory> = emptyList(),
 ) {
     val kept: Double get() = income - spent
+}
+
+@Immutable
+data class RecapCategory(
+    val name: String,
+    /** 0..1 of what was spent. */
+    val share: Double,
+    val kind: Kind = Kind.Named,
+    val color: Int? = null,
+) {
+    enum class Kind { Named, Without, Rest }
 }
 
 object MonthRecapCalculator {
@@ -35,7 +48,12 @@ object MonthRecapCalculator {
             .toList()
     }
 
-    fun calculate(rows: List<SpendRow>, start: LocalDate, months: FinancialMonth): MonthRecap {
+    fun calculate(
+        rows: List<SpendRow>,
+        start: LocalDate,
+        months: FinancialMonth,
+        colors: Map<String, Int> = emptyMap(),
+    ): MonthRecap {
         val end = months.shift(start, 1)
         val previousStart = months.shift(start, -1)
         val current = rows.filter { it.date >= start && it.date < end }
@@ -62,8 +80,29 @@ object MonthRecapCalculator {
             },
             topShop = TopMerchantsCalculator.calculate(current).firstOrNull(),
             largestExpense = expenses.maxByOrNull { it.amount },
+            categories = categories(expenses, colors),
         )
     }
 
+    private fun categories(expenses: List<SpendRow>, colors: Map<String, Int>): List<RecapCategory> {
+        val total = expenses.sumOf { it.amount }
+        if (total <= 0) return emptyList()
+        val all = expenses
+            .groupBy { it.categoryName?.takeIf(String::isNotBlank) }
+            .map { (name, rows) -> name to rows.sumOf { it.amount } / total }
+            .sortedByDescending { it.second }
+        // "Everything else" has to stand for at least two.
+        val shown = if (all.size > MOST_CATEGORIES) all.take(MOST_CATEGORIES - 1) else all
+        val rest = all.drop(shown.size).sumOf { it.second }
+        return shown.map { (name, share) ->
+            if (name == null) {
+                RecapCategory("", share, RecapCategory.Kind.Without)
+            } else {
+                RecapCategory(name, share, color = colors[name])
+            }
+        } + listOfNotNull(RecapCategory("", rest, RecapCategory.Kind.Rest).takeIf { rest > 0 })
+    }
+
     private const val FIRST_DAYS = 6L
+    private const val MOST_CATEGORIES = 6
 }

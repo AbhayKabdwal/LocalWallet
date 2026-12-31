@@ -15,5 +15,5 @@ interface AppStarter {
     fun startIntent(screen: StartScreen): Intent
 }
 
-/** Screens a notification can open. */
-enum class StartScreen { AutoBackup, Budgets, Recap }
+/** Screens a notification or a widget can open. */
+enum class StartScreen { AutoBackup, Budgets, Recap, BillCalendar }

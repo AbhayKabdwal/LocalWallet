@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.wallet.ui.theme.GradientBrand
 import android.annotation.SuppressLint
 import android.view.View
 import android.view.ViewGroup
@@ -28,7 +29,6 @@ import com.localwallet.legacy.utils.numberBetween
 import com.localwallet.legacy.utils.swap
 import com.localwallet.ui.R
 import com.localwallet.wallet.domain.data.Reorderable
-import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.modal.WalletModal
 import java.util.*
 
@@ -120,7 +120,7 @@ fun <T : Reorderable> BoxScope.ReorderModal(
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("reorder_done"),
-                backgroundGradient = GradientGreen,
+                backgroundGradient = GradientBrand,
                 icon = R.drawable.ic_check,
                 contentDescription = stringResource(R.string.save),
             ) {

@@ -1,5 +1,6 @@
 package com.localwallet.streaks
 
+import com.localwallet.ui.component.filledTo
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -293,7 +294,7 @@ private fun ProgressLine(progress: Float) {
     ) {
         Box(
             Modifier
-                .fillMaxWidth(progress)
+                .fillMaxWidth(filledTo(progress).coerceIn(0f, 1f))
                 .height(6.dp)
                 .background(Brand, shape),
         )

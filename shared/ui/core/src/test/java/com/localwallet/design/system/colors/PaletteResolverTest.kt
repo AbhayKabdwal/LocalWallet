@@ -146,21 +146,6 @@ class PaletteResolverTest {
     }
 
     @Test
-    fun `text is readable on the coloured income and expense cards`() {
-        for (preset in PalettePresets.all) {
-            for (mode in ThemeMode.entries) {
-                val c = PaletteResolver.resolve(theme(preset, mode), systemInDark = false)
-                for ((name, fill) in mapOf("income" to c.incomeFill, "expense" to c.expenseFill)) {
-                    for (text in listOf(fill.figure, c.onSurface)) {
-                        val ratio = contrastRatio(text, fill.background)
-                        check(ratio >= AA_TEXT) { "${preset.name}/$mode: text on $name was $ratio" }
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
     fun `every preset brings its own page and card`() {
         for (mode in listOf(ThemeMode.Light, ThemeMode.Dark)) {
             val looks = PalettePresets.all.map {

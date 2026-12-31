@@ -212,7 +212,7 @@ class CategoriesViewModel @Inject constructor(
                 )
             }
 
-            val sortedList = sortList(categories, sortOrder.value).toImmutableList()
+            val sortedList = sortList(categories.withShares(), sortOrder.value).toImmutableList()
             this.categories.value = sortedList
         }
     }

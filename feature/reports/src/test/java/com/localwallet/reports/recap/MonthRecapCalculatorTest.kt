@@ -1,5 +1,6 @@
 package com.localwallet.reports.recap
 
+import io.kotest.matchers.doubles.plusOrMinus
 import com.localwallet.domain.time.FinancialMonth
 import com.localwallet.reports.analysis.SpendRow
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -42,6 +43,24 @@ class MonthRecapCalculatorTest {
         recap.topShop?.name shouldBe "Lidl"
         recap.topShop?.amount shouldBe 180.0
         recap.largestExpense?.amount shouldBe 500.0
+    }
+
+    @Test
+    fun `shows where the money went, with the small ones together`() {
+        val month = day("2026-11-01")
+        val few = MonthRecapCalculator.calculate(rows, month, months, mapOf("Rent" to 7)).categories
+        few.map { it.name } shouldContainExactly listOf("Rent", "Food", "Fun")
+        few.sumOf { it.share } shouldBe (1.0 plusOrMinus 1e-9)
+        few.first().color shouldBe 7
+
+        val many = (1..8).map { spend("2026-11-03", it * 10.0, "C$it") } +
+            SpendRow(200.0, isExpense = true, categoryName = null, title = null, date = month)
+        val shown = MonthRecapCalculator.calculate(many, month, months).categories
+        shown.map { it.kind } shouldContainExactly
+            listOf(RecapCategory.Kind.Without) + List(4) { RecapCategory.Kind.Named } + RecapCategory.Kind.Rest
+        shown.last().share shouldBe (100.0 / 560 plusOrMinus 1e-9)
+
+        MonthRecapCalculator.calculate(emptyList(), month, months).categories.shouldBeEmpty()
     }
 
     @Test

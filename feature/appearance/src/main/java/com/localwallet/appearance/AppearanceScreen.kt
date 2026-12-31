@@ -5,6 +5,8 @@
 
 package com.localwallet.appearance
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.localwallet.ui.component.ScreenHeader
 import com.localwallet.ui.R
 import androidx.compose.ui.res.stringResource
 import com.localwallet.domain.theming.alwaysDark
@@ -12,9 +14,6 @@ import com.localwallet.design.system.themeArtwork
 import com.localwallet.design.system.ThemeArtworkImage
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
-import com.localwallet.design.system.colors.TintedFill
-import com.localwallet.design.system.colors.expenseFill
-import com.localwallet.design.system.colors.incomeFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,11 +34,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -89,13 +85,10 @@ internal fun AppearanceUi(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(R.string.appearance), fontWeight = FontWeight.SemiBold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+            ScreenHeader(
+                title = stringResource(R.string.appearance),
+                onBack = onBack,
+                modifier = Modifier.statusBarsPadding(),
             )
         },
     ) { padding ->
@@ -197,8 +190,8 @@ private fun PreviewCard() {
             )
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PreviewTotal("Income", "2,100.00", resolved.incomeFill, Modifier.weight(1f))
-                PreviewTotal("Expenses", "840.00", resolved.expenseFill, Modifier.weight(1f))
+                PreviewTotal(stringResource(R.string.income), "2,100.00", resolved.income.primary, Modifier.weight(1f))
+                PreviewTotal(stringResource(R.string.expenses), "840.00", resolved.expense.primary, Modifier.weight(1f))
             }
             Spacer(Modifier.height(16.dp))
             Text(
@@ -224,25 +217,25 @@ private fun PreviewCard() {
 }
 
 @Composable
-private fun PreviewTotal(label: String, amount: String, fill: TintedFill, modifier: Modifier) {
+private fun PreviewTotal(label: String, amount: String, color: Color, modifier: Modifier) {
     val resolved = LocalResolvedColors.current
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(fill.background)
+            .background(resolved.surfaceVariant)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = resolved.onSurface,
+            color = resolved.gray,
         )
         Spacer(Modifier.height(4.dp))
         Text(
             text = amount,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = fill.figure,
+            color = color,
         )
     }
 }

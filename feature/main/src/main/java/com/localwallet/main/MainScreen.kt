@@ -1,5 +1,9 @@
 package com.localwallet.main
 
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import com.localwallet.ui.component.slideIn
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -61,9 +65,11 @@ private fun BoxWithConstraintsScope.UI(
     selectTab: (MainTab) -> Unit,
     onCreateAccount: (CreateAccountData) -> Unit,
 ) {
-    when (tab) {
-        MainTab.HOME -> HomeTab()
-        MainTab.ACCOUNTS -> AccountsTab()
+    Box(Modifier.fillMaxSize().slideIn(key = tab, fromLeft = tab == MainTab.HOME)) {
+        when (tab) {
+            MainTab.HOME -> this@UI.HomeTab()
+            MainTab.ACCOUNTS -> this@UI.AccountsTab()
+        }
     }
 
     var accountModalData: AccountModalData? by remember { mutableStateOf(null) }

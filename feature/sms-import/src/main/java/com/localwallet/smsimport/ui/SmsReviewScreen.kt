@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.localwallet.ui.component.ScreenHeader
 import com.localwallet.ui.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -13,19 +15,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -73,22 +70,14 @@ private fun SmsReviewUi(
     val nav = navigation()
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = if (state.current != null) {
-                            "${state.position} of ${state.total}"
-                        } else {
-                            "Bank alerts"
-                        },
-                        fontWeight = FontWeight.Bold,
-                    )
+            ScreenHeader(
+                title = if (state.current != null) {
+                    "${state.position} of ${state.total}"
+                } else {
+                    "Bank alerts"
                 },
-                navigationIcon = {
-                    IconButton(onClick = { nav.onBackPressed() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+                onBack = { nav.onBackPressed() },
+                modifier = Modifier.statusBarsPadding(),
             )
         },
     ) { padding ->

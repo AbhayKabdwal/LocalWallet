@@ -1,5 +1,15 @@
 package com.localwallet.home
 
+import androidx.compose.ui.graphics.Color
+import com.localwallet.wallet.ui.theme.Orange
+import com.localwallet.wallet.ui.theme.Green
+import kotlin.math.absoluteValue
+import java.time.ZoneOffset
+import com.localwallet.data.model.primitive.NotBlankTrimmedString
+import com.localwallet.data.model.primitive.IconAsset
+import com.localwallet.data.model.primitive.ColorInt
+import com.localwallet.data.model.CategoryId
+import com.localwallet.data.model.Category
 import kotlinx.collections.immutable.toImmutableList
 import java.util.UUID
 import com.localwallet.domain.theming.ThemeMode
@@ -343,6 +353,9 @@ fun HomeLazyColumn(
         }
     }
 
+    val spending = remember(history) {
+        spendingByDay(history.filterIsInstance<TransactionHistoryDateDivider>().map { it.date to it.expenses })
+    }
     val timeProvider = LocalTimeProvider.current
     val timeConverter = LocalTimeConverter.current
     val timeFormatter = LocalTimeFormatter.current
@@ -366,7 +379,7 @@ fun HomeLazyColumn(
                 onOpenMoreMenu = onOpenMoreMenu,
                 onBalanceClick = onBalanceClick,
                 onHiddenBalanceClick = onHiddenBalanceClick,
-                percentExpanded = 1f,
+                spending = spending,
                 hideIncome = hideIncome,
                 onHiddenIncomeClick = onHiddenIncomeClick
             )
@@ -503,19 +516,31 @@ private fun sampleHomeState(): HomeState = HomeState(
 @Suppress("MagicNumber")
 private fun sampleHomeStateWithData(): HomeState {
     val account = Account(name = "Everyday", currency = "EUR", color = Blue.toArgb())
-    fun transaction(title: String, amount: Double, type: TransactionType) = Transaction(
-        accountId = account.id,
-        type = type,
-        amount = amount.toBigDecimal(),
-        title = title,
-        dateTime = Instant.parse("2023-01-12T10:00:00Z"),
+    fun category(name: String, icon: String, color: Color) = Category(
+        name = NotBlankTrimmedString.unsafe(name),
+        color = ColorInt(color.toArgb()),
+        icon = IconAsset.unsafe(icon),
+        id = CategoryId(UUID.nameUUIDFromBytes(name.toByteArray())),
+        orderNum = 0.0,
     )
+    val food = category("Food", "groceries", Green)
+    val games = category("Fun", "game", Orange)
+    fun transaction(day: Int, title: String?, amount: Double, category: Category? = null) = Transaction(
+        accountId = account.id,
+        type = if (amount > 0) TransactionType.INCOME else TransactionType.EXPENSE,
+        amount = amount.absoluteValue.toBigDecimal(),
+        title = title,
+        categoryId = category?.id?.value,
+        dateTime = LocalDate.of(2023, 1, day).atTime(10, 0).toInstant(ZoneOffset.UTC),
+    )
+    fun day(day: Int, income: Double, expenses: Double) =
+        TransactionHistoryDateDivider(LocalDate.of(2023, 1, day), income, expenses)
     return sampleHomeState().copy(
         expanded = true,
         baseData = AppBaseData(
             baseCurrency = "EUR",
             accounts = persistentListOf(account),
-            categories = persistentListOf(),
+            categories = persistentListOf(food, games),
         ),
         balance = 12480.5.toBigDecimal(),
         stats = IncomeExpensePair(
@@ -523,13 +548,14 @@ private fun sampleHomeStateWithData(): HomeState {
             expense = 840.25.toBigDecimal(),
         ),
         history = persistentListOf(
-            TransactionHistoryDateDivider(
-                date = LocalDate.of(2023, 1, 12),
-                income = 2100.0,
-                expenses = 64.2,
-            ),
-            transaction("Groceries", 64.2, TransactionType.EXPENSE),
-            transaction("Salary", 2100.0, TransactionType.INCOME),
+            day(12, 2100.0, 82.7),
+            transaction(12, "Groceries", -64.2, food),
+            transaction(12, null, -18.5, games),
+            transaction(12, "Salary", 2100.0),
+            day(9, 0.0, 137.55),
+            transaction(9, "Dinner with everyone from work and their families", -137.55, food),
+            day(2, 0.0, 620.0),
+            transaction(2, "Rent", -620.0),
         ),
     )
 }

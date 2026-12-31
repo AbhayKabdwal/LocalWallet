@@ -1,11 +1,6 @@
 package com.localwallet.home
 
 import com.localwallet.design.system.themedHeaderSpace
-import com.localwallet.design.system.colors.expenseFill
-import com.localwallet.design.system.colors.incomeFill
-import com.localwallet.design.system.LocalResolvedColors
-import com.localwallet.wallet.ui.theme.Red
-import com.localwallet.legacy.ui.component.MoneyCard
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -29,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.localwallet.base.model.TransactionType
 import com.localwallet.design.api.LocalTimeConverter
 import com.localwallet.design.api.LocalTimeFormatter
 import com.localwallet.design.api.LocalTimeProvider
@@ -39,22 +33,15 @@ import com.localwallet.legacy.data.model.TimePeriod
 import com.localwallet.legacy.localWalletCtx
 import com.localwallet.legacy.ui.component.transaction.TransactionsDividerLine
 import com.localwallet.legacy.utils.clickableNoIndication
-import com.localwallet.legacy.utils.format
 import com.localwallet.legacy.utils.horizontalSwipeListener
 import com.localwallet.legacy.utils.isNotNullOrBlank
 import com.localwallet.legacy.utils.rememberInteractionSource
 import com.localwallet.legacy.utils.rememberSwipeListenerState
 import com.localwallet.legacy.utils.springBounce
 import com.localwallet.legacy.utils.verticalSwipeListener
-import com.localwallet.navigation.PieChartStatisticScreen
-import com.localwallet.navigation.navigation
 import com.localwallet.ui.R
-import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.Green
-import com.localwallet.wallet.ui.theme.components.BalanceRow
 import com.localwallet.wallet.ui.theme.components.BalanceRowMini
 import com.localwallet.wallet.ui.theme.components.WalletOutlinedButton
-import kotlin.math.absoluteValue
 
 @ExperimentalAnimationApi
 @Composable
@@ -216,7 +203,7 @@ fun CashFlowInfo(
     onHiddenIncomeClick: () -> Unit,
     onOpenMoreMenu: () -> Unit,
     onBalanceClick: () -> Unit,
-    percentExpanded: Float,
+    spending: List<Float>,
     onHiddenBalanceClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -232,114 +219,17 @@ fun CashFlowInfo(
     ) {
         Spacer(Modifier.height(themedHeaderSpace()))
 
-        BalanceRow(
-            modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .clickableNoIndication(rememberInteractionSource()) {
-                    if (hideBalance) {
-                        onHiddenBalanceClick()
-                    } else {
-                        onBalanceClick()
-                    }
-                }
-                .testTag("home_balance"),
+        BalanceCard(
             currency = currency,
             balance = balance,
-            shortenBigNumbers = true,
-            hiddenMode = hideBalance
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        IncomeExpenses(
-            percentExpanded = percentExpanded,
-            currency = currency,
-            monthlyIncome = monthlyIncome,
-            monthlyExpenses = monthlyExpenses,
+            income = monthlyIncome,
+            expenses = monthlyExpenses,
+            spending = spending,
+            hideBalance = hideBalance,
             hideIncome = hideIncome,
-            onHiddenIncomeClick = onHiddenIncomeClick
-        )
-
-        val cashflow = monthlyIncome - monthlyExpenses
-        if (cashflow != 0.0 && !hideBalance) {
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                ),
-                text = stringResource(
-                    R.string.cashflow,
-                    (if (cashflow > 0) "+" else ""),
-                    cashflow.format(currency),
-                    currency,
-                ),
-                style = UI.typo.nB2.style(
-                    color = if (cashflow < 0) Gray else Green,
-                ),
-            )
-
-            Spacer(Modifier.height(4.dp))
-        } else {
-            Spacer(Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun IncomeExpenses(
-    percentExpanded: Float,
-    currency: String,
-    monthlyIncome: Double,
-    monthlyExpenses: Double,
-    hideIncome: Boolean,
-    onHiddenIncomeClick: () -> Unit,
-) {
-    val nav = navigation()
-    val colors = LocalResolvedColors.current
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .alpha(percentExpanded.coerceIn(0f, 1f)),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MoneyCard(
-            modifier = Modifier
-                .weight(1f)
-                .testTag("home_card_income"),
-            label = stringResource(R.string.income),
-            icon = R.drawable.ic_income,
-            accent = Green,
-            fill = colors.incomeFill,
-            amount = monthlyIncome,
-            currency = currency,
-            hidden = hideIncome,
-            shortenBigNumbers = true,
-            onClick = {
-                if (hideIncome) {
-                    onHiddenIncomeClick()
-                } else {
-                    nav.navigateTo(PieChartStatisticScreen(type = TransactionType.INCOME))
-                }
-            },
-        )
-
-        MoneyCard(
-            modifier = Modifier
-                .weight(1f)
-                .testTag("home_card_expense"),
-            label = stringResource(R.string.expenses),
-            icon = R.drawable.ic_expense,
-            accent = Red,
-            fill = colors.expenseFill,
-            amount = monthlyExpenses.absoluteValue,
-            currency = currency,
-            shortenBigNumbers = true,
-            onClick = {
-                nav.navigateTo(PieChartStatisticScreen(type = TransactionType.EXPENSE))
-            },
+            onBalanceClick = onBalanceClick,
+            onHiddenBalanceClick = onHiddenBalanceClick,
+            onHiddenIncomeClick = onHiddenIncomeClick,
         )
     }
 }

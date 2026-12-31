@@ -941,4 +941,24 @@
         <item quantity="one">%1$d transaction found in your bank alerts</item>
         <item quantity="other">%1$d transactions found in your bank alerts</item>
     </plurals>
+    <string name="search">Search</string>
+    <string name="share_of_spending">%1$s of spending</string>
+    <string name="recap_everything_else">Everything else</string>
+    <string name="recap_share">Share as a picture</string>
+    <string name="no_category">No category</string>
+    <string name="recent_transactions">Recent transactions</string>
+    <string name="upcoming_bills">Upcoming bills</string>
+    <string name="quick_add">Quick add</string>
+    <string name="quick_add_small">Quick add, small</string>
+    <string name="widget_balance_description">Your balance, this month\'s spending as a line, income and expenses</string>
+    <string name="widget_safe_description">How much you can still spend today without running short this month</string>
+    <string name="widget_recent_description">Your latest payments with their categories</string>
+    <string name="widget_bills_description">What has to be paid in the next 30 days, and what is overdue</string>
+    <string name="widget_budgets_description">How much is left in each budget</string>
+    <string name="widget_quick_add_description">Enter an expense, income or transfer with one tap</string>
+    <string name="widget_safe_needs_income">Add this month\'s income or a monthly budget to see this</string>
+    <string name="widget_no_bills">Nothing due in the next 30 days</string>
+    <string name="widget_budget_left">%1$s left</string>
+    <string name="widget_budget_over">%1$s over</string>
+    <string name="widget_open_app">Open the app to get started</string>
 </resources>

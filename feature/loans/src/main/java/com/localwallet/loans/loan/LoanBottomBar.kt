@@ -37,7 +37,6 @@ import com.localwallet.legacy.utils.toDensityPx
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Blue
 import com.localwallet.wallet.ui.theme.GradientPurple
-import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.Purple
 import com.localwallet.wallet.ui.theme.White
 import com.localwallet.wallet.ui.theme.components.WalletCircleButton
@@ -77,7 +76,7 @@ internal fun BoxWithConstraintsScope.LoanBottomBar(
             icon = R.drawable.ic_custom_loan_s,
             name = stringResource(R.string.loans_completed),
             selected = tab == LoanTab.COMPLETED,
-            selectedColor = Green
+            selectedColor = Purple
         ) {
             selectTab(LoanTab.COMPLETED)
         }

@@ -969,4 +969,24 @@
         <item quantity="many">В уведомлениях банка найдено %1$d операций</item>
         <item quantity="other">В уведомлениях банка найдено %1$d операции</item>
     </plurals>
+    <string name="search">Поиск</string>
+    <string name="share_of_spending">%1$s расходов</string>
+    <string name="recap_everything_else">Всё остальное</string>
+    <string name="recap_share">Поделиться картинкой</string>
+    <string name="no_category">Без категории</string>
+    <string name="recent_transactions">Последние операции</string>
+    <string name="upcoming_bills">Предстоящие платежи</string>
+    <string name="quick_add">Быстрое добавление</string>
+    <string name="quick_add_small">Быстрое добавление, малый</string>
+    <string name="widget_balance_description">Ваш баланс, траты за месяц в виде линии, доходы и расходы</string>
+    <string name="widget_safe_description">Сколько ещё можно потратить сегодня, чтобы хватило до конца месяца</string>
+    <string name="widget_recent_description">Ваши последние платежи с категориями</string>
+    <string name="widget_bills_description">Что нужно оплатить в ближайшие 30 дней и что просрочено</string>
+    <string name="widget_budgets_description">Сколько осталось в каждом бюджете</string>
+    <string name="widget_quick_add_description">Добавить расход, доход или перевод одним касанием</string>
+    <string name="widget_safe_needs_income">Добавьте доход за этот месяц или месячный бюджет, чтобы увидеть это</string>
+    <string name="widget_no_bills">В ближайшие 30 дней платежей нет</string>
+    <string name="widget_budget_left">Осталось %1$s</string>
+    <string name="widget_budget_over">Превышен на %1$s</string>
+    <string name="widget_open_app">Откройте приложение, чтобы начать</string>
 </resources>

@@ -1,21 +1,19 @@
 package com.localwallet.legacy.ui.component.transaction
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.ui.component.EmptyPicture
+import com.localwallet.legacy.ui.component.EmptyState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.localwallet.base.legacy.Transaction
@@ -35,12 +33,10 @@ import com.localwallet.ui.R
 import com.localwallet.wallet.domain.data.TransactionHistoryDateDivider
 import com.localwallet.wallet.ui.theme.Black
 import com.localwallet.wallet.ui.theme.Gradient
-import com.localwallet.wallet.ui.theme.Gray
 import com.localwallet.wallet.ui.theme.Orange
 import com.localwallet.wallet.ui.theme.Red
 import com.localwallet.wallet.ui.theme.White
 import com.localwallet.wallet.ui.theme.components.WalletButton
-import com.localwallet.wallet.ui.theme.components.WalletIcon
 
 @Deprecated("Old design system. Use `:wallet-design` and Material3")
 fun LazyListScope.transactions(
@@ -52,6 +48,7 @@ fun LazyListScope.transactions(
 
     emptyStateTitle: String = stringRes(R.string.no_transactions),
     emptyStateText: String,
+    emptyPicture: EmptyPictureKind = EmptyPictureKind.Payments,
 
     dateDividerMarginTop: Dp? = null,
     lastItemSpacer: Dp? = null,
@@ -107,6 +104,7 @@ fun LazyListScope.transactions(
             NoTransactionsEmptyState(
                 emptyStateTitle = emptyStateTitle,
                 emptyStateText = emptyStateText,
+                emptyPicture = emptyPicture,
                 actions = emptyStateActions,
             )
         }
@@ -238,7 +236,7 @@ private fun LazyListScope.trnItems(
         key = { it.id }
     ) {
         val nav = navigation()
-        TransactionCard(
+        TransactionItem(
             baseData = baseData,
 
             transaction = it,
@@ -264,24 +262,28 @@ private fun LazyListScope.historySection(
     onPayOrGet: (Transaction) -> Unit
 ) {
     if (history.isNotEmpty()) {
-        items(
+        itemsIndexed(
             items = history,
-            key = {
+            key = { _, it ->
                 when (it) {
                     is Transaction -> it.id.toString()
                     is TransactionHistoryDateDivider -> it.date.toString()
                     else -> "unknown"
                 }
             }
-        ) {
+        ) { index, it ->
             when (it) {
                 is Transaction -> {
                     val nav = navigation()
 
-                    TransactionCard(
+                    TransactionItem(
                         baseData = baseData,
 
                         transaction = it,
+                        place = RowPlace(
+                            first = history.getOrNull(index - 1) !is Transaction,
+                            last = history.getOrNull(index + 1) !is Transaction,
+                        ),
                         shouldShowAccountSpecificColorInTransactions = shouldShowAccountSpecificColorInTransactions,
                         onPayOrGet = onPayOrGet
                     ) { trn ->
@@ -320,60 +322,35 @@ private fun onTransactionClick(
 }
 
 @Composable
-private fun LazyItemScope.NoTransactionsEmptyState(
+private fun NoTransactionsEmptyState(
     emptyStateTitle: String,
     emptyStateText: String,
+    emptyPicture: EmptyPictureKind,
     actions: (@Composable () -> Unit)?,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    val artwork = themeArtwork(LocalPaletteId.current)
+    EmptyState(
+        kind = emptyPicture,
+        title = emptyStateTitle,
+        text = emptyStateText,
+        picture = {
+            if (artwork != null) {
+                ThemeArtworkImage(
+                    artwork = artwork,
+                    modifier = Modifier
+                        .size(width = 168.dp, height = 112.dp)
+                        .clip(UI.shapes.r4),
+                )
+            } else {
+                EmptyPicture(emptyPicture)
+            }
+        },
     ) {
-        Spacer(Modifier.height(32.dp))
-
-        val artwork = themeArtwork(LocalPaletteId.current)
-        if (artwork != null) {
-            ThemeArtworkImage(
-                artwork = artwork,
-                modifier = Modifier
-                    .size(width = 168.dp, height = 112.dp)
-                    .clip(UI.shapes.r4),
-            )
-        } else {
-            WalletIcon(
-                icon = R.drawable.ic_notransactions,
-                tint = Gray
-            )
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        Text(
-            text = emptyStateTitle,
-            style = UI.typo.b1.style(
-                color = Gray,
-                fontWeight = FontWeight.ExtraBold
-            )
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            modifier = Modifier.padding(horizontal = 32.dp),
-            text = emptyStateText,
-            style = UI.typo.b2.style(
-                color = Gray,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        )
-
         if (actions != null) {
             Spacer(Modifier.height(24.dp))
             actions()
         }
-
-        Spacer(Modifier.height(96.dp))
+        Spacer(Modifier.height(64.dp))
     }
 }
 

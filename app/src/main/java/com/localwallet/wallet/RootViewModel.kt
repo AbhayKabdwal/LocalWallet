@@ -1,5 +1,6 @@
 package com.localwallet.wallet
 
+import com.localwallet.navigation.BillCalendarScreen
 import com.localwallet.data.undo.UndoDelete
 import com.localwallet.autobackup.AutoBackupScheduler
 import com.localwallet.wallet.domain.deprecated.logic.notification.MoneyNotificationsScheduler
@@ -161,6 +162,7 @@ class RootViewModel @Inject constructor(
             StartScreen.AutoBackup.name -> AutoBackupScreen
             StartScreen.Budgets.name -> BudgetScreen
             StartScreen.Recap.name -> RecapScreen
+            StartScreen.BillCalendar.name -> BillCalendarScreen
             else -> null
         }
 

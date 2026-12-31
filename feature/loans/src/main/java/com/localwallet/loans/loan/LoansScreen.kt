@@ -1,5 +1,7 @@
 package com.localwallet.loans.loan
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
 import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import com.localwallet.legacy.ui.component.ItemBadge
 import androidx.compose.foundation.background
@@ -26,7 +28,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,9 +51,7 @@ import com.localwallet.navigation.navigation
 import com.localwallet.ui.R
 import com.localwallet.ui.rememberScrollPositionListState
 import com.localwallet.wallet.ui.theme.Blue
-import com.localwallet.wallet.ui.theme.Gray
 import com.localwallet.wallet.ui.theme.components.BalanceRow
-import com.localwallet.wallet.ui.theme.components.WalletIcon
 import com.localwallet.wallet.ui.theme.components.ProgressBar
 import com.localwallet.wallet.ui.theme.components.ReorderButton
 import com.localwallet.wallet.ui.theme.components.ReorderModalSingleType
@@ -333,41 +332,12 @@ private fun NoLoansEmptyState(
     emptyStateText: String,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(32.dp))
-
-        WalletIcon(
-            icon = R.drawable.ic_custom_loan_l,
-            tint = Gray
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Text(
-            text = emptyStateTitle,
-            style = UI.typo.b1.style(
-                color = Gray,
-                fontWeight = FontWeight.ExtraBold
-            )
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            modifier = Modifier.padding(horizontal = 32.dp),
-            text = emptyStateText,
-            style = UI.typo.b2.style(
-                color = Gray,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        )
-
-        Spacer(Modifier.height(96.dp))
-    }
+    EmptyState(
+        modifier = modifier,
+        kind = EmptyPictureKind.Lending,
+        title = emptyStateTitle,
+        text = emptyStateText,
+    )
 }
 
 /** For Preview purpose **/

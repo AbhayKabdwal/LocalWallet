@@ -9,6 +9,7 @@ interface Features {
     val hideTotalBalance: BoolFeature
     val standardKeypadLayout: BoolFeature
     val showAccountColorsInTransactions: BoolFeature
+    val roomyTransactions: BoolFeature
 
     val allFeatures: List<BoolFeature>
 }

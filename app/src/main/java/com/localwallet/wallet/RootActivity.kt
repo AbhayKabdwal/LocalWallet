@@ -1,5 +1,10 @@
 package com.localwallet.wallet
 
+import com.localwallet.widget.balance.MoneyWidgets
+import androidx.compose.runtime.CompositionLocalProvider
+import com.localwallet.legacy.ui.component.transaction.LocalRoomyTransactions
+import com.localwallet.domain.features.Features
+import com.localwallet.ui.component.slideIn
 import com.localwallet.navigation.Screen
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -78,8 +83,6 @@ import com.localwallet.ui.R
 import com.localwallet.ui.time.TimeFormatter
 import com.localwallet.ui.time.impl.DateTimePicker
 import com.localwallet.wallet.ui.applocked.AppLockedScreen
-import com.localwallet.widget.balance.SpendingWidgetReceiver
-import com.localwallet.widget.balance.WalletBalanceWidgetReceiver
 import com.localwallet.widget.transaction.AddTransactionWidget
 import com.localwallet.widget.transaction.AddTransactionWidgetCompact
 import dagger.hilt.android.AndroidEntryPoint
@@ -108,6 +111,9 @@ class RootActivity : AppCompatActivity(), RootScreen {
 
     @Inject
     lateinit var timeFormatter: TimeFormatter
+
+    @Inject
+    lateinit var features: Features
 
     @Inject
     lateinit var dateTimePicker: DateTimePicker
@@ -201,9 +207,18 @@ class RootActivity : AppCompatActivity(), RootScreen {
         val restoredCount by viewModel.restoredCount.collectAsState()
         // Shows what came back. A form keeps what was typed into it.
         val isForm = screen is EditTransactionScreen || screen is EditPlannedScreen
-        Box(Modifier.fillMaxSize().previewBack(backProgress)) {
-            key(if (isForm) 0 else restoredCount) {
-                this@ScreenWithUndo.WalletNavGraph(screen)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .previewBack(backProgress)
+                .slideIn(key = screen, fromLeft = navigation.wentBack)
+        ) {
+            CompositionLocalProvider(
+                LocalRoomyTransactions provides features.roomyTransactions.asEnabledState(),
+            ) {
+                key(if (isForm) 0 else restoredCount) {
+                    this@ScreenWithUndo.WalletNavGraph(screen)
+                }
             }
         }
         val undoOffer by viewModel.undoOffer.collectAsState()
@@ -230,19 +245,14 @@ class RootActivity : AppCompatActivity(), RootScreen {
         maybeRequestNotificationPermission()
         AddTransactionWidget.updateBroadcast(this)
         AddTransactionWidgetCompact.updateBroadcast(this)
-        refreshMoneyWidgets()
-    }
-
-    private fun refreshMoneyWidgets() {
-        WalletBalanceWidgetReceiver.updateBroadcast(this)
-        SpendingWidgetReceiver.updateBroadcast(this)
+        MoneyWidgets.refresh(this)
     }
 
     // Leaving the app is when the home screen is next seen, and it catches every
     // way a transaction can have changed: edited, imported, paid or deleted.
     override fun onStop() {
         super.onStop()
-        refreshMoneyWidgets()
+        MoneyWidgets.refresh(this)
         lifecycleScope.launch { moneyNotifications.check() }
     }
 

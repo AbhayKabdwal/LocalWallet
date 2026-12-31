@@ -1,5 +1,9 @@
 package com.localwallet.data.backup
 
+import com.localwallet.data.repository.mapper.TagMapper
+import com.localwallet.data.repository.mapper.CategoryMapper
+import com.localwallet.data.repository.TagRepository
+import com.localwallet.data.repository.CategoryRepository
 import com.localwallet.data.file.ReceiptStore
 import android.content.Context
 import android.net.Uri
@@ -60,6 +64,22 @@ class BackupDataUseCaseAndroidTest {
                 accountDao = db.accountDao,
                 writeAccountDao = db.writeAccountDao,
                 mapper = accountMapper,
+                dispatchersProvider = TestDispatchersProvider,
+                memoFactory = fakeRepositoryMemoFactory(),
+            ),
+            categoryRepository = CategoryRepository(
+                mapper = CategoryMapper(),
+                writeCategoryDao = db.writeCategoryDao,
+                categoryDao = db.categoryDao,
+                dispatchersProvider = TestDispatchersProvider,
+                memoFactory = fakeRepositoryMemoFactory(),
+            ),
+            tagRepository = TagRepository(
+                mapper = TagMapper(),
+                tagDao = db.tagDao,
+                tagAssociationDao = db.tagAssociationDao,
+                writeTagDao = db.writeTagDao,
+                writeTagAssociationDao = db.writeTagAssociationDao,
                 dispatchersProvider = TestDispatchersProvider,
                 memoFactory = fakeRepositoryMemoFactory(),
             ),

@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.components
 
+import com.localwallet.wallet.ui.theme.Brand
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -17,7 +18,6 @@ import com.localwallet.design.l0_system.UI
 import com.localwallet.legacy.LocalWalletComponentPreview
 import com.localwallet.legacy.utils.springBounce
 import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.Green
 
 @Deprecated("Old design system. Use `:wallet-design` and Material3")
 @Composable
@@ -27,7 +27,7 @@ fun WalletSwitch(
     onEnabledChange: (checked: Boolean) -> Unit
 ) {
     val color by animateColorAsState(
-        targetValue = if (enabled) Green else Gray,
+        targetValue = if (enabled) Brand else Gray,
         animationSpec = springBounce()
     )
 

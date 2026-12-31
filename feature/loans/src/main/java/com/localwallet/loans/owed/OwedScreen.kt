@@ -1,5 +1,7 @@
 package com.localwallet.loans.owed
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,11 +59,11 @@ internal fun OwedUI(state: OwedState?, onEvent: (OwedEvent) -> Unit, onBack: () 
     PlainScreen(title = stringResource(R.string.owed_to_me), onBack = onBack) {
         if (state == null) return@PlainScreen
         if (state.waiting.isEmpty()) {
-            PlainCard {
-                CardLabel(stringResource(R.string.owed_none))
-                Spacer(Modifier.height(4.dp))
-                CardNote(stringResource(R.string.owed_none_description))
-            }
+            EmptyState(
+                kind = EmptyPictureKind.Lending,
+                title = stringResource(R.string.owed_none),
+                text = stringResource(R.string.owed_none_description),
+            )
         } else {
             PlainCard {
                 CardNote(stringResource(R.string.owed_total))

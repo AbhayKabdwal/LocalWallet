@@ -1,30 +1,23 @@
 package com.localwallet.planned.list
 
-import androidx.compose.foundation.layout.Column
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.localwallet.data.model.Category
 import com.localwallet.design.l0_system.UI
-import com.localwallet.design.l0_system.style
 import com.localwallet.legacy.datamodel.Account
 import com.localwallet.legacy.datamodel.PlannedPaymentRule
 import com.localwallet.legacy.ui.component.transaction.SectionDivider
@@ -32,8 +25,6 @@ import com.localwallet.navigation.EditPlannedScreen
 import com.localwallet.navigation.Navigation
 import com.localwallet.navigation.navigation
 import com.localwallet.ui.R
-import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.components.WalletIcon
 import kotlinx.collections.immutable.ImmutableList
 import kotlin.math.absoluteValue
 
@@ -199,40 +190,10 @@ private fun onPlannedPaymentClick(
 }
 
 @Composable
-private fun LazyItemScope.NoPlannedPaymentsEmptyState() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(64.dp))
-
-        WalletIcon(
-            icon = R.drawable.ic_planned_payments,
-            tint = Gray
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Text(
-            text = stringResource(R.string.no_planned_payments),
-            style = UI.typo.b1.style(
-                color = Gray,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = stringResource(R.string.no_planned_payments_description),
-            style = UI.typo.b2.style(
-                color = Gray,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        )
-    }
+private fun NoPlannedPaymentsEmptyState() {
+    EmptyState(
+        kind = EmptyPictureKind.Calendar,
+        title = stringResource(R.string.no_planned_payments),
+        text = stringResource(R.string.no_planned_payments_description),
+    )
 }

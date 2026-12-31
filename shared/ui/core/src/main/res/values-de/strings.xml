@@ -939,4 +939,24 @@
         <item quantity="one">%1$d Buchung in deinen Bankbenachrichtigungen gefunden</item>
         <item quantity="other">%1$d Buchungen in deinen Bankbenachrichtigungen gefunden</item>
     </plurals>
+    <string name="search">Suche</string>
+    <string name="share_of_spending">%1$s der Ausgaben</string>
+    <string name="recap_everything_else">Alles andere</string>
+    <string name="recap_share">Als Bild teilen</string>
+    <string name="no_category">Keine Kategorie</string>
+    <string name="recent_transactions">Letzte Buchungen</string>
+    <string name="upcoming_bills">Anstehende Rechnungen</string>
+    <string name="quick_add">Schnell hinzufügen</string>
+    <string name="quick_add_small">Schnell hinzufügen, klein</string>
+    <string name="widget_balance_description">Dein Kontostand, die Ausgaben dieses Monats als Linie, Einnahmen und Ausgaben</string>
+    <string name="widget_safe_description">Wie viel du heute noch ausgeben kannst, ohne dass es diesen Monat knapp wird</string>
+    <string name="widget_recent_description">Deine letzten Zahlungen mit ihren Kategorien</string>
+    <string name="widget_bills_description">Was in den nächsten 30 Tagen zu zahlen ist und was überfällig ist</string>
+    <string name="widget_budgets_description">Wie viel in jedem Budget übrig ist</string>
+    <string name="widget_quick_add_description">Mit einem Tippen eine Ausgabe, Einnahme oder Überweisung eintragen</string>
+    <string name="widget_safe_needs_income">Trage die Einnahmen dieses Monats oder ein Monatsbudget ein, um das zu sehen</string>
+    <string name="widget_no_bills">In den nächsten 30 Tagen ist nichts fällig</string>
+    <string name="widget_budget_left">%1$s übrig</string>
+    <string name="widget_budget_over">%1$s darüber</string>
+    <string name="widget_open_app">Öffne die App, um loszulegen</string>
 </resources>

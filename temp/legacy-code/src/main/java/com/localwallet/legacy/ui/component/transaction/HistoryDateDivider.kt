@@ -52,12 +52,12 @@ fun HistoryDateDivider(
                 text = date.formatLocal(
                     if (today.year == date.year) "MMMM dd." else "MMM dd. yyy"
                 ),
-                style = UI.typo.b1.style(
+                style = UI.typo.b2.style(
                     fontWeight = FontWeight.ExtraBold
                 )
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
 
             Text(
                 text = when (date) {

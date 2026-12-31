@@ -939,4 +939,24 @@
         <item quantity="one">आपके बैंक अलर्ट में %1$d लेन-देन मिला</item>
         <item quantity="other">आपके बैंक अलर्ट में %1$d लेन-देन मिले</item>
     </plurals>
+    <string name="search">खोजें</string>
+    <string name="share_of_spending">खर्च का %1$s</string>
+    <string name="recap_everything_else">बाकी सब</string>
+    <string name="recap_share">चित्र के रूप में साझा करें</string>
+    <string name="no_category">कोई श्रेणी नहीं</string>
+    <string name="recent_transactions">हाल के लेनदेन</string>
+    <string name="upcoming_bills">आने वाले बिल</string>
+    <string name="quick_add">झटपट जोड़ें</string>
+    <string name="quick_add_small">झटपट जोड़ें, छोटा</string>
+    <string name="widget_balance_description">आपका बैलेंस, इस महीने का खर्च रेखा के रूप में, आय और खर्च</string>
+    <string name="widget_safe_description">आज आप कितना और खर्च कर सकते हैं ताकि इस महीने कमी न पड़े</string>
+    <string name="widget_recent_description">आपके ताज़ा भुगतान, उनकी श्रेणियों के साथ</string>
+    <string name="widget_bills_description">अगले 30 दिनों में क्या चुकाना है, और क्या बकाया है</string>
+    <string name="widget_budgets_description">हर बजट में कितना बचा है</string>
+    <string name="widget_quick_add_description">एक टैप से खर्च, आय या ट्रांसफ़र दर्ज करें</string>
+    <string name="widget_safe_needs_income">यह देखने के लिए इस महीने की आय या मासिक बजट जोड़ें</string>
+    <string name="widget_no_bills">अगले 30 दिनों में कुछ देय नहीं है</string>
+    <string name="widget_budget_left">%1$s बचे</string>
+    <string name="widget_budget_over">%1$s ज़्यादा</string>
+    <string name="widget_open_app">शुरू करने के लिए ऐप खोलें</string>
 </resources>

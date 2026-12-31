@@ -1,5 +1,7 @@
 package com.localwallet.design.api.systems
 
+import com.localwallet.design.system.COLUMN_DIGITS
+import com.localwallet.design.system.EVEN_DIGITS
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -53,30 +55,35 @@ abstract class LocalWalletDesign : WalletDesign {
                 fontWeight = FontWeight.Black,
                 fontSize = h1,
                 baselineShift = BaselineShift(RALEWAY_BASELINE_SHIFT),
+                fontFeatureSettings = EVEN_DIGITS,
             )
             override val h2 = TextStyle(
                 fontFamily = raleWay,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = h2,
                 baselineShift = BaselineShift(RALEWAY_BASELINE_SHIFT),
+                fontFeatureSettings = EVEN_DIGITS,
             )
             override val b1 = TextStyle(
                 fontFamily = raleWay,
                 fontWeight = FontWeight.Bold,
                 fontSize = b1,
                 baselineShift = BaselineShift(RALEWAY_BASELINE_SHIFT),
+                fontFeatureSettings = EVEN_DIGITS,
             )
             override val b2 = TextStyle(
                 fontFamily = raleWay,
                 fontWeight = FontWeight.Medium,
                 fontSize = b2,
                 baselineShift = BaselineShift(RALEWAY_BASELINE_SHIFT),
+                fontFeatureSettings = EVEN_DIGITS,
             )
             override val c = TextStyle(
                 fontFamily = raleWay,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = c,
                 baselineShift = BaselineShift(RALEWAY_BASELINE_SHIFT),
+                fontFeatureSettings = EVEN_DIGITS,
             )
 
             override val nH1 = TextStyle(
@@ -84,30 +91,35 @@ abstract class LocalWalletDesign : WalletDesign {
                 fontWeight = FontWeight.Bold,
                 fontSize = h1,
                 baselineShift = BaselineShift(OPEN_SANS_BASELINE_SHIFT),
+                fontFeatureSettings = COLUMN_DIGITS,
             )
             override val nH2 = TextStyle(
                 fontFamily = openSans,
                 fontWeight = FontWeight.Bold,
                 fontSize = h2,
                 baselineShift = BaselineShift(OPEN_SANS_BASELINE_SHIFT),
+                fontFeatureSettings = COLUMN_DIGITS,
             )
             override val nB1 = TextStyle(
                 fontFamily = openSans,
                 fontWeight = FontWeight.Bold,
                 fontSize = b1,
                 baselineShift = BaselineShift(OPEN_SANS_BASELINE_SHIFT),
+                fontFeatureSettings = COLUMN_DIGITS,
             )
             override val nB2 = TextStyle(
                 fontFamily = openSans,
                 fontWeight = FontWeight.Normal,
                 fontSize = b2,
                 baselineShift = BaselineShift(OPEN_SANS_BASELINE_SHIFT),
+                fontFeatureSettings = COLUMN_DIGITS,
             )
             override val nC = TextStyle(
                 fontFamily = openSans,
                 fontWeight = FontWeight.Bold,
                 fontSize = c,
                 baselineShift = BaselineShift(OPEN_SANS_BASELINE_SHIFT),
+                fontFeatureSettings = COLUMN_DIGITS,
             )
         }
     }

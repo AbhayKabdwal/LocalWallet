@@ -1,5 +1,7 @@
 package com.localwallet.loans.loandetails
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
 import com.localwallet.legacy.ui.component.ItemBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +32,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -72,7 +73,6 @@ import com.localwallet.wallet.ui.theme.MediumBlack
 import com.localwallet.wallet.ui.theme.MediumWhite
 import com.localwallet.wallet.ui.theme.components.BalanceRow
 import com.localwallet.wallet.ui.theme.components.WalletButton
-import com.localwallet.wallet.ui.theme.components.WalletIcon
 import com.localwallet.wallet.ui.theme.components.ProgressBar
 import com.localwallet.wallet.ui.theme.components.getCustomIconIdS
 import com.localwallet.wallet.ui.theme.findContrastTextColor
@@ -837,39 +837,11 @@ private fun InitialRecordItem(
 
 @Composable
 private fun NoLoanRecordsEmptyState() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(32.dp))
-
-        WalletIcon(
-            icon = R.drawable.ic_notransactions,
-            tint = Gray
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Text(
-            text = stringResource(R.string.no_records),
-            style = UI.typo.b1.style(
-                color = Gray,
-                fontWeight = FontWeight.ExtraBold
-            )
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            modifier = Modifier.padding(horizontal = 32.dp),
-            text = stringResource(R.string.no_records_for_the_loan),
-            style = UI.typo.b2.style(
-                color = Gray,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        )
-    }
+    EmptyState(
+        kind = EmptyPictureKind.Lending,
+        title = stringResource(R.string.no_records),
+        text = stringResource(R.string.no_records_for_the_loan),
+    )
 }
 
 @Preview

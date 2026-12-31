@@ -1,7 +1,8 @@
 package com.localwallet.search
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.ui.component.ScreenHeader
 import com.localwallet.navigation.navigation
-import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -60,8 +61,8 @@ private fun SearchUi(
             .systemBarsPadding()
     ) {
         val nav = navigation()
-        ScreenBackButton(onBack = { nav.back() })
-        Spacer(Modifier.height(16.dp))
+        ScreenHeader(title = stringResource(R.string.search), onBack = { nav.back() })
+        Spacer(Modifier.height(8.dp))
 
         val listState = rememberLazyListState()
 
@@ -109,6 +110,7 @@ private fun SearchUi(
                 onPayOrGet = { },
                 emptyStateTitle = emptyStateTitle,
                 emptyStateText = emptyStateText,
+                emptyPicture = EmptyPictureKind.Search,
                 dateDividerMarginTop = 16.dp,
                 shouldShowAccountSpecificColorInTransactions = uiState.shouldShowAccountSpecificColorInTransactions
             )

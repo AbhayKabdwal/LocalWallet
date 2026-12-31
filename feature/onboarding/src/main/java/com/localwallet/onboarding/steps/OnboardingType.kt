@@ -1,5 +1,6 @@
 package com.localwallet.onboarding.steps
 
+import com.localwallet.wallet.ui.theme.Brand
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +29,6 @@ import com.localwallet.onboarding.components.OnboardingProgressSlider
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.GradientBrand
 import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.Orange
 import com.localwallet.wallet.ui.theme.White
 import com.localwallet.wallet.ui.theme.components.CloseButton
@@ -109,8 +109,8 @@ fun OnboardingType(
                 .padding(16.dp),
             text = stringResource(R.string.import_backup_file),
             iconStart = R.drawable.ic_export_csv,
-            iconTint = Green,
-            textColor = Green
+            iconTint = Brand,
+            textColor = Brand
         ) {
             onStartImport()
         }

@@ -58,6 +58,7 @@ class RecapViewModel @Inject constructor(
     private var state by mutableStateOf(RecapState())
 
     private var rows = emptyList<SpendRow>()
+    private var colors = emptyMap<String, Int>()
     private var starts = emptyList<LocalDate>()
     private var shown = -1
     private val months
@@ -77,10 +78,12 @@ class RecapViewModel @Inject constructor(
     private suspend fun load() {
         val currency = baseCurrencyAct(Unit)
         val goals = withContext(Dispatchers.IO) {
+            val categories = categoryRepository.findAll()
+            colors = categories.associate { it.name.value to it.color.value }
             rows = spendRowMapper.map(
                 transactions = transactionRepository.findAll(),
                 accounts = accountsAct(Unit),
-                categories = categoryRepository.findAll(),
+                categories = categories,
                 baseCurrency = currency,
             ).rows
             savingsGoalDao.findAll().filter { it.targetAmount > 0 }.map {
@@ -96,7 +99,7 @@ class RecapViewModel @Inject constructor(
         val start = starts.getOrNull(index) ?: return
         shown = index
         state = state.copy(
-            recap = MonthRecapCalculator.calculate(rows, start, months),
+            recap = MonthRecapCalculator.calculate(rows, start, months, colors),
             hasPrevious = index > 0,
             hasNext = index < starts.lastIndex,
         )

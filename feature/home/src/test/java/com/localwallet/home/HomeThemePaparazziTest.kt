@@ -1,5 +1,7 @@
 package com.localwallet.home
 
+import com.localwallet.legacy.ui.component.transaction.LocalRoomyTransactions
+import androidx.compose.runtime.CompositionLocalProvider
 import com.localwallet.ui.testing.PaparazziTheme
 import com.localwallet.domain.theming.AppTheme
 import com.localwallet.domain.theming.Emphasis
@@ -113,5 +115,14 @@ class HomeThemePaparazziTest : PaparazziScreenshotTest() {
     @Test
     fun `nothing added yet`() {
         snapshot(PaparazziTheme.Light) { HomeUiTestContent(busy = false) }
+    }
+
+    @Test
+    fun `large transaction cards`() {
+        snapshot(PaparazziTheme.Light) {
+            CompositionLocalProvider(LocalRoomyTransactions provides true) {
+                HomeUiTestThemed(AppTheme.Default.copy(mode = ThemeMode.Light))
+            }
+        }
     }
 }

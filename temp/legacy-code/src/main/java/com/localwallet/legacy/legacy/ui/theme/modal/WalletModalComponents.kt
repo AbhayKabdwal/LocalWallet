@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.modal
 
+import com.localwallet.wallet.ui.theme.GradientBrand
 import com.localwallet.legacy.ui.component.withFeedback
 import com.localwallet.legacy.ui.component.TapFeedback
 import androidx.annotation.DrawableRes
@@ -15,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.localwallet.design.l0_system.UI
 import com.localwallet.design.l0_system.style
 import com.localwallet.ui.R
-import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.GradientRed
 import com.localwallet.wallet.ui.theme.components.WalletButton
 import com.localwallet.wallet.ui.theme.components.WalletCircleButton
@@ -177,7 +177,7 @@ fun ModalPositiveButton(
     WalletButton(
         modifier = modifier,
         text = text,
-        backgroundGradient = GradientGreen,
+        backgroundGradient = GradientBrand,
         iconStart = iconStart,
         onClick = withFeedback(TapFeedback.Confirm, onClick),
         enabled = enabled

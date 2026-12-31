@@ -1,5 +1,7 @@
 package com.localwallet.settings
 
+import com.localwallet.base.legacy.appContext
+import com.localwallet.widget.balance.MoneyWidgets
 import java.time.temporal.ChronoUnit
 import com.localwallet.base.time.TimeConverter
 import com.localwallet.base.time.TimeProvider
@@ -22,7 +24,6 @@ import arrow.core.Either
 import com.localwallet.base.legacy.SharedPrefs
 import com.localwallet.base.legacy.Theme
 import com.localwallet.base.legacy.getFileName
-import com.localwallet.base.legacy.refreshWidget
 import com.localwallet.data.backup.BackupDataUseCase
 import com.localwallet.data.backup.PasswordProtectedFile
 import com.localwallet.data.db.dao.read.SettingsDao
@@ -44,8 +45,6 @@ import com.localwallet.ui.R
 import com.localwallet.wallet.domain.action.global.StartDayOfMonthAct
 import com.localwallet.wallet.domain.action.global.UpdateStartDayOfMonthAct
 import com.localwallet.wallet.domain.action.settings.SettingsAct
-import com.localwallet.widget.balance.SpendingWidgetReceiver
-import com.localwallet.widget.balance.WalletBalanceWidgetReceiver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
@@ -454,8 +453,7 @@ class SettingsViewModel @Inject constructor(
 
         viewModelScope.launch {
             sharedPrefs.putBoolean(SharedPrefs.APP_LOCK_ENABLED, lock)
-            refreshWidget(WalletBalanceWidgetReceiver::class.java)
-            refreshWidget(SpendingWidgetReceiver::class.java)
+            MoneyWidgets.refresh(appContext)
         }
     }
 

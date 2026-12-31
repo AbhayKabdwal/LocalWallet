@@ -1,5 +1,7 @@
 package com.localwallet.budgets
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
 import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import java.time.format.FormatStyle
 import java.time.format.DateTimeFormatter
@@ -23,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.localwallet.budgets.model.DisplayBudget
 import com.localwallet.design.api.LocalTimeFormatter
@@ -38,7 +39,6 @@ import com.localwallet.navigation.navigation
 import com.localwallet.navigation.screenScopedViewModel
 import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.components.WalletIcon
 import com.localwallet.wallet.ui.theme.components.ReorderButton
 import com.localwallet.wallet.ui.theme.components.ReorderModalSingleType
 import com.localwallet.wallet.ui.theme.wallet.AmountCurrencyB1
@@ -357,39 +357,10 @@ private fun NoBudgetsEmptyState(
     emptyStateText: String,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(32.dp))
-
-        WalletIcon(
-            icon = R.drawable.ic_budget_xl,
-            tint = Gray
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Text(
-            text = emptyStateTitle,
-            style = UI.typo.b1.style(
-                color = Gray,
-                fontWeight = FontWeight.ExtraBold
-            )
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            modifier = Modifier.padding(horizontal = 32.dp),
-            text = emptyStateText,
-            style = UI.typo.b2.style(
-                color = Gray,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        )
-
-        Spacer(Modifier.height(96.dp))
-    }
+    EmptyState(
+        modifier = modifier,
+        kind = EmptyPictureKind.Budget,
+        title = emptyStateTitle,
+        text = emptyStateText,
+    )
 }

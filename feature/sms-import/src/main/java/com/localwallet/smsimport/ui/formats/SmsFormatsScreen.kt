@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui.formats
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.localwallet.ui.component.ScreenHeader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,12 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,13 +71,10 @@ private fun SmsFormatsUi(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(R.string.message_formats), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = { nav.onBackPressed() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+            ScreenHeader(
+                title = stringResource(R.string.message_formats),
+                onBack = { nav.onBackPressed() },
+                modifier = Modifier.statusBarsPadding(),
             )
         },
     ) { padding ->

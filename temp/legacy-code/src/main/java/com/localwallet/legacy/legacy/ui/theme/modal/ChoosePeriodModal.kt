@@ -1,5 +1,6 @@
 package com.localwallet.wallet.ui.theme.modal
 
+import com.localwallet.wallet.ui.theme.Brand
 import android.annotation.SuppressLint
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -52,7 +53,6 @@ import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Gradient
 import com.localwallet.wallet.ui.theme.GradientBrand
 import com.localwallet.wallet.ui.theme.Gray
-import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.White
 import com.localwallet.wallet.ui.theme.components.CircleButtonFilled
 import com.localwallet.wallet.ui.theme.components.IntervalPickerRow
@@ -400,7 +400,7 @@ private fun IntervalFromToDate(
             },
             style = UI.typo.b2.style(
                 fontWeight = FontWeight.ExtraBold,
-                color = if (dateTime != null) Green else UI.colors.pureInverse
+                color = if (dateTime != null) Brand else UI.colors.pureInverse
             )
         )
 

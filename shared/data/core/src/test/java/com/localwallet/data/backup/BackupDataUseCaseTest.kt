@@ -1,5 +1,9 @@
 package com.localwallet.data.backup
 
+import com.localwallet.data.repository.mapper.TagMapper
+import com.localwallet.data.repository.mapper.CategoryMapper
+import com.localwallet.data.repository.TagRepository
+import com.localwallet.data.repository.CategoryRepository
 import com.localwallet.base.TestDispatchersProvider
 import com.localwallet.base.di.KotlinxSerializationModule
 import com.localwallet.data.DataObserver
@@ -43,6 +47,14 @@ class BackupDataUseCaseTest {
     @get:Rule
     val temp = TemporaryFolder()
 
+    private fun newCategoryRepository(dao: FakeCategoryDao) = CategoryRepository(
+        mapper = CategoryMapper(),
+        writeCategoryDao = dao,
+        categoryDao = dao,
+        dispatchersProvider = TestDispatchersProvider,
+        memoFactory = fakeRepositoryMemoFactory(),
+    )
+
     private fun newBackupDataUseCase(
         accountDao: FakeAccountDao = FakeAccountDao(),
         categoryDao: FakeCategoryDao = FakeCategoryDao(),
@@ -59,6 +71,7 @@ class BackupDataUseCaseTest {
         fileSystem: FileSystem = mockk(relaxed = true),
         filesDir: File = temp.newFolder(),
         sections: Set<BackupSection> = emptySet(),
+        categoryRepository: CategoryRepository = newCategoryRepository(categoryDao),
     ): BackupDataUseCase {
         val accountMapper = AccountMapper(
             CurrencyRepository(
@@ -74,6 +87,16 @@ class BackupDataUseCaseTest {
                 accountDao = accountDao,
                 writeAccountDao = accountDao,
                 mapper = accountMapper,
+                dispatchersProvider = TestDispatchersProvider,
+                memoFactory = fakeRepositoryMemoFactory(),
+            ),
+            categoryRepository = categoryRepository,
+            tagRepository = TagRepository(
+                mapper = TagMapper(),
+                tagDao = tagDao,
+                tagAssociationDao = tagAssociationDao,
+                writeTagDao = tagDao,
+                writeTagAssociationDao = tagAssociationDao,
                 dispatchersProvider = TestDispatchersProvider,
                 memoFactory = fakeRepositoryMemoFactory(),
             ),
@@ -308,5 +331,19 @@ class BackupDataUseCaseTest {
         result.transactionsImported shouldBeGreaterThan 0
         transactions.findAll().size shouldBe result.transactionsImported
         accounts.findAll().size shouldBe result.accountsImported
+    }
+
+    @Test
+    fun `categories read before an import don't hide the imported ones`() = runTest {
+        val dao = FakeCategoryDao()
+        val categories = newCategoryRepository(dao)
+        // A widget, for example, that was placed before the app was set up.
+        categories.findAll().size shouldBe 0
+        val file = testResource("backups/450-150.zip").readBytes()
+
+        val result = newBackupDataUseCase(categoryDao = dao, categoryRepository = categories)
+            .importBackup(file.inputStream().buffered(), onProgress = {})
+
+        categories.findAll().size shouldBe result.categoriesImported
     }
 }

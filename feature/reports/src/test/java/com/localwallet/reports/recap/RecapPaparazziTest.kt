@@ -38,6 +38,13 @@ class RecapPaparazziTest : PaparazziScreenshotTest() {
                     biggestChange = CategoryTrend("Groceries", 412.0, 268.5),
                     topShop = MerchantSpend("Lidl", 286.4, 9, 0.2),
                     largestExpense = SpendRow(620.0, true, "Rent", "Rent", LocalDate.of(2026, 11, 1)),
+                    categories = listOf(
+                        RecapCategory("Rent", 0.44, color = 0xFF5C3DF5.toInt()),
+                        RecapCategory("Groceries", 0.29, color = 0xFF12B880.toInt()),
+                        RecapCategory("Eating out", 0.12, color = 0xFFF57A3D.toInt()),
+                        RecapCategory("", 0.1, RecapCategory.Kind.Without),
+                        RecapCategory("", 0.05, RecapCategory.Kind.Rest),
+                    ),
                 ),
             )
         }

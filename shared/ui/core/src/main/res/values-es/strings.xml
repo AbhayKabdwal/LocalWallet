@@ -954,4 +954,24 @@
         <item quantity="many">%1$d de movimientos encontrados en los avisos de tu banco</item>
         <item quantity="other">%1$d movimientos encontrados en los avisos de tu banco</item>
     </plurals>
+    <string name="search">Buscar</string>
+    <string name="share_of_spending">%1$s de los gastos</string>
+    <string name="recap_everything_else">Todo lo demás</string>
+    <string name="recap_share">Compartir como imagen</string>
+    <string name="no_category">Sin categoría</string>
+    <string name="recent_transactions">Transacciones recientes</string>
+    <string name="upcoming_bills">Próximas facturas</string>
+    <string name="quick_add">Añadir rápido</string>
+    <string name="quick_add_small">Añadir rápido, pequeño</string>
+    <string name="widget_balance_description">Tu saldo, el gasto de este mes como una línea, ingresos y gastos</string>
+    <string name="widget_safe_description">Cuánto puedes gastar hoy sin quedarte corto este mes</string>
+    <string name="widget_recent_description">Tus últimos pagos con sus categorías</string>
+    <string name="widget_bills_description">Lo que hay que pagar en los próximos 30 días y lo que está vencido</string>
+    <string name="widget_budgets_description">Cuánto queda en cada presupuesto</string>
+    <string name="widget_quick_add_description">Registra un gasto, un ingreso o una transferencia con un toque</string>
+    <string name="widget_safe_needs_income">Añade los ingresos de este mes o un presupuesto mensual para verlo</string>
+    <string name="widget_no_bills">No hay nada que pagar en los próximos 30 días</string>
+    <string name="widget_budget_left">Quedan %1$s</string>
+    <string name="widget_budget_over">%1$s de más</string>
+    <string name="widget_open_app">Abre la app para empezar</string>
 </resources>

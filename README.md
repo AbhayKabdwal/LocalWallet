@@ -159,8 +159,9 @@ AES-256. Import them as usual, or turn one back into a normal file in Settings. 
 recover a lost password. The format is [documented](docs/Encrypted-Exports.md), so you can open your
 files without the app.
 
-**Stays within reach.** Home-screen widgets for spending this month and today, your balance, adding
-a transaction, plus a Quick Settings tile that opens a new expense.
+**Stays within reach.** Home-screen widgets in the colours of your theme: balance, spending, what is safe
+to spend today, recent transactions, upcoming bills, budgets and quick add. They show nothing while the
+app is locked. A Quick Settings tile opens a new expense.
 
 **Notices good habits.** A quiet screen in the home menu shows your recording streak and a few
 milestones. A day you spent nothing on counts once you say so, and it takes three empty days in a row

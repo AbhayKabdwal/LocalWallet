@@ -1,5 +1,7 @@
 package com.localwallet.data.backup
 
+import com.localwallet.data.repository.TagRepository
+import com.localwallet.data.repository.CategoryRepository
 import android.net.Uri
 import arrow.core.Either
 import com.localwallet.base.legacy.SharedPrefs
@@ -60,6 +62,8 @@ class BackupDataUseCase @Inject constructor(
     private val transactionWriter: WriteTransactionDao,
     private val sharedPrefs: SharedPrefs,
     private val accountRepository: AccountRepository,
+    private val categoryRepository: CategoryRepository,
+    private val tagRepository: TagRepository,
     private val accountMapper: AccountMapper,
     private val categoryWriter: WriteCategoryDao,
     private val settingsWriter: WriteSettingsDao,
@@ -231,6 +235,10 @@ class BackupDataUseCase @Inject constructor(
                 failedRows = persistentListOf()
             )
         } finally {
+            // The rows were written past these repositories, which keep a copy.
+            accountRepository.forget()
+            categoryRepository.forget()
+            tagRepository.forget()
             dataObserver.post(DataWriteEvent.AllDataChange)
         }
     }

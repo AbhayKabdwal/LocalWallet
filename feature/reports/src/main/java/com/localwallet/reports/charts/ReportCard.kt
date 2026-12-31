@@ -1,5 +1,6 @@
 package com.localwallet.reports.charts
 
+import com.localwallet.ui.component.filledTo
 import com.localwallet.ui.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -129,7 +130,7 @@ internal fun ShareBar(
         ) {
             Box(
                 Modifier
-                    .fillMaxWidth(share.toFloat().coerceIn(0f, 1f))
+                    .fillMaxWidth(filledTo(share.toFloat()).coerceIn(0f, 1f))
                     .height(6.dp)
                     .background(color, RoundedCornerShape(3.dp)),
             )

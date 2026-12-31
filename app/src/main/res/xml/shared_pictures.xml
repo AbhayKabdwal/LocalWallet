@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only the pictures the user chose to share, never anything else the app stores. -->
+    <cache-path
+        name="shared_pictures"
+        path="shared_pictures/" />
+</paths>

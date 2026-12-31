@@ -56,40 +56,29 @@
             android:authorities="${applicationId}.androidx-startup"
             tools:node="remove" />
 
-        <receiver
-            android:name="com.localwallet.widget.transaction.AddTransactionWidget"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
+        <!-- Lets the app the user picks read the one picture they share with it. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.pictures"
+            android:exported="false"
+            android:grantUriPermissions="true">
             <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/add_transaction_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name="com.localwallet.widget.transaction.AddTransactionWidgetCompact"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/add_transaction_widget_compact_info" />
-        </receiver>
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_pictures" />
+        </provider>
 
         <receiver
             android:name="com.localwallet.widget.balance.WalletBalanceWidgetReceiver"
             android:enabled="@bool/glance_appwidget_available"
             android:exported="true"
-            android:label="@string/wallet_balance"
+            android:label="@string/balance"
             tools:ignore="instantiatable">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/wallet_balance_widget_info" />
+                android:resource="@xml/balance_widget_info" />
         </receiver>
 
         <receiver
@@ -104,6 +93,90 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/spending_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.localwallet.widget.balance.SafeToSpendWidgetReceiver"
+            android:enabled="@bool/glance_appwidget_available"
+            android:exported="true"
+            android:label="@string/safe_to_spend_today"
+            tools:ignore="instantiatable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/safe_to_spend_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.localwallet.widget.balance.RecentWidgetReceiver"
+            android:enabled="@bool/glance_appwidget_available"
+            android:exported="true"
+            android:label="@string/recent_transactions"
+            tools:ignore="instantiatable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/recent_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.localwallet.widget.balance.BillsWidgetReceiver"
+            android:enabled="@bool/glance_appwidget_available"
+            android:exported="true"
+            android:label="@string/upcoming_bills"
+            tools:ignore="instantiatable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/bills_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.localwallet.widget.balance.BudgetsWidgetReceiver"
+            android:enabled="@bool/glance_appwidget_available"
+            android:exported="true"
+            android:label="@string/budgets"
+            tools:ignore="instantiatable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/budgets_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.localwallet.widget.transaction.AddTransactionWidget"
+            android:enabled="@bool/glance_appwidget_available"
+            android:exported="true"
+            android:label="@string/quick_add"
+            tools:ignore="instantiatable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/add_transaction_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.localwallet.widget.transaction.AddTransactionWidgetCompact"
+            android:enabled="@bool/glance_appwidget_available"
+            android:exported="true"
+            android:label="@string/quick_add_small"
+            tools:ignore="instantiatable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/add_transaction_widget_compact_info" />
         </receiver>
 
         <!--

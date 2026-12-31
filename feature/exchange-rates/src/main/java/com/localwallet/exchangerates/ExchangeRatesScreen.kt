@@ -1,6 +1,6 @@
 package com.localwallet.exchangerates
 
-import com.localwallet.wallet.ui.theme.components.ScreenBackButton
+import com.localwallet.ui.component.ScreenHeader
 import com.localwallet.ui.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -73,8 +73,8 @@ private fun BoxWithConstraintsScope.UI(
     }
 
     ColumnRoot {
-        ScreenBackButton(onBack = { nav.back() })
-        SpacerVer(height = 16.dp)
+        ScreenHeader(title = stringResource(R.string.exchange_rates), onBack = { nav.back() })
+        SpacerVer(height = 8.dp)
         SearchField(onSearch = { onEvent(RatesEvent.Search(it)) })
         SpacerVer(height = 4.dp)
         val manual = stringResource(R.string.rates_manual)

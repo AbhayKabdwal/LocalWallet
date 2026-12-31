@@ -70,6 +70,14 @@ class WalletFeatures @Inject constructor() : Features {
         defaultValue = false
     )
 
+    override val roomyTransactions = BoolFeature(
+        key = "roomy_transactions",
+        group = FeatureGroup.Other,
+        name = "Large transaction cards",
+        description = "Show each transaction on its own card instead of on one line",
+        defaultValue = false
+    )
+
     override val allFeatures: List<BoolFeature>
         get() = listOf(
             sortCategoriesAscending,
@@ -80,5 +88,6 @@ class WalletFeatures @Inject constructor() : Features {
             hideTotalBalance,
             standardKeypadLayout,
             showAccountColorsInTransactions,
+            roomyTransactions,
         )
 }

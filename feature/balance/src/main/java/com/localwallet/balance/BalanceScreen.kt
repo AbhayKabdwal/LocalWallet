@@ -1,6 +1,6 @@
 package com.localwallet.balance
 
-import com.localwallet.wallet.ui.theme.components.ScreenBackButton
+import com.localwallet.ui.component.ScreenHeader
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -72,8 +72,8 @@ private fun BoxWithConstraintsScope.UI(
             .navigationBarsPadding()
     ) {
         val nav = navigation()
-        ScreenBackButton(onBack = { nav.back() })
-        Spacer(Modifier.height(16.dp))
+        ScreenHeader(title = stringResource(R.string.balance), onBack = { nav.back() })
+        Spacer(Modifier.height(8.dp))
 
         PeriodSelector(
             period = state.period,

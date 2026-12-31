@@ -85,6 +85,42 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.UUID
 
+/** One line per payment, or the large card for those who prefer it. */
+@Composable
+fun TransactionItem(
+    baseData: AppBaseData,
+    transaction: Transaction,
+    shouldShowAccountSpecificColorInTransactions: Boolean,
+    onPayOrGet: (Transaction) -> Unit,
+    modifier: Modifier = Modifier,
+    place: RowPlace = RowPlace(),
+    onSkipTransaction: (Transaction) -> Unit = {},
+    onClick: (Transaction) -> Unit,
+) {
+    if (LocalRoomyTransactions.current) {
+        TransactionCard(
+            modifier = modifier,
+            baseData = baseData,
+            transaction = transaction,
+            shouldShowAccountSpecificColorInTransactions = shouldShowAccountSpecificColorInTransactions,
+            onPayOrGet = onPayOrGet,
+            onSkipTransaction = onSkipTransaction,
+            onClick = onClick,
+        )
+    } else {
+        TransactionRow(
+            modifier = modifier,
+            baseData = baseData,
+            transaction = transaction,
+            place = place,
+            showAccountColor = shouldShowAccountSpecificColorInTransactions,
+            onPayOrGet = onPayOrGet,
+            onSkipTransaction = onSkipTransaction,
+            onClick = onClick,
+        )
+    }
+}
+
 @Suppress("CyclomaticComplexMethod", "LongMethod")
 @Deprecated("Old design system. Use `:wallet-design` and Material3")
 @Composable
@@ -217,37 +253,13 @@ fun TransactionCard(
         }
 
         if (transaction.dueDate != null && transaction.dateTime == null) {
-            // Pay/Get button
             Spacer(Modifier.height(16.dp))
-            val isExpense = transaction.type != TransactionType.INCOME
-            Row {
-                WalletButton(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 24.dp),
-                    text = stringResource(R.string.skip),
-                    wrapContentMode = false,
-                    backgroundGradient = Gradient.solid(UI.colors.pure),
-                    textStyle = UI.typo.b2.style(
-                        color = UI.colors.pureInverse,
-                        fontWeight = FontWeight.Bold
-                    )
-                ) {
-                    onSkipTransaction(transaction)
-                }
-
-                Spacer(Modifier.width(8.dp))
-
-                WalletButton(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 24.dp),
-                    text = if (isExpense) stringResource(R.string.pay) else stringResource(R.string.get),
-                    wrapContentMode = false,
-                ) {
-                    onPayOrGet(transaction)
-                }
-            }
+            PayOrSkip(
+                modifier = Modifier.padding(horizontal = 24.dp),
+                transaction = transaction,
+                onPayOrGet = onPayOrGet,
+                onSkipTransaction = onSkipTransaction,
+            )
         }
 
         if (transaction.tags.isNotEmpty()) {
@@ -255,6 +267,41 @@ fun TransactionCard(
         }
 
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+internal fun PayOrSkip(
+    transaction: Transaction,
+    onPayOrGet: (Transaction) -> Unit,
+    onSkipTransaction: (Transaction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier) {
+        WalletButton(
+            modifier = Modifier.weight(1f),
+            text = stringResource(R.string.skip),
+            wrapContentMode = false,
+            backgroundGradient = Gradient.solid(UI.colors.pure),
+            textStyle = UI.typo.b2.style(
+                color = UI.colors.pureInverse,
+                fontWeight = FontWeight.Bold
+            )
+        ) {
+            onSkipTransaction(transaction)
+        }
+
+        Spacer(Modifier.width(8.dp))
+
+        WalletButton(
+            modifier = Modifier.weight(1f),
+            text = stringResource(
+                if (transaction.type == TransactionType.INCOME) R.string.get else R.string.pay
+            ),
+            wrapContentMode = false,
+        ) {
+            onPayOrGet(transaction)
+        }
     }
 }
 
@@ -382,7 +429,7 @@ fun CategoryBadgeDisplay(
 }
 
 @Composable
-private fun getTransactionDescription(transaction: Transaction): String? {
+internal fun getTransactionDescription(transaction: Transaction): String? {
     val paidFor = with(LocalTimeConverter.current) {
         transaction.paidFor?.toLocalDateTime()
     }

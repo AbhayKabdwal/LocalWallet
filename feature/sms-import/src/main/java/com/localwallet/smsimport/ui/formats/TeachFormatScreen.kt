@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui.formats
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.localwallet.ui.component.ScreenHeader
 import com.localwallet.ui.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
@@ -16,18 +18,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -76,26 +73,12 @@ private fun TeachFormatUi(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = if (state.editing) "Check the details" else "Add your bank",
-                        fontWeight = FontWeight.Bold,
-                    )
+            ScreenHeader(
+                title = if (state.editing) "Check the details" else "Add your bank",
+                onBack = {
+                    if (state.editing) onEvent(TeachFormatEvent.BackToMessages) else nav.onBackPressed()
                 },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            if (state.editing) {
-                                onEvent(TeachFormatEvent.BackToMessages)
-                            } else {
-                                nav.onBackPressed()
-                            }
-                        },
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+                modifier = Modifier.statusBarsPadding(),
             )
         },
     ) { padding ->

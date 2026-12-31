@@ -1,5 +1,10 @@
 package com.localwallet.categories
 
+import kotlinx.collections.immutable.toImmutableList
+import androidx.compose.foundation.layout.Box
+import kotlin.math.roundToInt
+import com.localwallet.ui.component.filledTo
+import com.localwallet.wallet.ui.theme.GradientBrand
 import com.localwallet.wallet.ui.theme.components.ScreenBackButton
 import com.localwallet.data.model.fullNameIn
 import kotlin.math.absoluteValue
@@ -64,7 +69,6 @@ import com.localwallet.ui.rememberScrollPositionListState
 import com.localwallet.wallet.domain.data.SortOrder
 import com.localwallet.wallet.domain.deprecated.logic.model.CreateCategoryData
 import com.localwallet.wallet.ui.theme.Gradient
-import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.GreenDark
 import com.localwallet.wallet.ui.theme.GreenLight
@@ -347,7 +351,13 @@ private fun CategoryCard(
     ) {
         CategoryHeader(categoryData, currency)
 
-        if (!compactModeEnabled) {
+        if (categoryData.monthlyExpenses > 0) {
+            Spacer(Modifier.height(12.dp))
+            SpendingShare(categoryData, showText = !compactModeEnabled)
+        }
+
+        // With only one of the two, the amount above already says it.
+        if (!compactModeEnabled && categoryData.monthlyIncome > 0 && categoryData.monthlyExpenses > 0) {
             Spacer(Modifier.height(16.dp))
             IncomeExpensesRow(
                 currency = currency,
@@ -359,6 +369,36 @@ private fun CategoryCard(
                 expensesColor = Red,
             )
         }
+    }
+}
+
+@Suppress("MagicNumber")
+@Composable
+private fun SpendingShare(categoryData: CategoryData, showText: Boolean) {
+    val share = categoryData.shareOfSpending
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .background(UI.colors.pure, UI.shapes.rFull)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(filledTo(share.toFloat()).coerceIn(0f, 1f))
+                .height(6.dp)
+                .background(categoryData.category.color.value.toComposeColor(), UI.shapes.rFull)
+        )
+    }
+    if (showText) {
+        Spacer(Modifier.height(6.dp))
+        val percent = (share * 100).roundToInt()
+        Text(
+            text = stringResource(
+                R.string.share_of_spending,
+                if (percent == 0) "<1%" else "$percent%",
+            ),
+            style = UI.typo.nC.style(color = UI.colors.gray, fontWeight = FontWeight.SemiBold),
+        )
     }
 }
 
@@ -468,7 +508,7 @@ private fun SelectTypeButton(
     text: String,
     @DrawableRes icon: Int,
     selected: Boolean,
-    selectedGradient: Gradient = GradientGreen,
+    selectedGradient: Gradient = GradientBrand,
     textSelectedColor: Color = White,
     onClick: () -> Unit
 ) {
@@ -618,7 +658,7 @@ private fun Preview(
 
                 )
         )
-        UI(state = state)
+        UI(state = state.copy(categories = state.categories.withShares().toImmutableList()))
     }
 }
 
@@ -698,7 +738,7 @@ private fun PreviewWithSearchBarEnabled(
 
                 )
         )
-        UI(state = state)
+        UI(state = state.copy(categories = state.categories.withShares().toImmutableList()))
     }
 }
 

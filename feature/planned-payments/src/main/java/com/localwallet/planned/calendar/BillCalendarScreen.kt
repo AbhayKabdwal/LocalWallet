@@ -1,5 +1,7 @@
 package com.localwallet.planned.calendar
 
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -191,11 +193,15 @@ private fun Total(modifier: Modifier, label: String, amount: Double, currency: S
 
 @Composable
 private fun BillsCard(state: BillCalendarState, onEvent: (BillCalendarEvent) -> Unit) {
+    if (state.bills.isEmpty()) {
+        EmptyState(
+            kind = EmptyPictureKind.Calendar,
+            title = stringResource(R.string.bills_none),
+            text = stringResource(R.string.bills_none_description),
+        )
+        return
+    }
     Card {
-        if (state.bills.isEmpty()) {
-            Label(stringResource(R.string.bills_none))
-            Muted(stringResource(R.string.bills_none_description))
-        }
         state.shown.forEach { bill ->
             Row(
                 modifier = Modifier

@@ -1,5 +1,7 @@
 package com.localwallet.design.utils
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.localwallet.ui.component.LocalMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -63,7 +65,7 @@ fun WalletPreview(
         // mode is SystemAuto - so every `theme = Theme.DARK` preview and every
         // dark Paparazzi snapshot rendered in light colours.
         appTheme = AppTheme.Default.copy(mode = theme.toThemeMode()),
-        content = content,
+        content = { CompositionLocalProvider(LocalMotion provides false) { content() } },
         timeConverter = timeConverter,
         timeProvider = timeProvider,
         timeFormatter = WalletTimeFormatter(
@@ -93,7 +95,7 @@ fun WalletPreview(
     WalletUI(
         design = design,
         appTheme = appTheme,
-        content = content,
+        content = { CompositionLocalProvider(LocalMotion provides false) { content() } },
         timeConverter = timeConverter,
         timeProvider = timeProvider,
         timeFormatter = WalletTimeFormatter(

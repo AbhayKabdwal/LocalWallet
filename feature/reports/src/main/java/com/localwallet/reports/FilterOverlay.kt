@@ -1,5 +1,6 @@
 package com.localwallet.reports
 
+import com.localwallet.wallet.ui.theme.GradientBrand
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -60,7 +61,6 @@ import com.localwallet.legacy.ui.component.tags.ShowTagModal
 import com.localwallet.legacy.utils.capitalizeLocal
 import com.localwallet.legacy.utils.springBounce
 import com.localwallet.ui.R
-import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.GreenDark
 import com.localwallet.wallet.ui.theme.GreenLight
@@ -311,7 +311,7 @@ fun BoxWithConstraintsScope.FilterOverlay(
         WalletButton(
             text = stringResource(R.string.apply_filter),
             iconStart = R.drawable.ic_filter_xs,
-            backgroundGradient = GradientGreen,
+            backgroundGradient = GradientBrand,
             padding = 10.dp,
         ) {
             if (localFilter != null) {

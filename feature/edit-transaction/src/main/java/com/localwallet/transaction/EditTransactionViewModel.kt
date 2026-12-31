@@ -1,5 +1,7 @@
 package com.localwallet.transaction
 
+import com.localwallet.base.legacy.appContext
+import com.localwallet.widget.balance.MoneyWidgets
 import com.localwallet.data.undo.UndoDelete
 import com.localwallet.data.model.Expense
 import com.localwallet.data.repository.CategoryRuleRepository
@@ -22,7 +24,6 @@ import androidx.lifecycle.viewModelScope
 import com.localwallet.base.Toaster
 import com.localwallet.base.legacy.SharedPrefs
 import com.localwallet.base.legacy.Transaction
-import com.localwallet.base.legacy.refreshWidget
 import com.localwallet.base.model.TransactionType
 import com.localwallet.base.time.TimeConverter
 import com.localwallet.base.time.TimeProvider
@@ -66,7 +67,6 @@ import com.localwallet.wallet.domain.deprecated.logic.currency.ExchangeRatesLogi
 import com.localwallet.wallet.domain.deprecated.logic.loantrasactions.LoanTransactionsLogic
 import com.localwallet.wallet.domain.deprecated.logic.model.CreateAccountData
 import com.localwallet.wallet.domain.deprecated.logic.model.CreateCategoryData
-import com.localwallet.widget.balance.WalletBalanceWidgetReceiver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.ImmutableList
@@ -701,7 +701,7 @@ class EditTransactionViewModel @Inject constructor(
                     associateTagToTransaction(it, id)
                 }
 
-                refreshWidget(WalletBalanceWidgetReceiver::class.java)
+                MoneyWidgets.refresh(appContext)
             }
 
             closeScreen()
@@ -727,7 +727,7 @@ class EditTransactionViewModel @Inject constructor(
                     accountName = context.getString(R.string.owed_to_me),
                     alreadyReceived = back.alreadyReceived,
                 )
-                refreshWidget(WalletBalanceWidgetReceiver::class.java)
+                MoneyWidgets.refresh(appContext)
             }
             closeScreen()
         }
@@ -758,7 +758,7 @@ class EditTransactionViewModel @Inject constructor(
                         tagRepository.associateTagToEntity(AssociationId(copy.id), tag)
                     }
                 }
-                refreshWidget(WalletBalanceWidgetReceiver::class.java)
+                MoneyWidgets.refresh(appContext)
             }
             closeScreen()
         }
@@ -874,7 +874,7 @@ class EditTransactionViewModel @Inject constructor(
                     transactionRepo.save(it)
                 }
 
-                refreshWidget(WalletBalanceWidgetReceiver::class.java)
+                MoneyWidgets.refresh(appContext)
             }
 
             if (closeScreen) {

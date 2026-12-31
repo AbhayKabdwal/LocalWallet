@@ -45,7 +45,7 @@ fun WalletMaterial3Theme(
         // Wallpaper colours replace the palette, and its picture with it.
         LocalPaletteId provides if (dynamic) WALLPAPER_PALETTE_ID else theme.palette.id,
     ) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialTheme(colorScheme = scheme, typography = WalletMaterialTypography, content = content)
     }
 }
 

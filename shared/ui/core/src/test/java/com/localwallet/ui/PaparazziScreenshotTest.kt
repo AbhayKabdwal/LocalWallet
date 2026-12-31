@@ -1,5 +1,7 @@
 package com.localwallet.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.localwallet.ui.component.LocalMotion
 import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -23,7 +25,7 @@ open class PaparazziScreenshotTest {
                 },
                 isTrueBlack = false
             ) {
-                content()
+                CompositionLocalProvider(LocalMotion provides false) { content() }
             }
         }
     }

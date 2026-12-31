@@ -56,7 +56,6 @@ import com.localwallet.ui.R
 import com.localwallet.wallet.ui.theme.Gradient
 import com.localwallet.wallet.ui.theme.GradientGreen
 import com.localwallet.wallet.ui.theme.GradientBrand
-import com.localwallet.wallet.ui.theme.Green
 import com.localwallet.wallet.ui.theme.Brand
 import com.localwallet.wallet.ui.theme.components.WalletCircleButton
 import com.localwallet.wallet.ui.theme.components.WalletIcon
@@ -141,7 +140,7 @@ fun BoxWithConstraintsScope.BottomBar(
             icon = R.drawable.ic_accounts,
             name = stringResource(R.string.accounts),
             selected = tab == MainTab.ACCOUNTS,
-            selectedColor = Green
+            selectedColor = Brand
         ) {
             selectTab(MainTab.ACCOUNTS)
         }
@@ -253,7 +252,7 @@ fun BoxWithConstraintsScope.BottomBar(
             }
 
             MainTab.ACCOUNTS -> {
-                GradientGreen
+                GradientBrand
             }
         },
         hasShadow = !expanded,

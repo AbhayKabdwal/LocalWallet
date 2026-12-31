@@ -28,6 +28,10 @@ class Navigation @Inject constructor() {
   var lastScreen: Screen? = null
     private set
 
+  /** Whether [currentScreen] was reached by going back, so it can come in from that side. */
+  var wentBack: Boolean = false
+    private set
+
   @Deprecated("Legacy code. Don't use it, please.")
   data class ModalBackHandler(
     val id: UUID,
@@ -36,6 +40,7 @@ class Navigation @Inject constructor() {
 
   fun navigateTo(screen: Screen) {
     lastScreen?.let(backStack::push)
+    wentBack = false
     switchScreen(screen)
   }
 
@@ -63,6 +68,7 @@ class Navigation @Inject constructor() {
 
   fun back(): Boolean {
     if (backStack.isNotEmpty()) {
+      wentBack = true
       switchScreen(backStack.pop())
       return true
     }

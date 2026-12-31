@@ -1,5 +1,20 @@
 package com.localwallet.reports.recap
 
+import java.time.YearMonth
+import kotlinx.coroutines.launch
+import com.localwallet.ui.component.countedTo
+import com.localwallet.ui.component.ScreenHeader
+import com.localwallet.ui.component.EmptyPictureKind
+import com.localwallet.legacy.ui.component.EmptyState
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.fillMaxWidth
+import android.graphics.Picture
 import kotlin.math.floor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,7 +49,6 @@ import com.localwallet.reports.charts.ShareBar
 import com.localwallet.reports.charts.money
 import com.localwallet.reports.charts.percent
 import com.localwallet.ui.R
-import com.localwallet.wallet.ui.theme.components.BackButton
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -58,24 +73,25 @@ internal fun RecapUI(state: RecapState, onEvent: (RecapEvent) -> Unit, onBack: (
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackButton(modifier = Modifier.padding(start = 20.dp, top = 16.dp), onClick = onBack)
         val recap = state.recap
+        val picture = remember { Picture() }
+        ScreenHeader(title = stringResource(R.string.monthly_recap), onBack = onBack) {
+            if (recap != null) ShareButton(picture, recap.start)
+        }
         when {
-            recap != null -> Recap(state, recap, onEvent)
-            !state.loading -> {
-                Title(stringResource(R.string.monthly_recap), Modifier.padding(horizontal = 24.dp))
-                ReportCard(
-                    title = stringResource(R.string.recap_none_title),
-                    summary = stringResource(R.string.recap_none),
-                ) {}
-            }
+            recap != null -> Recap(state, recap, picture, onEvent)
+            !state.loading -> EmptyState(
+                kind = EmptyPictureKind.Chart,
+                title = stringResource(R.string.recap_none_title),
+                text = stringResource(R.string.recap_none),
+            )
         }
         Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun Recap(state: RecapState, recap: MonthRecap, onEvent: (RecapEvent) -> Unit) {
+private fun Recap(state: RecapState, recap: MonthRecap, picture: Picture, onEvent: (RecapEvent) -> Unit) {
     val currency = state.currency
     Row(
         modifier = Modifier.padding(start = 24.dp, end = 12.dp),
@@ -93,10 +109,7 @@ private fun Recap(state: RecapState, recap: MonthRecap, onEvent: (RecapEvent) ->
         }
     }
 
-    ReportCard(title = stringResource(R.string.recap_you_spent)) {
-        Figure(money(recap.spent, currency))
-        recap.spentBefore?.let { Muted(comparison(recap.spent, it, currency)) }
-    }
+    Headline(recap, currency, picture)
     recap.biggestChange?.let { change ->
         ReportCard(title = stringResource(R.string.recap_biggest_change)) {
             Figure(change.name)
@@ -124,6 +137,45 @@ private fun Recap(state: RecapState, recap: MonthRecap, onEvent: (RecapEvent) ->
         }
     }
     Savings(state.goals, recap, currency)
+}
+
+/** The month at a glance. This is also the picture that gets shared, so it says which month it is. */
+@Composable
+private fun Headline(recap: MonthRecap, currency: String, picture: Picture) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            // Only rounded on the screen: the shared picture shouldn't have transparent corners.
+            .clip(UI.shapes.r2)
+            .recordInto(picture)
+            .background(UI.colors.medium)
+            .padding(20.dp),
+    ) {
+        Muted("${stringResource(R.string.recap_you_spent)} · ${monthName(recap.start)}")
+        Text(
+            text = money(countedTo("recap ${recap.start}", recap.spent), currency),
+            style = UI.typo.nH1.style(color = UI.colors.pureInverse, fontWeight = FontWeight.ExtraBold),
+        )
+        recap.spentBefore?.let { Muted(comparison(recap.spent, it, currency)) }
+        if (recap.categories.isNotEmpty()) {
+            Spacer(Modifier.height(20.dp))
+            key(recap.start) { CategoryRing(recap.categories) }
+        }
+    }
+}
+
+@Composable
+private fun ShareButton(picture: Picture, month: LocalDate) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    IconButton(onClick = { scope.launch { sharePicture(context, picture, "recap-${YearMonth.from(month)}") } }) {
+        Icon(
+            painter = painterResource(R.drawable.ic_share),
+            contentDescription = stringResource(R.string.recap_share),
+            tint = UI.colors.pureInverse,
+        )
+    }
 }
 
 @Composable

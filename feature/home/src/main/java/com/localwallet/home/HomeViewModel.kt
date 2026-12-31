@@ -1,5 +1,6 @@
 package com.localwallet.home
 
+import com.localwallet.base.legacy.SharedPrefs
 import com.localwallet.legacy.money.SafeToSpendUseCase
 import com.localwallet.legacy.money.SafeToSpend
 import androidx.compose.runtime.Composable
@@ -106,47 +107,57 @@ class HomeViewModel @Inject constructor(
     private val safeToSpendUseCase: SafeToSpendUseCase,
     private val streakUseCase: StreakUseCase,
     private val moneyOwed: MoneyOwedUseCase,
+    private val sharedPrefs: SharedPrefs,
+    private val memory: HomeMemory,
 ) : ComposeViewModel<HomeState, HomeEvent>() {
+    private val before = memory.recall(walletContext.selectedPeriod)
+
+    /** Whether everything on the page is loaded, now or [before]. */
+    private var complete = before != null
+
     private var currentTheme by mutableStateOf(Theme.AUTO)
-    private var name by mutableStateOf("")
+    private var name by mutableStateOf(before?.name.orEmpty())
     private var period by mutableStateOf(walletContext.selectedPeriod)
     private var baseData by mutableStateOf(
-        AppBaseData(
+        before?.baseData ?: AppBaseData(
             baseCurrency = "",
             accounts = persistentListOf(),
             categories = persistentListOf()
         )
     )
-    private var history by mutableStateOf<ImmutableList<TransactionHistoryItem>>(persistentListOf())
-    private var stats by mutableStateOf(IncomeExpensePair.zero())
-    private var balance by mutableStateOf(BigDecimal.ZERO)
+    private var history by mutableStateOf(before?.history ?: persistentListOf())
+    private var stats by mutableStateOf(before?.stats ?: IncomeExpensePair.zero())
+    private var balance by mutableStateOf(before?.balance ?: BigDecimal.ZERO)
     private var buffer by mutableStateOf(
-        BufferInfo(
+        before?.buffer ?: BufferInfo(
             amount = BigDecimal.ZERO,
             bufferDiff = BigDecimal.ZERO,
         )
     )
     private var upcoming by mutableStateOf(
-        LegacyDueSection(
+        before?.upcoming ?: LegacyDueSection(
             trns = persistentListOf(),
             stats = IncomeExpensePair.zero(),
             expanded = false,
         )
     )
     private var overdue by mutableStateOf(
-        LegacyDueSection(
+        before?.overdue ?: LegacyDueSection(
             trns = persistentListOf(),
             stats = IncomeExpensePair.zero(),
             expanded = false,
         )
     )
-    private var safeToSpend by mutableStateOf<SafeToSpend?>(null)
-    private var tip by mutableStateOf<Tip?>(null)
-    private var streak by mutableStateOf(0)
-    private var owedToMe by mutableStateOf<String?>(null)
-    private var hideBalance by mutableStateOf(false)
-    private var hideIncome by mutableStateOf(false)
-    private var expanded by mutableStateOf(true)
+    private var safeToSpend by mutableStateOf(before?.safeToSpend)
+    private var tip by mutableStateOf(before?.tip)
+    private var streak by mutableStateOf(before?.streak ?: 0)
+    private var owedToMe by mutableStateOf(before?.owedToMe)
+    private var hideBalance by mutableStateOf(
+        // Not from before: it may have been turned on since.
+        sharedPrefs.getBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false)
+    )
+    private var hideIncome by mutableStateOf(sharedPrefs.getBoolean(SharedPrefs.HIDE_INCOME, false))
+    private var expanded by mutableStateOf(before?.expanded ?: true)
 
     @Composable
     override fun uiState(): HomeState {
@@ -309,6 +320,28 @@ class HomeViewModel @Inject constructor(
                 is HomeEvent.SetExpanded -> setExpanded(event.expanded)
             }
         }
+    }
+
+    override fun onCleared() {
+        if (!complete) return
+        memory.remember(
+            ShownHome(
+                period = period,
+                name = name,
+                baseData = baseData,
+                history = history,
+                stats = stats,
+                balance = balance,
+                buffer = buffer,
+                upcoming = upcoming,
+                overdue = overdue,
+                safeToSpend = safeToSpend,
+                tip = tip,
+                streak = streak,
+                owedToMe = owedToMe,
+                expanded = expanded,
+            )
+        )
     }
 
     private suspend fun start() {
@@ -477,6 +510,7 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun loadTip(unit: Unit) {
         tip = ioThread { tipsRepository.current() }
+        complete = true
     }
 // -----------------------------------------------------------------
 
