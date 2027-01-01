@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,10 +53,12 @@ fun OwedScreenImpl() {
     OwedUI(state = viewModel.uiState(), onEvent = viewModel::onEvent, onBack = { nav.back() })
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OwedUI(state: OwedState?, onEvent: (OwedEvent) -> Unit, onBack: () -> Unit) {
     var receiving by remember { mutableStateOf<OwedItem?>(null) }
     var writingOff by remember { mutableStateOf<OwedItem?>(null) }
+    var lending by remember { mutableStateOf<OwedItem?>(null) }
 
     PlainScreen(title = stringResource(R.string.owed_to_me), onBack = onBack) {
         if (state == null) return@PlainScreen
@@ -90,13 +94,18 @@ internal fun OwedUI(state: OwedState?, onEvent: (OwedEvent) -> Unit, onBack: () 
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         enabled = item.accounts.isNotEmpty(),
                         onClick = { receiving = item },
                     ) { Text(stringResource(R.string.got_it_back), color = UI.colors.pureInverse) }
                     TextButton(onClick = { writingOff = item }) {
                         Text(stringResource(R.string.not_coming_back), color = UI.colors.pureInverse)
+                    }
+                    if (item.canBeLoan) {
+                        TextButton(onClick = { lending = item }) {
+                            Text(stringResource(R.string.move_to_loans), color = UI.colors.pureInverse)
+                        }
                     }
                 }
             }
@@ -119,6 +128,16 @@ internal fun OwedUI(state: OwedState?, onEvent: (OwedEvent) -> Unit, onBack: () 
             onConfirm = { amount, into ->
                 receiving = null
                 onEvent(OwedEvent.Received(item, amount, into.id))
+            },
+        )
+    }
+    lending?.let { item ->
+        MoveToLoansDialog(
+            item = item,
+            onDismiss = { lending = null },
+            onConfirm = { name ->
+                lending = null
+                onEvent(OwedEvent.MoveToLoans(item, name))
             },
         )
     }
@@ -218,6 +237,45 @@ private fun ReceivedDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+@Composable
+private fun MoveToLoansDialog(item: OwedItem, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    val owedBy = stringResource(R.string.owed_by)
+    var name by remember { mutableStateOf(personIn(item.note, owedBy) ?: item.title.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.move_to_loans_question)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.move_to_loans_description, money(item.remaining, item.currency)))
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.lent_to)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name) }) {
+                Text(stringResource(R.string.move_to_loans))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+/** Who owes it, from the "Owed by Sam" line the app puts in the note. [pattern] is that text with a %1$s. */
+internal fun personIn(note: String?, pattern: String): String? {
+    val before = pattern.substringBefore("%1\$s")
+    val after = pattern.substringAfter("%1\$s", "")
+    return note?.lines()
+        ?.lastOrNull { it.startsWith(before) && it.endsWith(after) && it.length > before.length + after.length }
+        ?.removePrefix(before)?.removeSuffix(after)?.trim()?.ifEmpty { null }
 }
 
 private fun money(amount: Double, currency: String) = "${amount.format(currency)} $currency"

@@ -64,7 +64,7 @@ Yes. Put a widget on your home screen, in the colours of your theme. There are e
 
 ### Does it have to look boring?
 
-No. Pick one of ten themes, most of them in light, dark and AMOLED, or use your wallpaper's colours.
+No. Pick one of 16 themes, most of them in light, dark and AMOLED, or use your wallpaper's colours.
 
 <img src="docs/assets/readme/make-it-yours.webp" width="100%" alt="One Home screen cut in half: the light default theme on the left and the dark Black Cat theme on the right">
 
@@ -144,7 +144,7 @@ anywhere. Without it, the app works as a normal expense tracker.
 - **Widgets**: balance, spending, safe to spend, recent transactions, upcoming bills, budgets and quick add
 - A Quick Settings tile for a new expense
 - App lock with your fingerprint, face or screen lock
-- Ten themes, four of them built around a picture, or your wallpaper's colours on Android 12 and newer
+- 16 themes, four of them built around a picture, or your wallpaper's colours on Android 12 and newer
 - Fully in English, German, Spanish, Hindi and Russian, and partly in more languages
 
 **Your data**

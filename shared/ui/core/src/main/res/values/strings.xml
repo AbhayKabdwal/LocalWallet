@@ -599,7 +599,7 @@
     <string name="tip_messages_text">The app can read them on your phone and suggest each payment for you to accept or skip.</string>
     <string name="tip_messages_action">Set it up</string>
     <string name="tip_theme_title">Make it yours</string>
-    <string name="tip_theme_text">Pick from ten themes, or use the colours of your wallpaper.</string>
+    <string name="tip_theme_text">Pick a theme you like, or use the colours of your wallpaper.</string>
     <string name="tip_theme_action">Choose a theme</string>
     <string name="tip_tile_title">Add an expense from anywhere</string>
     <string name="tip_tile_text">Put an \"Add expense\" tile in Quick Settings, one swipe from the top of the screen.</string>
@@ -961,4 +961,15 @@
     <string name="widget_budget_left">%1$s left</string>
     <string name="widget_budget_over">%1$s over</string>
     <string name="widget_open_app">Open the app to get started</string>
+    <string name="show_original_message">Show original message</string>
+    <string name="hide_original_message">Hide original message</string>
+    <string name="alert_progress">%1$d of %2$d</string>
+    <string name="alert_amount_converted">The message says %1$s. Converted with your exchange rate.</string>
+    <string name="alert_enter_amount">The message says %1$s. Enter the amount in %2$s.</string>
+    <string name="accept_and_agree">I accept and agree</string>
+    <string name="alert_not_saved">This couldn\'t be saved. Check the amount and the account.</string>
+    <string name="move_to_loans">Move to Loans</string>
+    <string name="move_to_loans_question">Move to Loans?</string>
+    <string name="move_to_loans_description">%1$s moves to Loans as money you lent. It counts as spending on the day you paid it, and as income when you get it back.</string>
+    <string name="lent_to">Lent to</string>
 </resources>

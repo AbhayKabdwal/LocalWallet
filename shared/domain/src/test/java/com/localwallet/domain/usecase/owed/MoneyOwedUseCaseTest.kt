@@ -1,9 +1,11 @@
 package com.localwallet.domain.usecase.owed
 
 import com.localwallet.base.time.TimeProvider
+import com.localwallet.data.db.entity.LoanEntity
 import com.localwallet.data.model.Account
 import com.localwallet.data.model.AccountId
 import com.localwallet.data.model.Expense
+import com.localwallet.data.model.LoanType
 import com.localwallet.data.model.PositiveValue
 import com.localwallet.data.model.Transaction
 import com.localwallet.data.model.TransactionId
@@ -23,6 +25,7 @@ import org.junit.Before
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.ZoneOffset
 import java.util.UUID
 
 class MoneyOwedUseCaseTest {
@@ -142,6 +145,60 @@ class MoneyOwedUseCaseTest {
 
         spent() shouldBe 60.0
         useCase.items() shouldBe emptyList()
+    }
+
+    private val loans = mutableListOf<LoanEntity>()
+    private val toLoan = OwedToLoanUseCase(
+        moneyOwed = useCase,
+        loanDao = mockk { coEvery { findMaxOrderNum() } returns 2.0 },
+        loanWriter = mockk { coEvery { save(any()) } answers { loans += firstArg<LoanEntity>() } },
+        timeConverter = mockk {
+            every { any<Instant>().toLocalDateTime() } answers { firstArg<Instant>().atZone(ZoneOffset.UTC).toLocalDateTime() }
+        },
+    )
+
+    @Test
+    fun `money owed becomes a loan without touching the balance`() = runTest {
+        val expense = expense(60.0)
+        setAside(expense, "60")
+        val id = toLoan.convert(useCase.items().single(), " Sam ")
+
+        val loan = loans.single()
+        loan.id shouldBe id
+        loan.name shouldBe "Sam"
+        loan.note shouldBe "Dinner"
+        loan.amount shouldBe 60.0
+        loan.type shouldBe LoanType.LEND
+        loan.accountId shouldBe bank.value
+        val lent = transactions.values.single() as Expense
+        lent.id shouldBe expense.id
+        lent.metadata.loanId shouldBe id
+        lent.title?.value shouldBe "Sam"
+        lent.description?.value shouldBe "Dinner\nOwed by Sam"
+        bankChange() shouldBe -60.0
+        useCase.items() shouldBe emptyList()
+    }
+
+    @Test
+    fun `only what is still owed becomes a loan`() = runTest {
+        setAside(expense(60.0), "30")
+        useCase.receive(useCase.items().single(), BigDecimal("10"), bank)
+        toLoan.convert(useCase.items().single(), "Sam")
+
+        loans.single().amount shouldBe 20.0
+        bankChange() shouldBe -50.0
+        useCase.items().single().settled shouldBe true
+        // A second go finds nothing left.
+        toLoan.convert(useCase.items().single(), "Sam") shouldBe null
+        loans.size shouldBe 1
+    }
+
+    @Test
+    fun `a loan needs a name`() = runTest {
+        setAside(expense(60.0), "30")
+        toLoan.convert(useCase.items().single(), "  ") shouldBe null
+        loans.size shouldBe 0
+        useCase.items().single().settled shouldBe false
     }
 
     @Test

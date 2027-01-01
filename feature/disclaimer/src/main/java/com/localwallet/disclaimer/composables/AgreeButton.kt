@@ -1,5 +1,7 @@
 package com.localwallet.disclaimer.composables
 
+import com.localwallet.ui.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -17,6 +19,6 @@ fun AgreeButton(
         enabled = enabled,
         onClick = onClick,
     ) {
-        Text("I accept and agree")
+        Text(stringResource(R.string.accept_and_agree))
     }
 }

@@ -1,17 +1,15 @@
 package com.localwallet.importdata.csv.domain
 
 import com.localwallet.base.model.TransactionType
+import com.localwallet.base.parseAmountText
 import com.localwallet.importdata.csv.CSVRow
 import com.localwallet.importdata.csv.ColumnMapping
 import com.localwallet.importdata.csv.DateMetadata
 import com.localwallet.importdata.csv.TrnTypeMetadata
-import java.text.DecimalFormat
-import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.Locale
 import kotlin.math.abs
 
 // region Parse amount
@@ -30,30 +28,8 @@ fun parseAmount(
         1_0000 -> 10_000.0
         else -> 1.0
     }
-    val double = parsePositiveDouble(value) ?: return@tryParse null
+    val double = parseAmountText(value) ?: return@tryParse null
     abs(double * multiplier)
-}
-
-private fun parsePositiveDouble(string: String): Double? {
-    val cleanedString = string
-        .replace("-", "")
-        .replace(" ", ".")
-        .filter { it.isDigit() || it == '.' }
-
-    val numberFormat = NumberFormat.getInstance(Locale.US)
-    if (numberFormat is DecimalFormat) {
-        try {
-            numberFormat.applyPattern("#,###.##")
-            val parsedNumber = numberFormat.parse(cleanedString)?.toDouble()
-            if (parsedNumber != null) {
-                return parsedNumber
-            }
-        } catch (e: Exception) {
-            // ignored
-        }
-    }
-
-    return cleanedString.toDoubleOrNull() ?: string.toDoubleOrNull()
 }
 // endregion
 

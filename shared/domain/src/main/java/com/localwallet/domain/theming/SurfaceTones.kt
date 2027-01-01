@@ -70,6 +70,30 @@ internal object ThemeToneTable {
             light = tones(0xFFF2F5EA, 0xFFE4EADA, 0xFF323C40, 0xFF55635B, 0xFFCBD5BF),
             dark = tones(0xFF2D353B, 0xFF39444A, 0xFFDDD1B6, 0xFFAEBAB1, 0xFF4F5A60),
         ),
+        "catppuccin" to ThemeTones(
+            light = tones(0xFFEFF1F5, 0xFFE3E7EE, 0xFF3C3F58, 0xFF5A5D75, 0xFFCCD0DA),
+            dark = tones(0xFF1E1E2E, 0xFF2B2C3F, 0xFFCDD6F4, 0xFFA6ADC8, 0xFF45475A),
+        ),
+        "rose_pine" to ThemeTones(
+            light = tones(0xFFFAF4ED, 0xFFF2E9E1, 0xFF3E3A58, 0xFF625E7A, 0xFFDFD5CF),
+            dark = tones(0xFF191724, 0xFF26233A, 0xFFE0DEF4, 0xFFA8A4C0, 0xFF403D52),
+        ),
+        "tokyo_night" to ThemeTones(
+            light = tones(0xFFEEF0F7, 0xFFDFE3F0, 0xFF2C3350, 0xFF525870, 0xFFC6CCDF),
+            dark = tones(0xFF1A1B26, 0xFF24283B, 0xFFC0CAF5, 0xFF9AA5CE, 0xFF3B4261),
+        ),
+        "mono" to ThemeTones(
+            light = tones(0xFFFFFFFF, 0xFFF1F1F1, 0xFF111111, 0xFF5C5C5C, 0xFFD9D9D9),
+            dark = tones(0xFF0E0E0E, 0xFF1C1C1C, 0xFFF5F5F5, 0xFFA3A3A3, 0xFF333333),
+        ),
+        "lagoon" to ThemeTones(
+            light = tones(0xFFF0F8F7, 0xFFDFEFED, 0xFF12312F, 0xFF48635F, 0xFFC0D9D5),
+            dark = tones(0xFF0B1F20, 0xFF163233, 0xFFE2F2EF, 0xFF9DB8B4, 0xFF2A4C4D),
+        ),
+        "sunset" to ThemeTones(
+            light = tones(0xFFFFF5F1, 0xFFFBE6DE, 0xFF3A1F2B, 0xFF735260, 0xFFEFCFC4),
+            dark = tones(0xFF24141F, 0xFF36202E, 0xFFFBE9E4, 0xFFC9A9B0, 0xFF523546),
+        ),
         "black_cat" to ThemeTones(
             light = BlackCatTones,
             dark = BlackCatTones,

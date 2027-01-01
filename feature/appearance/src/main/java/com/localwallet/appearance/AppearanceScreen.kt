@@ -311,8 +311,10 @@ private fun ThemeSwatch(palette: Palette, selected: Boolean, onClick: () -> Unit
         // The name is part of the target, not only the circle.
         modifier = Modifier
             .width(72.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .clip(RoundedCornerShape(8.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            // Keeps the rounded corners from cutting into a long name.
+            .padding(bottom = 6.dp),
     ) {
         Box(contentAlignment = Alignment.BottomEnd) {
             Box(

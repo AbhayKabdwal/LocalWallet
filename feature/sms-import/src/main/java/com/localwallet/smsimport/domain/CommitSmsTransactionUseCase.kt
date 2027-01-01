@@ -2,7 +2,9 @@ package com.localwallet.smsimport.domain
 
 import arrow.core.Either
 import arrow.core.raise.either
+import arrow.core.raise.ensure
 import arrow.core.raise.ensureNotNull
+import com.localwallet.base.parseAmountText
 import com.localwallet.data.model.AccountId
 import com.localwallet.data.model.CategoryId
 import com.localwallet.data.model.Expense
@@ -47,21 +49,23 @@ class CommitSmsTransactionUseCase @Inject constructor(
 
     suspend fun commit(input: Input): Either<String, Unit> = either {
         val pending = input.pending
-        val amount = ensureNotNull(
-            (input.amountOverride ?: pending.amount).toDoubleOrNull(),
-        ) { "Amount is not a number" }
-
         val account = ensureNotNull(
             accountRepository.findById(AccountId(input.accountId)),
         ) { "Account no longer exists" }
 
-        val asset = pending.currency
-            ?.let { AssetCode.from(it).getOrNull() }
-            ?: account.asset
+        // What the user entered is in the account's currency. The alert's own
+        // figure only is when the two currencies match.
+        ensure(input.amountOverride != null || pending.isIn(account.asset)) {
+            "The alert is in ${pending.currency}, the account in ${account.asset.code}"
+        }
+        val amount = ensureNotNull(
+            input.amountOverride?.let(::parseAmountText) ?: pending.amount
+                .takeIf { input.amountOverride == null }?.toDoubleOrNull(),
+        ) { "Amount is not a number" }
 
         val value = PositiveValue(
             amount = PositiveDouble.from(amount).bind(),
-            asset = asset,
+            asset = account.asset,
         )
         val title = (input.titleOverride ?: pending.merchant)
             ?.let { NotBlankTrimmedString.from(it).getOrNull() }
@@ -104,6 +108,9 @@ class CommitSmsTransactionUseCase @Inject constructor(
         rememberChoices(input)
         finish(pending, SmsImportLogEntity.STATUS_IMPORTED)
     }
+
+    private fun SmsPendingEntity.isIn(asset: AssetCode): Boolean =
+        currency == null || currency == asset.code
 
     /** Skip, ignore, or "not a transaction" - all recorded so it is never re-offered. */
     suspend fun dismiss(pending: SmsPendingEntity, status: String) {

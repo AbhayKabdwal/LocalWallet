@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -40,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import com.localwallet.base.parseAmountText
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -72,9 +75,9 @@ private fun SmsReviewUi(
         topBar = {
             ScreenHeader(
                 title = if (state.current != null) {
-                    "${state.position} of ${state.total}"
+                    stringResource(R.string.alert_progress, state.position, state.total)
                 } else {
-                    "Bank alerts"
+                    stringResource(R.string.settings_bank_alerts)
                 },
                 onBack = { nav.onBackPressed() },
                 modifier = Modifier.statusBarsPadding(),
@@ -304,17 +307,24 @@ private fun ReviewCard(
 ) {
     val pending = state.current ?: return
 
-    var amount by remember(pending.sourceId) { mutableStateOf(pending.amount) }
     var title by remember(pending.sourceId) { mutableStateOf(pending.merchant.orEmpty()) }
     var accountId by remember(pending.sourceId) { mutableStateOf<UUID?>(null) }
     var categoryId by remember(pending.sourceId) { mutableStateOf<UUID?>(null) }
     var showRaw by remember(pending.sourceId) { mutableStateOf(false) }
 
-    LaunchedEffect(state.suggestedAccountId, pending.sourceId) {
-        if (accountId == null) accountId = state.suggestedAccountId
+    LaunchedEffect(state.suggestion?.accountId, pending.sourceId) {
+        if (accountId == null) accountId = state.suggestion?.accountId
     }
-    LaunchedEffect(state.suggestedCategoryId, pending.sourceId) {
-        if (categoryId == null) categoryId = state.suggestedCategoryId
+    LaunchedEffect(state.suggestion?.categoryId, pending.sourceId) {
+        if (categoryId == null) categoryId = state.suggestion?.categoryId
+    }
+
+    // The account decides the currency the payment is saved in.
+    val accountCurrency = state.accounts.firstOrNull { it.id == accountId }?.currency
+    val foreignTo = accountCurrency?.takeIf { pending.currency != null && it != pending.currency }
+    val converted = foreignTo?.let { state.suggestion?.converted?.get(it) }
+    var amount by remember(pending.sourceId, foreignTo, converted) {
+        mutableStateOf(if (foreignTo == null) pending.amount else converted.orEmpty())
     }
 
     val isIncome = pending.direction == IngestMessagesUseCase.DIRECTION_INCOME
@@ -331,7 +341,7 @@ private fun ReviewCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (isIncome) "Income" else "Expense",
+                        text = stringResource(if (isIncome) R.string.income else R.string.expense),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -345,7 +355,23 @@ private fun ReviewCard(
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it },
-                    label = { Text("Amount${pending.currency?.let { " ($it)" }.orEmpty()}") },
+                    label = {
+                        val currency = accountCurrency ?: pending.currency
+                        Text(stringResource(R.string.amount) + currency?.let { " ($it)" }.orEmpty())
+                    },
+                    supportingText = foreignTo?.let { currency ->
+                        {
+                            val original = "${pending.amount} ${pending.currency}"
+                            Text(
+                                if (converted != null) {
+                                    stringResource(R.string.alert_amount_converted, original)
+                                } else {
+                                    stringResource(R.string.alert_enter_amount, original, currency)
+                                },
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -390,7 +416,7 @@ private fun ReviewCard(
                 // Showing the original message is what turns the parser from a
                 // black box into something the user can actually verify.
                 TextButton(onClick = { showRaw = !showRaw }) {
-                    Text(if (showRaw) "Hide original message" else "Show original message")
+                    Text(stringResource(if (showRaw) R.string.hide_original_message else R.string.show_original_message))
                 }
                 if (showRaw) {
                     Text(
@@ -407,6 +433,7 @@ private fun ReviewCard(
                 accountId?.let { id ->
                     onEvent(
                         SmsReviewEvent.Add(
+                            sourceId = pending.sourceId,
                             accountId = id,
                             categoryId = categoryId,
                             amount = amount,
@@ -415,20 +442,20 @@ private fun ReviewCard(
                     )
                 }
             },
-            enabled = accountId != null && amount.toDoubleOrNull() != null,
+            enabled = accountId != null && (parseAmountText(amount) ?: 0.0) > 0.0,
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.add)) }
 
         OutlinedButton(
-            onClick = { onEvent(SmsReviewEvent.Skip) },
+            onClick = { onEvent(SmsReviewEvent.Skip(pending.sourceId)) },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.skip)) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onEvent(SmsReviewEvent.IgnoreSender) }) {
+            TextButton(onClick = { onEvent(SmsReviewEvent.IgnoreSender(pending.sourceId)) }) {
                 Text(stringResource(R.string.ignore_this_sender))
             }
-            TextButton(onClick = { onEvent(SmsReviewEvent.NotATransaction) }) {
+            TextButton(onClick = { onEvent(SmsReviewEvent.NotATransaction(pending.sourceId)) }) {
                 Text(stringResource(R.string.not_a_transaction))
             }
         }
@@ -440,9 +467,9 @@ private fun ReviewCard(
             ) { Text(stringResource(R.string.add_all_im_confident_about)) }
         }
 
-        state.error?.let {
+        if (state.error != null) {
             Text(
-                text = it,
+                text = stringResource(R.string.alert_not_saved),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )

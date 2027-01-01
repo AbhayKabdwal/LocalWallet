@@ -15,7 +15,9 @@ import com.localwallet.data.repository.AccountRepository
 import com.localwallet.domain.usecase.owed.MoneyOwedUseCase
 import com.localwallet.domain.usecase.owed.OwedLedger
 import com.localwallet.domain.usecase.owed.OwedMoney
+import com.localwallet.domain.usecase.owed.OwedToLoanUseCase
 import com.localwallet.navigation.EditTransactionScreen
+import com.localwallet.navigation.LoanDetailsScreen
 import com.localwallet.navigation.Navigation
 import com.localwallet.ui.ComposeViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,6 +53,8 @@ data class OwedItem(
     val remaining: Double,
     /** Accounts it can come back to, the one it left first. */
     val accounts: ImmutableList<OwedAccount>,
+    /** A loan is in the currency of its account, so the one it left has to match still. */
+    val canBeLoan: Boolean,
 )
 
 @Immutable
@@ -59,6 +63,7 @@ data class OwedAccount(val id: UUID, val name: String)
 sealed interface OwedEvent {
     data class Received(val item: OwedItem, val amount: BigDecimal, val into: UUID) : OwedEvent
     data class CountAsSpent(val item: OwedItem) : OwedEvent
+    data class MoveToLoans(val item: OwedItem, val name: String) : OwedEvent
     data class Open(val item: OwedItem) : OwedEvent
 }
 
@@ -67,6 +72,7 @@ sealed interface OwedEvent {
 @HiltViewModel
 class OwedViewModel @Inject constructor(
     private val moneyOwed: MoneyOwedUseCase,
+    private val owedToLoan: OwedToLoanUseCase,
     private val accountRepository: AccountRepository,
     private val timeConverter: TimeConverter,
     private val nav: Navigation,
@@ -90,6 +96,12 @@ class OwedViewModel @Inject constructor(
             }
 
             is OwedEvent.CountAsSpent -> change(event.item, moneyOwed::countAsSpent)
+
+            is OwedEvent.MoveToLoans -> change(event.item) { owed ->
+                owedToLoan.convert(owed, event.name)?.let { loanId ->
+                    withContext(Dispatchers.Main) { nav.navigateTo(LoanDetailsScreen(loanId)) }
+                }
+            }
         }
     }
 
@@ -120,6 +132,7 @@ class OwedViewModel @Inject constructor(
                         .sortedByDescending { it.id == trn.fromAccount }
                         .map { OwedAccount(it.id.value, it.name.value) }
                         .toImmutableList(),
+                    canBeLoan = accounts.any { it.id == trn.fromAccount && it.asset == owed.asset },
                 )
             }.partition { it.remaining <= 0 }
             OwedState(waiting = waiting.toImmutableList(), settled = settled.toImmutableList())

@@ -22,6 +22,6 @@ LocalWallet tracks your spending without sending it anywhere. It has no account,
 * Automatic backups encrypted with your password, to any folder or cloud app
 * Opens Ivy Wallet backups
 * CSV import and export, also from Money Manager, Wallet by BudgetBakers, Spendee and Monefy
-* App lock, home screen widgets and ten themes
+* App lock, home screen widgets and 16 themes
 
 LocalWallet is free software under the GPL-3.0.

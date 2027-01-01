@@ -44,7 +44,7 @@ Changes made in this fork, beginning 21 November 2026:
 - Removed the GitHub repository card from the home quick-access menu.
 - Renamed the packages, classes, resources and build plugins to LocalWallet (24 December 2026). The
   names of the database and preference files were kept, so existing data still loads.
-- Redesigned the main screens around neutral cards, and gave each of ten themes its own light and
+- Redesigned the main screens around neutral cards, and gave each theme its own light and
   dark surfaces.
 - Rebuilt the reports: spending pace, daily and weekday patterns, top merchants, recurring payments.
 - Added password-protected exports, a spending widget, streaks and milestones, and home tips.

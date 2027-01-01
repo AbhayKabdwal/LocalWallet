@@ -26,6 +26,7 @@ class OwedPaparazziTest : PaparazziScreenshotTest() {
         amount = amount,
         remaining = remaining,
         accounts = persistentListOf(OwedAccount(UUID.randomUUID(), "Bank")),
+        canBeLoan = true,
     )
 
     @Test

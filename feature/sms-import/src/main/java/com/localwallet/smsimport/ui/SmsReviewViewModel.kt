@@ -1,5 +1,7 @@
 package com.localwallet.smsimport.ui
 
+import arrow.core.Either
+import arrow.core.right
 import com.localwallet.data.model.inTreeOrder
 import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
@@ -16,16 +18,21 @@ import com.localwallet.data.repository.CategoryRuleRepository
 import com.localwallet.smsimport.data.SmsImportDao
 import com.localwallet.smsimport.data.SmsImportLogEntity
 import com.localwallet.smsimport.data.SmsPendingEntity
+import com.localwallet.smsimport.domain.AlertCurrencyUseCase
 import com.localwallet.smsimport.domain.BalanceCheckUseCase
 import com.localwallet.smsimport.domain.CommitSmsTransactionUseCase
+import com.localwallet.smsimport.domain.DecideAlertUseCase
 import com.localwallet.smsimport.domain.IngestMessagesUseCase
 import com.localwallet.smsimport.notifications.BankNotificationListener
 import com.localwallet.smsimport.notifications.NotificationSourceSettings
 import com.localwallet.ui.ComposeViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -41,6 +48,8 @@ import javax.inject.Inject
 class SmsReviewViewModel @Inject constructor(
     private val dao: SmsImportDao,
     private val commit: CommitSmsTransactionUseCase,
+    private val decideAlert: DecideAlertUseCase,
+    private val alertCurrency: AlertCurrencyUseCase,
     private val balanceCheck: BalanceCheckUseCase,
     private val notificationSource: NotificationSourceSettings,
     @dagger.hilt.android.qualifiers.ApplicationContext
@@ -61,8 +70,7 @@ class SmsReviewViewModel @Inject constructor(
     private var accounts by mutableStateOf<ImmutableList<AccountOption>>(persistentListOf())
     private var categories by mutableStateOf<ImmutableList<CategoryOption>>(persistentListOf())
 
-    private var suggestedAccountId by mutableStateOf<UUID?>(null)
-    private var suggestedCategoryId by mutableStateOf<UUID?>(null)
+    private var suggestion by mutableStateOf<AlertSuggestion?>(null)
 
     private var drifts by mutableStateOf<ImmutableList<BalanceDrift>>(persistentListOf())
     private var adjustmentCategoryId by mutableStateOf<UUID?>(null)
@@ -95,8 +103,8 @@ class SmsReviewViewModel @Inject constructor(
             reviewedThisSession = reviewed,
             accounts = accounts,
             categories = categories,
-            suggestedAccountId = suggestedAccountId,
-            suggestedCategoryId = suggestedCategoryId,
+            // Never the previous alert's while this one's are still being looked up.
+            suggestion = suggestion?.takeIf { it.sourceId == current?.sourceId },
             balanceDrifts = drifts,
             suggestedAdjustmentCategoryId = adjustmentCategoryId,
             error = error,
@@ -105,13 +113,29 @@ class SmsReviewViewModel @Inject constructor(
 
     @Composable
     private fun LaunchedSuggestions(current: SmsPendingEntity?) {
-        androidx.compose.runtime.LaunchedEffect(current?.sourceId) {
-            suggestedAccountId = current?.accountHint
-                ?.let { dao.accountForHint(it) }
-                ?.let(::uuidOrNull)
-            suggestedCategoryId = current?.merchant
-                ?.let { categoryRules.categoryFor(it)?.value }
+        androidx.compose.runtime.LaunchedEffect(current?.sourceId, accounts) {
+            suggestion = current?.let {
+                AlertSuggestion(
+                    sourceId = it.sourceId,
+                    accountId = it.accountHint
+                        ?.let { hint -> dao.accountForHint(hint) }
+                        ?.let(::uuidOrNull)
+                        // The account may have been deleted since.
+                        ?.takeIf { id -> accounts.any { account -> account.id == id } },
+                    categoryId = it.merchant?.let { name -> categoryRules.categoryFor(name)?.value },
+                    converted = convertedAmounts(it),
+                )
+            }
         }
+    }
+
+    /** The alert's amount in every other currency an account has, where a rate is known. */
+    private suspend fun convertedAmounts(alert: SmsPendingEntity): ImmutableMap<String, String> {
+        val from = alert.currency ?: return persistentMapOf()
+        val amount = alert.amount.toBigDecimalOrNull() ?: return persistentMapOf()
+        return accounts.map { it.currency }.distinct().filter { it != from }
+            .mapNotNull { to -> alertCurrency.convert(amount, from, to)?.let { to to it.toPlainString() } }
+            .toMap().toImmutableMap()
     }
 
     @Composable
@@ -126,9 +150,10 @@ class SmsReviewViewModel @Inject constructor(
             is SmsReviewEvent.ApplyBalance -> applyBalance(event)
             is SmsReviewEvent.DismissBalance -> dismissBalance(event.accountHint)
             is SmsReviewEvent.Add -> add(event)
-            SmsReviewEvent.Skip -> decide(SmsImportLogEntity.STATUS_SKIPPED)
-            SmsReviewEvent.NotATransaction -> decide(SmsImportLogEntity.STATUS_NOT_A_TRANSACTION)
-            SmsReviewEvent.IgnoreSender -> ignoreSender()
+            is SmsReviewEvent.Skip -> decide(event.sourceId, SmsImportLogEntity.STATUS_SKIPPED)
+            is SmsReviewEvent.NotATransaction ->
+                decide(event.sourceId, SmsImportLogEntity.STATUS_NOT_A_TRANSACTION)
+            is SmsReviewEvent.IgnoreSender -> settle(event.sourceId) { commit.blockSender(it).right() }
             SmsReviewEvent.AddAllHighConfidence -> addAllHighConfidence()
             SmsReviewEvent.DismissError -> error = null
             is SmsReviewEvent.SetNotificationSource -> setNotificationSource(event.enabled)
@@ -139,38 +164,35 @@ class SmsReviewViewModel @Inject constructor(
     }
 
     private fun add(event: SmsReviewEvent.Add) {
-        viewModelScope.launch {
-            val current = dao.pending().first().firstOrNull() ?: return@launch
+        settle(event.sourceId) { alert ->
             commit.commit(
                 CommitSmsTransactionUseCase.Input(
-                    pending = current,
+                    pending = alert,
                     accountId = event.accountId,
                     categoryId = event.categoryId,
                     amountOverride = event.amount,
                     titleOverride = event.title,
                 ),
-            ).fold(
-                ifLeft = { error = it },
-                ifRight = { reviewed++ },
             )
         }
     }
 
-    private fun decide(status: String) {
-        viewModelScope.launch {
-            dao.pending().first().firstOrNull()?.let {
-                commit.dismiss(it, status)
-                reviewed++
-            }
-        }
+    private fun decide(sourceId: String, status: String) {
+        settle(sourceId) { commit.dismiss(it, status).right() }
     }
 
-    private fun ignoreSender() {
+    private fun settle(
+        sourceId: String,
+        action: suspend (SmsPendingEntity) -> Either<String, Unit>,
+    ) {
         viewModelScope.launch {
-            dao.pending().first().firstOrNull()?.let {
-                commit.blockSender(it)
-                reviewed++
-            }
+            decideAlert.decide(sourceId, action)?.fold(
+                ifLeft = { error = it },
+                ifRight = {
+                    error = null
+                    reviewed++
+                },
+            )
         }
     }
 
@@ -190,13 +212,15 @@ class SmsReviewViewModel @Inject constructor(
                 val categoryId = item.merchant
                     ?.let { categoryRules.categoryFor(it)?.value }
 
-                commit.commit(
-                    CommitSmsTransactionUseCase.Input(
-                        pending = item,
-                        accountId = accountId,
-                        categoryId = categoryId,
-                    ),
-                ).onRight { reviewed++ }
+                decideAlert.decide(item.sourceId) {
+                    commit.commit(
+                        CommitSmsTransactionUseCase.Input(
+                            pending = it,
+                            accountId = accountId,
+                            categoryId = categoryId,
+                        ),
+                    )
+                }?.onRight { reviewed++ }
             }
         }
     }
@@ -219,7 +243,7 @@ class SmsReviewViewModel @Inject constructor(
     private fun loadPickerOptions() {
         viewModelScope.launch {
             accounts = accountRepository.findAll()
-                .map { AccountOption(id = it.id.value, name = it.name.value) }
+                .map { AccountOption(id = it.id.value, name = it.name.value, currency = it.asset.code) }
                 .toImmutableList()
             categories = categoryRepository.findAll().inTreeOrder()
                 .map { CategoryOption(id = it.id.value, name = it.name.value) }

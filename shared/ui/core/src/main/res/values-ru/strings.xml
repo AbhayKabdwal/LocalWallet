@@ -613,7 +613,7 @@
     <string name="tip_messages_text">Приложение может читать уведомления на телефоне и предлагать каждый платёж: принять или пропустить.</string>
     <string name="tip_messages_action">Настроить</string>
     <string name="tip_theme_title">Настройте под себя</string>
-    <string name="tip_theme_text">Выберите одну из десяти тем или цвета ваших обоев.</string>
+    <string name="tip_theme_text">Выберите тему по вкусу или цвета ваших обоев.</string>
     <string name="tip_theme_action">Выбрать тему</string>
     <string name="tip_tile_title">Добавляйте расход откуда угодно</string>
     <string name="tip_tile_text">Добавьте плитку «Добавить расход» в быстрые настройки: один свайп сверху экрана.</string>
@@ -989,4 +989,15 @@
     <string name="widget_budget_left">Осталось %1$s</string>
     <string name="widget_budget_over">Превышен на %1$s</string>
     <string name="widget_open_app">Откройте приложение, чтобы начать</string>
+    <string name="show_original_message">Показать исходное сообщение</string>
+    <string name="hide_original_message">Скрыть исходное сообщение</string>
+    <string name="alert_progress">%1$d из %2$d</string>
+    <string name="alert_amount_converted">В сообщении указано %1$s. Пересчитано по вашему курсу.</string>
+    <string name="alert_enter_amount">В сообщении указано %1$s. Введите сумму в %2$s.</string>
+    <string name="accept_and_agree">Принимаю и соглашаюсь</string>
+    <string name="alert_not_saved">Не удалось сохранить. Проверьте сумму и счёт.</string>
+    <string name="move_to_loans">В кредиты</string>
+    <string name="move_to_loans_question">Перенести в кредиты?</string>
+    <string name="move_to_loans_description">%1$s появится в кредитах как деньги, которые вы дали в долг. Это считается тратой в день платежа и доходом, когда деньги вернут.</string>
+    <string name="lent_to">Кому дали</string>
 </resources>

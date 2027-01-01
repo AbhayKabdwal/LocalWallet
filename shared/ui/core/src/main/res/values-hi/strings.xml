@@ -597,7 +597,7 @@
     <string name="tip_messages_text">ऐप उन्हें आपके फ़ोन पर ही पढ़कर हर भुगतान सुझा सकता है। आप उसे मानें या छोड़ दें।</string>
     <string name="tip_messages_action">सेट अप करें</string>
     <string name="tip_theme_title">इसे अपना बनाएं</string>
-    <string name="tip_theme_text">दस थीम में से चुनें या अपने वॉलपेपर के रंग इस्तेमाल करें।</string>
+    <string name="tip_theme_text">अपनी पसंद की थीम चुनें या अपने वॉलपेपर के रंग इस्तेमाल करें।</string>
     <string name="tip_theme_action">थीम चुनें</string>
     <string name="tip_tile_title">कहीं से भी खर्च जोड़ें</string>
     <string name="tip_tile_text">क्विक सेटिंग्स में \"खर्च जोड़ें\" टाइल लगाएं, स्क्रीन के ऊपर से बस एक स्वाइप दूर।</string>
@@ -959,4 +959,15 @@
     <string name="widget_budget_left">%1$s बचे</string>
     <string name="widget_budget_over">%1$s ज़्यादा</string>
     <string name="widget_open_app">शुरू करने के लिए ऐप खोलें</string>
+    <string name="show_original_message">मूल संदेश दिखाएं</string>
+    <string name="hide_original_message">मूल संदेश छिपाएं</string>
+    <string name="alert_progress">%2$d में से %1$d</string>
+    <string name="alert_amount_converted">संदेश में %1$s लिखा है। आपकी विनिमय दर से बदला गया।</string>
+    <string name="alert_enter_amount">संदेश में %1$s लिखा है। राशि %2$s में डालें।</string>
+    <string name="accept_and_agree">मैं स्वीकार करता/करती हूं और सहमत हूं</string>
+    <string name="alert_not_saved">इसे सहेजा नहीं जा सका। राशि और खाता जांचें।</string>
+    <string name="move_to_loans">लोन में ले जाएं</string>
+    <string name="move_to_loans_question">लोन में ले जाएं?</string>
+    <string name="move_to_loans_description">%1$s आपके दिए उधार के रूप में लोन में चले जाएंगे। यह भुगतान के दिन खर्च में और वापस मिलने पर आय में गिना जाएगा।</string>
+    <string name="lent_to">किसे दिया</string>
 </resources>

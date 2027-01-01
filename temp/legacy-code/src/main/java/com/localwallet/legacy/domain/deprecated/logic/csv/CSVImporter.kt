@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.toArgb
 import arrow.core.raise.either
 import com.localwallet.base.legacy.Transaction
 import com.localwallet.base.model.TransactionType
+import com.localwallet.base.parseAmountText
 import com.localwallet.base.time.TimeConverter
 import com.localwallet.data.backup.CSVRow
 import com.localwallet.data.backup.ImportResult
@@ -545,17 +546,12 @@ class CSVImporter @Inject constructor(
 
     companion object {
         /**
-         * Brand's own CSV export quotes thousands separators ("7,400.00"), so the
-         * separator has to be stripped before parsing. In the companion object
-         * so the rule can be unit-tested without standing up the importer's
+         * Exports write amounts as "7,400.00" or "7.400,00" depending on the app
+         * and the phone's language. In the companion object so the rule can be unit-tested without standing up the importer's
          * eight injected dependencies.
          */
         fun mapAmount(amount: String?): Double? {
-            if (amount == null || amount.isBlank()) return null
-
-            return amount
-                .replace(",", "")
-                .toDoubleOrNull()
+            return amount?.let(::parseAmountText)
         }
     }
 }

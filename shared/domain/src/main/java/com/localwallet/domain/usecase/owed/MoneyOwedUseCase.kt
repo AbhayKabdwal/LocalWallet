@@ -84,7 +84,24 @@ class MoneyOwedUseCase @Inject constructor(
     }
 
     /** The rest isn't coming back, so it was spent after all, on the day it was paid. */
-    suspend fun countAsSpent(owed: OwedMoney) {
+    suspend fun countAsSpent(owed: OwedMoney) = spend(owed) { it }
+
+    /**
+     * The rest is the loan [loanId] from now on. Loans are kept as an expense when
+     * the money is lent and an income when it comes back.
+     */
+    internal suspend fun countAsLent(owed: OwedMoney, loanId: UUID, name: NotBlankTrimmedString) = spend(owed) {
+        it.copy(
+            // A loan and its transaction share their name.
+            title = name,
+            description = listOfNotNull(it.title?.takeIf { title -> title != name }?.value, it.description?.value)
+                .joinToString("\n")
+                .let { text -> NotBlankTrimmedString.from(text).getOrNull() },
+            metadata = it.metadata.copy(loanId = loanId),
+        )
+    }
+
+    private suspend fun spend(owed: OwedMoney, change: (Expense) -> Expense) {
         val spent = positive(owed.remaining, owed.asset) ?: return
         val received = positive(owed.received, owed.asset)
         val transfer = owed.transfer
@@ -101,7 +118,7 @@ class MoneyOwedUseCase @Inject constructor(
             account = transfer.fromAccount,
         )
         val settled = received?.let { transfer.copy(fromValue = it, toValue = it) }
-        transactionRepository.saveMany(listOfNotNull(expense, settled))
+        transactionRepository.saveMany(listOfNotNull(change(expense), settled))
     }
 
     private suspend fun owedAccount(asset: AssetCode, name: String): AccountId {

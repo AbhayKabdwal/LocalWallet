@@ -84,6 +84,8 @@ class BalanceCheckUseCase @Inject constructor(
                 ?.let { uuidOrNull(it) }
                 ?.let { accounts[it] }
                 ?: return@mapNotNull null
+            // Two figures in different currencies can't be compared.
+            if (snapshot.currency != null && snapshot.currency != account.asset.code) return@mapNotNull null
 
             val totals = accountBalance.calculate(account.id)
             Drift(

@@ -597,7 +597,7 @@
     <string name="tip_messages_text">Die App kann die Benachrichtigungen auf deinem Telefon lesen und dir jede Zahlung zum Übernehmen oder Überspringen vorschlagen.</string>
     <string name="tip_messages_action">Einrichten</string>
     <string name="tip_theme_title">Mach es zu deinem</string>
-    <string name="tip_theme_text">Wähle aus zehn Designs oder nimm die Farben deines Hintergrundbilds.</string>
+    <string name="tip_theme_text">Wähle ein Design, das dir gefällt, oder nimm die Farben deines Hintergrundbilds.</string>
     <string name="tip_theme_action">Design wählen</string>
     <string name="tip_tile_title">Ausgaben von überall erfassen</string>
     <string name="tip_tile_text">Lege eine Kachel \"Ausgabe hinzufügen\" in die Schnelleinstellungen, ein Wisch von oben genügt.</string>
@@ -959,4 +959,15 @@
     <string name="widget_budget_left">%1$s übrig</string>
     <string name="widget_budget_over">%1$s darüber</string>
     <string name="widget_open_app">Öffne die App, um loszulegen</string>
+    <string name="show_original_message">Ursprüngliche Nachricht anzeigen</string>
+    <string name="hide_original_message">Ursprüngliche Nachricht ausblenden</string>
+    <string name="alert_progress">%1$d von %2$d</string>
+    <string name="alert_amount_converted">In der Nachricht steht %1$s. Umgerechnet mit deinem Wechselkurs.</string>
+    <string name="alert_enter_amount">In der Nachricht steht %1$s. Gib den Betrag in %2$s ein.</string>
+    <string name="accept_and_agree">Ich stimme zu</string>
+    <string name="alert_not_saved">Das konnte nicht gespeichert werden. Prüfe Betrag und Konto.</string>
+    <string name="move_to_loans">Zu Krediten</string>
+    <string name="move_to_loans_question">Zu Krediten verschieben?</string>
+    <string name="move_to_loans_description">%1$s werden unter Kredite als verliehenes Geld geführt. Das zählt am Tag der Zahlung als Ausgabe und bei der Rückzahlung als Einnahme.</string>
+    <string name="lent_to">Verliehen an</string>
 </resources>

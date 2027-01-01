@@ -292,7 +292,13 @@ class EditPlannedViewModel @Inject constructor(
             reset()
 
             loadedRule = screen.plannedPaymentRuleId?.let {
-                ioThread { plannedPaymentRuleDao.findById(it)!!.toLegacyDomain() }
+                val saved = ioThread { plannedPaymentRuleDao.findById(it)?.toLegacyDomain() }
+                if (saved == null) {
+                    // Deleted in the meantime: nothing left to edit.
+                    nav.back()
+                    return@launch
+                }
+                saved
             } ?: PlannedPaymentRule(
                 startDate = null,
                 intervalN = null,
@@ -320,7 +326,8 @@ class EditPlannedViewModel @Inject constructor(
         intervalType = rule.intervalType
         initialTitle = rule.title
         description = rule.description
-        val selectedAccount = ioThread { accountDao.findById(rule.accountId)!!.toLegacyDomain() }
+        val selectedAccount = ioThread { accountDao.findById(rule.accountId)?.toLegacyDomain() }
+            ?: accounts.first()
         account = selectedAccount
         toAccount = accounts.find { it.id == rule.toAccountId }
         if (rule.type == TransactionType.TRANSFER) keepAccountsDifferent()

@@ -7,8 +7,8 @@ package com.localwallet.domain.theming
  * designed as a set: five accents here, plus its own light and dark page, card
  * and text colours in [SurfaceTones].
  *
- * The list is short on purpose, with one theme per mood instead of several
- * near-identical violets and oranges. Someone who already uses a retired theme
+ * Each one has a mood of its own instead of being one more near-identical violet
+ * or orange. Someone who already uses a retired theme
  * keeps it, because the palette itself is what gets saved.
  *
  * Income stays green and expense stays red in every theme. The resolver
@@ -74,6 +74,72 @@ object PalettePresets {
         warning = ColorHex(0xFFDBBC7F),
     )
 
+    /** github.com/catppuccin - soft pastels, here led by its pink. */
+    val Catppuccin = Palette(
+        id = "catppuccin",
+        name = "Catppuccin",
+        primary = ColorHex(0xFFEA76CB),
+        secondary = ColorHex(0xFF179299),
+        income = ColorHex(0xFF40A02B),
+        expense = ColorHex(0xFFE64553),
+        warning = ColorHex(0xFFDF8E1D),
+    )
+
+    /** rosepinetheme.com - dusty rose, pine and gold. */
+    val RosePine = Palette(
+        id = "rose_pine",
+        name = "Rosé Pine",
+        primary = ColorHex(0xFFD7827E),
+        secondary = ColorHex(0xFF31748F),
+        income = ColorHex(0xFF4E9A73),
+        expense = ColorHex(0xFFD9486E),
+        warning = ColorHex(0xFFEA9D34),
+    )
+
+    /** github.com/folke/tokyonight.nvim - city lights on deep blue. */
+    val TokyoNight = Palette(
+        id = "tokyo_night",
+        name = "Tokyo Night",
+        primary = ColorHex(0xFF7AA2F7),
+        secondary = ColorHex(0xFF7DCFFF),
+        income = ColorHex(0xFF9ECE6A),
+        expense = ColorHex(0xFFF7768E),
+        warning = ColorHex(0xFFE0AF68),
+    )
+
+    /** Black, white and grey. Only money has a colour. */
+    val Mono = Palette(
+        id = "mono",
+        name = "Mono",
+        primary = ColorHex(0xFF7C7C7C),
+        secondary = ColorHex(0xFF9A9A9A),
+        income = ColorHex(0xFF2E9E6B),
+        expense = ColorHex(0xFFE5484D),
+        warning = ColorHex(0xFFC98A1B),
+    )
+
+    /** Clear teal water over pale sand. */
+    val Lagoon = Palette(
+        id = "lagoon",
+        name = "Lagoon",
+        primary = ColorHex(0xFF0F9D94),
+        secondary = ColorHex(0xFF4C8FD1),
+        income = ColorHex(0xFF3FA35B),
+        expense = ColorHex(0xFFE2574C),
+        warning = ColorHex(0xFFDDA032),
+    )
+
+    /** Coral light on plum. */
+    val Sunset = Palette(
+        id = "sunset",
+        name = "Sunset",
+        primary = ColorHex(0xFFF2724B),
+        secondary = ColorHex(0xFFB0578D),
+        income = ColorHex(0xFF4FA673),
+        expense = ColorHex(0xFFD93A52),
+        warning = ColorHex(0xFFEFA63A),
+    )
+
     /* ----- Picture themes: colours taken from a photo or a print ------------- */
 
     /** A black cat with one golden eye. Always dark. */
@@ -135,6 +201,12 @@ object PalettePresets {
         Dracula,
         Solarized,
         Everforest,
+        Catppuccin,
+        RosePine,
+        TokyoNight,
+        Mono,
+        Lagoon,
+        Sunset,
         BlackCat,
         Tabby,
         NightBlossom,

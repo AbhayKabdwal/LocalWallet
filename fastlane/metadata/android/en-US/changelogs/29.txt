@@ -1,0 +1,6 @@
+* Six new themes: Catppuccin, Rosé Pine, Tokyo Night, Mono, Lagoon and Sunset
+* Move money someone owes you to Loans
+* Fixed: a double tap on Add could save a bank alert twice
+* Fixed: bank alerts in another currency were saved without converting
+* Fixed: amounts like 12,50 were read wrongly when importing a CSV file
+* Fixed: two possible crashes after deleting an account or planned payment

@@ -418,7 +418,8 @@ class EditTransactionViewModel @Inject constructor(
         attachmentUrl = transaction.attachmentUrl
         dueDate = transaction.dueDate
         paidHistory = transaction.paidFor
-        val selectedAccount = accountByIdAct(transaction.accountId)!!
+        // The account may have been deleted since.
+        val selectedAccount = accountByIdAct(transaction.accountId) ?: accounts.first()
         account = selectedAccount
         toAccount = transaction.toAccountId?.let {
             accountByIdAct(it)
