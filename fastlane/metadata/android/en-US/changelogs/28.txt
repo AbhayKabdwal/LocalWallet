@@ -1,0 +1,2 @@
+* Fixed: the same bank alert could be offered more than once when several texts from one bank were waiting
+* Payments from text messages now get the time the text was sent

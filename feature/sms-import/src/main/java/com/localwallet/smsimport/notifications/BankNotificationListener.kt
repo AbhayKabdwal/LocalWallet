@@ -4,6 +4,7 @@ import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -36,6 +37,7 @@ class BankNotificationListener : NotificationListenerService() {
     lateinit var settings: NotificationSourceSettings
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val alerts = AlertTracker()
 
     @Suppress("TooGenericExceptionCaught")
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -57,6 +59,10 @@ class BankNotificationListener : NotificationListenerService() {
         }
     }
 
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        alerts.forget(sbn.key)
+    }
+
     /**
      * Flattens a notification into the same shape an SMS arrives in.
      *
@@ -67,7 +73,8 @@ class BankNotificationListener : NotificationListenerService() {
      * dropped every payment the moment a second one arrived. A bank app that
      * stacks alerts uses InboxStyle ([Notification.EXTRA_TEXT_LINES]) the same
      * way. So each shape is unfolded into its own message rather than collapsed
-     * to one line, and a plain big-text alert stays a single message.
+     * to one line, and a plain big-text alert stays a single message. Texts an
+     * earlier version of the notification already showed are left out.
      *
      * The sender is the posting package rather than a phone number, so a
      * taught format's "sender contains" fragment can key on `bob` for
@@ -84,45 +91,47 @@ class BankNotificationListener : NotificationListenerService() {
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val sender = senderFor(packageName, title)
 
-        return bodiesOf(notification, extras).mapIndexedNotNull { index, line ->
-            val body = listOf(title, line).filter { it.isNotBlank() }.joinToString(". ")
-            if (body.length < MIN_BODY_LENGTH) return@mapIndexedNotNull null
+        return alerts.read(
+            key = key,
+            texts = messagesOf(extras).ifEmpty { linesOf(extras) },
+            stacked = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES) != null,
+            whenMillis = notification.`when`,
+            postedAtMillis = postTime,
+        ).mapNotNull { alert ->
+            val body = listOf(title, alert.text).filter { it.isNotBlank() }.joinToString(". ")
+            if (body.length < MIN_BODY_LENGTH) return@mapNotNull null
             RawMessage(
-                // The key alone won't do: apps reuse it for the next alert, which
-                // would then count as already decided. Folding the text and its
-                // position in keeps an alert updated in place from being queued
-                // twice, while still telling two bundled alerts apart.
-                sourceId = "notif:$packageName:$key:${notification.`when`}:$index:${line.hashCode()}",
+                sourceId = alert.id,
                 sender = sender,
                 body = body,
-                receivedAtMillis = postTime,
+                receivedAtMillis = alert.receivedAtMillis,
             )
         }
     }
 
-    /**
-     * The alert lines a notification carries, newest shape first:
-     * MessagingStyle messages, then InboxStyle lines, then the plain big-text
-     * or collapsed text a simple alert uses.
-     */
+    /** The texts of a conversation, each with the time it was sent. */
     @Suppress("DEPRECATION")
-    private fun bodiesOf(notification: Notification, extras: android.os.Bundle): List<String> {
-        val messaging = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
-            ?.filterIsInstance<android.os.Bundle>()
-            ?.mapNotNull { it.getCharSequence("text")?.toString()?.trim() }
-            ?.filter { it.isNotBlank() }
+    private fun messagesOf(extras: Bundle): List<AlertText> =
+        extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+            ?.filterIsInstance<Bundle>()
+            ?.mapNotNull { message ->
+                message.getCharSequence("text")?.toString()?.trim()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { AlertText(it, sentAtMillis = message.getLong("time")) }
+            }
             .orEmpty()
-        if (messaging.isNotEmpty()) return messaging
 
+    /** InboxStyle lines, or else the plain big-text or collapsed text of a simple alert. */
+    private fun linesOf(extras: Bundle): List<AlertText> {
         val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
             ?.mapNotNull { it?.toString()?.trim() }
             ?.filter { it.isNotBlank() }
             .orEmpty()
-        if (lines.isNotEmpty()) return lines
+        if (lines.isNotEmpty()) return lines.map { AlertText(it) }
 
         val text = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
-        return listOfNotNull(text?.trim()?.takeIf { it.isNotBlank() })
+        return listOfNotNull(text?.trim()?.takeIf { it.isNotBlank() }?.let { AlertText(it) })
     }
 
     /**
