@@ -23,18 +23,52 @@
   <a href="LICENSE"><img alt="GPL-3.0 licence" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
 </p>
 
+<img src="docs/assets/readme/bank-text-to-expense.webp" width="100%" alt="A bank text about a 9.40 dollar payment at Blue Door Cafe, and next to it the same payment in LocalWallet with amount, account, category and title filled in, ready to add">
+
 No account, no ads, no analytics. The app doesn't have Android's internet permission, so it can't send your
 data anywhere. You can [check that yourself](#privacy).
 
-## What it looks like
+## Questions it answers
 
-| | | |
-|:-:|:-:|:-:|
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-home.png" width="230" alt="Home with the balance, income, expenses and what is safe to spend today"><br>**Know what you can spend today**, after the bills still to come | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-bank-alerts.png" width="230" alt="A bank alert turned into an expense with amount, account, category and shop filled in"><br>**Let bank alerts do the typing**: check, then tap *Add* | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-spending.png" width="230" alt="Spending this month against last month, and a calendar of daily spending"><br>**See where the month is heading**, and which days cost most |
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-budgets.png" width="230" alt="Budgets with the amount left in each"><br>**Keep to a budget**: what is left, overall and per category | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-accounts.png" width="230" alt="Accounts, with the amount owed on a credit card and its due date"><br>**Every account in one place**, and what to pay on your card by when | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6-bills.png" width="230" alt="Bill calendar with the payments due this month"><br>**Never miss a bill**: what is due, and on which day |
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7-recap.png" width="230" alt="Monthly recap with spending by category and the biggest change"><br>**A recap every month**: where it went and what changed | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8-widgets.png" width="230" alt="Budget and balance widgets on the home screen"><br>**Widgets**: check your money without opening the app | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9-dark-theme.png" width="230" alt="Home in the dark Black Cat theme"><br>**Make it yours**: ten themes, light, dark and AMOLED |
+### Can I buy this today?
 
-The screenshots show made-up data.
+A healthy balance doesn't tell you that. LocalWallet takes what is left of your monthly budget, or of this month's
+income if you have no budget, sets aside the bills still to come and splits the rest over the days left.
+
+<img src="docs/assets/readme/safe-to-spend.webp" width="100%" alt="A balance of 12,795.77 dollars beside what is safe to spend today, 20.11 dollars, after 144 dollars in upcoming bills">
+
+### How is this month going?
+
+You see today where the month will end if you carry on like this, and which days cost you the most.
+
+<img src="docs/assets/readme/this-month.webp" width="100%" alt="Spending this month as a line against last month with a dashed forecast, and a calendar where expensive days are darker">
+
+### What do I still have to pay?
+
+Bills, subscriptions, instalments and your credit card, each with its date. Reminders make sure you don't forget.
+
+<img src="docs/assets/readme/bills-to-pay.webp" width="100%" alt="A calendar with three marked days, the three bills due on them, and a credit card with 525.81 dollars to pay by 28 January">
+
+### Where did it all go, and what is left?
+
+On the 1st you get a recap of the month before. Budgets show what you can still spend, and warn you before they
+run out.
+
+<img src="docs/assets/readme/where-it-went.webp" width="100%" alt="Last month by category as a ring chart, the biggest change, and three budgets with the amount left in each">
+
+### Can I check without opening the app?
+
+Yes. Put a widget on your home screen, in the colours of your theme. There are eight to choose from.
+
+<img src="docs/assets/readme/widgets.webp" width="100%" alt="Two home screen widgets: what is left in each budget, and the balance with income and expenses">
+
+### Does it have to look boring?
+
+No. Pick one of ten themes, most of them in light, dark and AMOLED, or use your wallpaper's colours.
+
+<img src="docs/assets/readme/make-it-yours.webp" width="100%" alt="One Home screen cut in half: the light default theme on the left and the dark Black Cat theme on the right">
+
+<sub>Everything in the pictures comes from the real app, with made-up data. The bank and its text are made up too.</sub>
 
 ## Install
 
